@@ -1,0 +1,70 @@
+
+/**
+ * Vercel Serverless Function: POST /api/create-order
+ * కస్టమర్ "Pay & Print" నొక్కగానే, సురక్షితంగా Razorpay Payment Order క్రియేట్ చేస్తుంది.
+ *
+ * Vercel Environment Variables లో ఇవి సెట్ చేయాలి:
+ * - RAZORPAY_KEY_ID
+ * - RAZORPAY_KEY_SECRET
+ */
+
+const Razorpay = require("razorpay");
+
+module.exports = async (req, res) => {
+  // CORS Headers
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
+  }
+
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Method Not Allowed. Use POST." });
+  }
+
+  try {
+    const { amountInRupees, shopId = "shop_01" } = req.body || {};
+
+    // కనీస అమౌంట్ వెరిఫికేషన్
+    const parsedAmount = Number(amountInRupees);
+    if (!parsedAmount || parsedAmount <= 0 || parsedAmount > 50000) {
+      return res.status(400).json({ error: "చెల్లుబాటు అయ్యే అమౌంట్ ఇవ్వండి." });
+    }
+
+    if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+      console.error("Missing Razorpay environment variables.");
+      return res.status(500).json({ error: "Payment gateway is not configured." });
+    }
+
+    const razorpay = new Razorpay({
+      key_id: process.env.RAZORPAY_KEY_ID,
+      key_secret: process.env.RAZORPAY_KEY_SECRET,
+    });
+
+    // Razorpay పైసలలో (paise) అమౌంట్ తీసుకుంటుంది (ఉదా: ₹10 = 1000 paise)
+    const order = await razorpay.orders.create({
+      amount: Math.round(parsedAmount * 100),
+      currency: "INR",
+      receipt: `pp_${shopId}_${Date.now()}`,
+      notes: {
+        shopId: shopId,
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      orderId: order.id,
+      amount: order.amount,
+      currency: order.currency,
+      keyId: process.env.RAZORPAY_KEY_ID, // పబ్లిక్ కీ మాత్రమే ఫ్రంటెండ్‌కు పంపుతున్నాము
+    });
+  } catch (error) {
+    console.error("Error creating Razorpay order:", error);
+    return res.status(500).json({
+      success: false,
+      error: "పేమెంట్ ఆర్డర్ క్రియేట్ చేయడంలో సమస్య వచ్చింది.",
+    });
+  }
+};
