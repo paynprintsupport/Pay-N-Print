@@ -1,5 +1,44 @@
-PayNPrint  /  Windows 11 x64  /  Print Station 1.2 pilot
+PayNPrint  /  Windows 11 x64  /  Print Station 1.3 pilot
 Canon imageCLASS MF4150  •  English + తెలుగు
+
+ముందుగా కాగితం లేకుండా ప్రింట్ పరీక్ష  /  First try without paper
+
+ZIP ఫైల్‌ను Extract All చేసి PayNPrint-Release-Demo-v1.3.html తెరవండి.
+తెలుగు ఎంచుకోండి. టెస్ట్ ఆర్డర్ పంపండి · ₹0 నొక్కి ఆరు అంకెల కోడ్ చూడండి.
+కస్టమర్ ప్రింట్ పరీక్ష → రెండు నిమిషాల్లో టెస్ట్ ప్రింట్ ప్రారంభించండి →
+డెలివరీ నిర్ధారించండి నొక్కి ఆ కోడ్ నమోదు చేయండి. డబ్బు, కాగితం అవసరం లేదు.
+
+Extract the ZIP. Open PayNPrint-Release-Demo-v1.3.html in Edge or Chrome.
+Choose Send test order · ₹0. Note the six digits. Select Practice customer
+release, then Release test print within two minutes. Choose Confirm pickup
+and enter all six digits. This file works offline and never uses a printer.
+Reload to start again. The ₹12 for the optional three-page example is an
+estimate. The test charges ₹0.
+
+ఒక ఆర్డర్‌కు మాత్రమే ప్రింట్ అనుమతి  /  One supervised paper test
+
+మొదట కింద ఉన్న సూచనలతో ప్రింటర్ పరీక్షించండి. నమూనా పేజీ మాత్రమే వాడండి.
+కొత్త ఆర్డర్‌లో పేజీలు చూడండి → Canon ఎంచుకోండి → వివరాలు సరిచూడండి →
+ఈ పనికి కస్టమర్‌కు అనుమతి ఇవ్వండి నొక్కండి. విండోస్‌లో ప్రింటర్, కాపీలు,
+షీట్లు సరిచూసి, నిజంగా ప్రింట్ కావాలంటేనే Yes నొక్కండి. ఆపాలంటే No నొక్కండి.
+ఆ ట్యాబ్ తెరిచి ఉంచి కంప్యూటర్ దగ్గరే ఉండండి. రెండు నిమిషాల్లో కస్టమర్
+ఇప్పుడే ప్రింట్ చేయండి నొక్కి నిర్ధారిస్తే మళ్లీ అడగకుండా ప్రింట్ వస్తుంది.
+పంపే ముందు అనుమతి రద్దు చేయవచ్చు. పేపర్ సరిచూసి ప్రింట్ సరిగా వచ్చింది
+నొక్కండి. ఆ తర్వాత మాత్రమే డెలివరీ కోడ్ నమోదు చేయండి. పేపర్ రాకపోతే
+మళ్లీ పంపకుండా విండోస్ ప్రింట్ క్యూ, ట్రే చూడండి.
+
+Only after the printer test below, try a fresh single-page sample order.
+On the PC select Review pages → choose the Canon → Check job →
+Let customer start this job. Check the Windows prompt and choose No to
+cancel or Yes to allow one job. Keep that tab open and active. Stay nearby.
+The customer has up to two minutes to press Print now and confirm real
+paper use. The PC then sends the job without asking the operator again.
+
+Withdraw approval works only before dispatch. If time runs out, check the
+order and review it again. After submission, look at the sheets before
+choosing Output correct and Confirm pickup. For a missing or uncertain
+result, check the Windows queue and output tray. Never submit a second
+order while the first result is unclear. There is no automatic retry.
 
 ఫోన్‌లో QR కోడ్‌తో టెస్ట్ ఆర్డర్ ఇవ్వడం
 
@@ -28,8 +67,9 @@ Canon imageCLASS MF4150  •  English + తెలుగు
    టెస్ట్ ఆర్డర్ పంపండి · ₹0 నొక్కండి. ఆరు అంకెల కోడ్ గుర్తుంచుకోండి.
 
 5. కంప్యూటర్‌లో ఆర్డర్ నంబర్ సరిచూడండి. కాగితం వాడకుండా
-   పరీక్షించాలంటే ప్రింట్ పరీక్ష నొక్కండి. డెలివరీ నిర్ధారించండి నొక్కి
-   ఫోన్‌లో కనిపించే ఆరు అంకెల కోడ్ నమోదు చేయండి.
+   పరీక్షించాలంటే కస్టమర్ ప్రింట్ పరీక్ష నొక్కండి. ఫోన్‌లో రెండు నిమిషాల్లో
+   టెస్ట్ ప్రింట్ ప్రారంభించండి నొక్కండి. కంప్యూటర్‌లో డెలివరీ నిర్ధారించండి
+   నొక్కి ఫోన్‌లో కనిపించే ఆరు అంకెల కోడ్ నమోదు చేయండి.
 
 6. ఫోన్‌లో అందుకున్నారు అని కనిపించాక షేరింగ్ ఆపండి.
    ఫోన్ కనెక్షన్ గరిష్ఠంగా 30 నిమిషాలు ఉంటుంది. ఆర్డర్ రద్దు లేదా
@@ -60,8 +100,9 @@ tickets, financial information and private files off this test connection.
    the phone tab open. Your six-digit pickup code can start with zero.
 
 5. On the PC, match the order number. Click Review pages to see the three
-   numbered pages. Choose Simulate print on that row to use no paper.
-   Select Confirm pickup and enter the six digits from the phone.
+   numbered pages. Choose Practice customer release. On the phone, tap
+   Release test print within two minutes. On the PC select Confirm pickup
+   and enter the six digits from the phone.
 
 6. Check for Collected on the phone and choose Stop sharing on the PC.
    One connection accepts one order. Sharing lasts up to 30 minutes after
@@ -82,14 +123,6 @@ Troubleshooting
   To test the three-page document on paper, expect four sheets for two
   duplex copies. Verify that page 3 has a blank back in both copies.
 
-కాగితం, డబ్బు వాడకుండా ముందుగా ఇలా పరీక్షించండి
-
-• PayNPrint-Pickup-Demo.html ఫైల్‌ను Edge లేదా Chromeలో తెరవండి.
-  తెలుగు ఎంచుకోండి. నమూనా పేజీ సిద్ధంగా ఉంటుంది.
-• టెస్ట్ ఆర్డర్ పంపండి · ₹0 నొక్కండి. ఆరు అంకెల డెలివరీ కోడ్ గుర్తుంచుకోండి.
-  ప్రింట్ పరీక్ష → డెలివరీ నిర్ధారించండి నొక్కి అదే కోడ్ నమోదు చేయండి.
-  ఈ ఫైల్‌లో ప్రింటర్‌కు పని వెళ్లదు. పేజీ రీలోడ్ చేస్తే నమూనా ఆర్డర్ పోతుంది.
-
 ఒకే కంప్యూటర్‌లో కస్టమర్, ఆపరేటర్ పరీక్ష
 
 1. ZIP పై కుడి క్లిక్ చేసి Extract All ఎంచుకోండి. PayNPrint-Station.exe
@@ -107,13 +140,6 @@ Troubleshooting
    ప్రింట్ సరిగా వచ్చింది నొక్కండి. తర్వాత డెలివరీ కోడ్ నమోదు చేయండి.
 6. పేపర్ రాకపోతే మళ్లీ ప్రయత్నించే ముందు Windows క్యూ, ట్రే చూడండి.
    ట్యాబ్‌లను మూసి, ప్రింటర్ పని పూర్తయ్యాక నలుపు విండోలో Ctrl+C నొక్కండి.
-
-English  /  Test an order without a printer
-
-Open PayNPrint-Pickup-Demo.html in a current Edge or Chrome browser.
-Choose Send test order · ₹0, note the six digits, then select Simulate print
-and Confirm pickup. Enter the six digits including any leading zero.
-This separate demo uses one tab. Reloading starts over.
 
 English  /  Test both screens on one Windows PC
 
@@ -186,6 +212,6 @@ Pilot limits
    Use trusted test PDFs. Up to 10 MB, 1–3 copies, 10 printed sides total.
    Grayscale A4, fit to the printable area. Two-sided jobs use the long
    edge when supported. Check odd-page duplex copies on your own driver
-   before relying on the sheet count. No cloud orders or automatic printing.
+   before relying on the sheet count. No cloud orders or unattended mode.
    Windows and the printer may retain spool data. Use a trusted local PC.
    The Windows build still needs testing with your printer.

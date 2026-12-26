@@ -1,3 +1,4 @@
+import { releaseLabels } from './release-labels.mjs';
 import { phoneLabels, phonePanel, pairPhone, phonePayload } from './phone.mjs';
 import { counterLabels } from './counter-labels.mjs';
 import { labels } from './labels.mjs';
@@ -8,12 +9,26 @@ const embedded = document.documentElement.hasAttribute('data-offline');
 const asset = (path) =>
   embedded ? 'https://offline.invalid/' + path : new URL(path, import.meta.url).href;
 if (!embedded) pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
-Object.assign(labels, counterLabels, phoneLabels);
+Object.assign(labels, counterLabels, phoneLabels, releaseLabels);
 const search = new URLSearchParams(location.search);
 const practice = embedded || search.has('demo') || location.protocol === 'file:';
 const phone = !practice && search.has('phone') && location.protocol === 'http:';
 const customer = search.has('customer') || practice || phone;
 let renderPhone = null;
+// Only the tab that received the native approval can dispatch the job.
+// The grant is deliberately absent from storage, the document and reports.
+let approval = null;
+let dispatchingId = null;
+let clockOffset = 0;
+function corrected(result) {
+  if (Number.isFinite(result.clock)) {
+    clockOffset = result.clock - Date.now();
+    delete result.clock;
+  }
+  return result;
+}
+const serverNow = () => Date.now() + clockOffset;
+
 const secretName = customer ? 'order-session' : 'station';
 let active = null,
   receipt = null,
@@ -149,15 +164,26 @@ function update() {
   $('message').textContent = t(status).replace('%', String(job));
   $('message').dataset.tone = ['ready', 'verified', 'submitted', 'simulated'].includes(status)
     ? 'good'
-    : ['empty', 'none', 'demo', 'waiting', 'loading', 'working', 'confirming', 'cancelled'].includes(
-          status,
-        )
+    : [
+          'empty',
+          'none',
+          'demo',
+          'waiting',
+          'loading',
+          'working',
+          'confirming',
+          'releasePending',
+          'cancelled',
+        ].includes(status)
       ? ''
       : 'error';
   $('run').textContent = t(ticket ? 'print' : terminal ? 'end' : 'check');
   $('run').disabled = busy || !pages;
   $('run').hidden = status === 'submitted';
   $('review').hidden = status !== 'submitted';
+  $('approveBox').hidden = !(local && active && ticket && !terminal && !approval);
+  $('allowCustomer').disabled = busy || changing || !ticket || !active || !!approval;
+  if (local && approval) $('run').disabled = true;
   $('save').hidden = !report || busy;
   if (active) {
     for (const id of ['choose', 'sample', 'duplexFixture', 'single', 'double', 'minus', 'plus'])
@@ -334,7 +360,7 @@ async function refresh() {
 }
 function record() {
   report = {
-    station: 'PayNPrint 1.2',
+    station: 'PayNPrint 1.3',
     order: active?.id,
     time: new Date().toISOString(),
     mode: local ? 'local' : 'preview',
@@ -486,6 +512,7 @@ async function callCounter(action, order = null, code = '') {
   const headers = { 'X-PayNPrint-Key': secret };
   if (order) headers['X-PayNPrint-Order'] = order.id;
   if (code) headers['X-PayNPrint-Code'] = code;
+  if (action === 'request') headers['X-PayNPrint-Offer'] = receipt?.offer || '';
   if (action === 'add') {
     headers['Content-Type'] = 'application/octet-stream';
     headers['X-PayNPrint-Plan'] = btoa(JSON.stringify({ pages, copies, duplex }));
@@ -499,7 +526,9 @@ async function callCounter(action, order = null, code = '') {
     body,
   });
   if (!response.ok) throw Error((await response.json()).error);
-  return action === 'view' ? new Uint8Array(await response.arrayBuffer()) : response.json();
+  return action === 'view'
+    ? new Uint8Array(await response.arrayBuffer())
+    : corrected(await response.json());
 }
 async function invite() {
   if (!local) return;
@@ -539,9 +568,23 @@ function drawQueue() {
     node(info, 'small', summary(o));
     if (['review', 'submitted'].includes(o.state))
       node(info, 'small', (o.job ? 'Windows #' + o.job + ' · ' : '') + t('retryInDesk'));
+    if (o.reason) node(info, 'small', t(o.reason));
+    if (dispatchingId === o.id) node(info, 'small', t('dispatching'));
+    else if (o.release) {
+      const paper = o.release.mode === 'paper';
+      row.dataset.paper = String(paper);
+      const roll = node(info, 'div', '', 'roll');
+      node(roll, 'strong', t(paper ? 'realOutput' : 'testOnly'));
+      const timer = node(roll, 'span', '', 'timer');
+      timer.dataset.until = o.release.until;
+      if (paper) node(info, 'small', t(approval?.id === o.id ? 'holdPC' : 'lostTab'));
+    }
     const buttons = node(row, 'div', '', 'orderActions');
+    if (o.release && dispatchingId !== o.id) action(buttons, 'revoke', () => orderAction('revoke', o));
+
     if (o.state === 'queued') {
       action(buttons, 'openJob', () => viewOrder(o), 'primary');
+      action(buttons, 'tryRelease', () => orderAction('practice', o));
       action(buttons, 'testPrint', () => orderAction('simulate', o));
     }
     if (['ready', 'simulated'].includes(o.state))
@@ -552,6 +595,7 @@ function drawQueue() {
     if (['queued', 'review'].includes(o.state))
       action(buttons, 'cancelOrder', () => orderAction('void', o), 'link');
   }
+  tickRelease();
 }
 function drawReceipt() {
   if (!customer) return;
@@ -572,15 +616,48 @@ function drawReceipt() {
     : o.state === 'queued' && !practice
       ? t('pending')
       : '';
-  $('cancelOrder').hidden = o.state !== 'queued';
-  $('practice').hidden = !practice || done;
+  $('cancelOrder').hidden = !['queued', 'held', 'requested'].includes(o.state);
+  const step = {
+    queued: 0,
+    held: 1,
+    requested: 1,
+    submitted: 1,
+    review: 1,
+    ready: 2,
+    simulated: 2,
+    collected: 3,
+  }[o.state];
+  $('orderSteps').hidden = o.state === 'cancelled';
+  [...$('orderSteps').children].forEach((el, i) => {
+    el.className = i === step ? 'current' : i < step ? 'passed' : '';
+    if (i === step) el.setAttribute('aria-current', 'step');
+    else el.removeAttribute('aria-current');
+  });
+  $('releaseBox').hidden = !o.release;
+  if (o.reason) $('receiptHint').textContent = t(o.reason);
+  if (o.release) {
+    const paper = o.release.mode === 'paper';
+    $('releaseBox').dataset.paper = String(paper);
+    $('releaseType').textContent = t(paper ? 'realOutput' : 'testOnly');
+    $('releaseNote').textContent = t(
+      o.state === 'requested' ? 'waitDispatch' : paper ? 'customerPaper' : 'customerTest',
+    );
+    $('releaseTime').dataset.until = o.release.until;
+    $('customerStart').hidden = o.state !== 'held';
+    $('customerStart').textContent = t(paper ? 'askPaper' : 'askDemo');
+    tickRelease();
+  } else delete $('releaseTime').dataset.until;
+
+  $('practice').hidden = !practice || done || !!o.release;
+  $('practiceHint').textContent = t(o.state === 'queued' ? 'allowPractice' : 'allowPickup');
   $('another').hidden = !practice || !done;
   $('receiptError').textContent = notice ? t(notice) : '';
   $('actions').replaceChildren();
   if (practice && !done) {
-    if (o.state === 'queued')
-      action($('actions'), 'testPrint', () => orderAction('simulate', o), 'primary');
-    else if (o.state === 'simulated') action($('actions'), 'finishOrder', () => collect(o), 'primary');
+    if (o.state === 'queued') {
+      action($('actions'), 'tryRelease', () => orderAction('practice', o), 'primary');
+      action($('actions'), 'testPrint', () => orderAction('simulate', o), 'link');
+    } else if (o.state === 'simulated') action($('actions'), 'finishOrder', () => collect(o), 'primary');
   }
 }
 function present(result) {
@@ -602,6 +679,17 @@ async function syncCounter() {
       if (notice === 'sendFailed') {
         notice = '';
         drawQueue();
+      }
+      if (approval) {
+        const current = result.orders.find((o) => o.id === approval.id);
+        if (!current?.release || current.release.mode !== 'paper') {
+          approval = null;
+          update();
+        } else if (current.state === 'requested') {
+          orders = result.orders;
+          await dispatchApproved(current);
+          return;
+        }
       }
       if (JSON.stringify(result.orders) !== JSON.stringify(orders)) {
         orders = result.orders;
@@ -704,9 +792,23 @@ $('codeForm').onsubmit = (e) => {
 };
 function demoAction(kind, code) {
   const o = receipt.order;
-  if (kind === 'simulate' && o.state === 'queued') o.state = 'simulated';
-  else if (kind === 'cancel' && o.state === 'queued') o.state = 'cancelled';
-  else if (kind === 'collect' && o.state === 'simulated') {
+  if (kind === 'practice' && o.state === 'queued') {
+    o.state = 'held';
+    o.reason = '';
+    o.release = { mode: 'practice', until: Date.now() + 120000 };
+  } else if (
+    kind === 'request' &&
+    o.state === 'held' &&
+    o.release.mode === 'practice' &&
+    o.release.until > Date.now()
+  ) {
+    o.state = 'simulated';
+    delete o.release;
+  } else if (kind === 'simulate' && o.state === 'queued') o.state = 'simulated';
+  else if (kind === 'cancel' && ['held', 'queued'].includes(o.state)) {
+    o.state = 'cancelled';
+    delete o.release;
+  } else if (kind === 'collect' && o.state === 'simulated') {
     if (Date.now() < lockUntil) throw Error('waitPin');
     if (code !== receipt.pin) {
       if (++attempts >= 5) {
@@ -718,12 +820,21 @@ function demoAction(kind, code) {
     }
     o.state = 'collected';
   } else throw Error('changed');
+  delete o.reason;
   if (['collected', 'cancelled'].includes(o.state)) receipt.pin = '';
   return receipt;
 }
 async function orderAction(kind, o, code = '') {
   if (busy || changing || !o) return;
   if (['void', 'cancel'].includes(kind) && !window.confirm(t('confirmCancel'))) return;
+  if (kind === 'request') {
+    if (o.state !== 'held' || !o.release || o.release.until <= serverNow()) return;
+    if (
+      o.release.mode === 'paper' &&
+      !window.confirm(t('confirmPaper') + '\n' + o.id + ' · ' + summary(o))
+    )
+      return;
+  }
   changing = true;
   generation++;
   $('confirmPin').disabled = true;
@@ -736,6 +847,7 @@ async function orderAction(kind, o, code = '') {
     }
     if (customer) present(result);
     else {
+      if (kind === 'revoke' && approval?.id === o.id) approval = null;
       if (active?.id === o.id) {
         if (['verify', 'issue'].includes(kind)) {
           status = kind === 'verify' ? 'verified' : 'issue';
@@ -763,6 +875,98 @@ async function orderAction(kind, o, code = '') {
     await syncCounter();
   }
 }
+function tickRelease() {
+  if (practice && receipt?.order?.release && receipt.order.release.until <= Date.now()) {
+    const o = receipt.order;
+    delete o.release;
+    o.state = 'queued';
+    o.reason = 'releaseExpired';
+    drawReceipt();
+    return;
+  }
+  for (const el of document.querySelectorAll('.timer[data-until]')) {
+    const seconds = Math.max(0, Math.ceil((Number(el.dataset.until) - serverNow()) / 1000));
+    el.textContent =
+      String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+    el.dataset.soon = String(seconds <= 20);
+    if (el.id === 'releaseTime') {
+      $('customerStart').disabled = seconds === 0 || busy || changing;
+      if (seconds === 0) $('releaseNote').textContent = t('waitRefresh');
+    }
+  }
+}
+async function authorizeCustomer() {
+  if (!local || !active || !ticket || busy || changing || terminal || approval) return;
+  const previous = ticket;
+  const id = active.id;
+  generation++;
+  busy = true;
+  invalidate();
+  status = 'releasePending';
+  update();
+  try {
+    const result = corrected(await request('authorize', previous));
+    if (
+      result.order?.id !== id ||
+      result.order.state !== 'held' ||
+      result.order.release?.mode !== 'paper' ||
+      !result.grant
+    )
+      throw Error('releaseUnknown');
+    approval = { id, grant: result.grant };
+    notice = '';
+    orders = orders.map((o) => (o.id === id ? result.order : o));
+    clearJob();
+    drawQueue();
+    $('desk').scrollIntoView({ block: 'start' });
+  } catch (e) {
+    status = Object.hasOwn(labels, e.message) ? e.message : 'releaseUnknown';
+  } finally {
+    busy = false;
+    update();
+    await syncCounter();
+  }
+}
+async function dispatchApproved(o) {
+  if (!approval || o.id !== approval.id || o.state !== 'requested' || o.release?.mode !== 'paper')
+    return;
+  // Drop the tab's copy before making the only dispatch attempt. A missing
+  // response requires manual inspection of the queue rather than a retry.
+  const grant = approval.grant;
+  approval = null;
+  busy = true;
+  generation++;
+  dispatchingId = o.id;
+  notice = '';
+  drawQueue();
+  update();
+  try {
+    const r = await fetch('/device/dispatch', {
+      method: 'POST',
+      credentials: 'omit',
+      redirect: 'error',
+      headers: { 'X-PayNPrint-Key': secret, 'X-PayNPrint-Order': o.id, 'X-PayNPrint-Grant': grant },
+    });
+    const result = await r.json();
+    if (!r.ok) throw Error(result.error);
+    if (result.status !== 'submitted' || result.order?.id !== o.id) throw Error('releaseUnknown');
+    orders = orders.map((row) => (row.id === o.id ? result.order : row));
+    notice = 'autoSubmitted';
+  } catch (e) {
+    notice = Object.hasOwn(labels, e.message) ? e.message : 'releaseUnknown';
+  } finally {
+    dispatchingId = null;
+    busy = false;
+    drawQueue();
+    update();
+  }
+}
+$('allowCustomer').onclick = authorizeCustomer;
+$('customerStart').onclick = () => orderAction('request', receipt?.order);
+window.addEventListener('pagehide', () => {
+  approval = null;
+});
+
 $('cancelOrder').onclick = () => orderAction('cancel', receipt?.order);
 $('another').onclick = async () => {
   receipt = null;
@@ -809,4 +1013,5 @@ if (customer && !practice) {
     setInterval(invite, 10 * 60 * 1000);
   }
 }
-if (secret) setInterval(syncCounter, 2500);
+if (secret) setInterval(syncCounter, 1800);
+setInterval(tickRelease, 500);

@@ -2,15 +2,28 @@
 
 [First test in English and Telugu](START-HERE.txt)
 
-A supervised A4 test for an installed Canon MF4150 / MF4100 series Windows driver. Use the sample before trying other test PDFs. The web preview has no printer connection. The desktop process uses the same estimate as the web calculator and can accept test orders from a local tab or a paired test phone. It works independently of the Firebase pilot, cloud orders, payments and automatic dispatch.
+A supervised A4 test for an installed Canon MF4150 / MF4100 series Windows driver. Use the sample before trying other test PDFs. The web preview has no printer connection. The desktop process uses the same estimate as the web calculator and can accept test orders from a local tab or a paired test phone. It works independently of the Firebase pilot, cloud orders and payments.
+
+## Let a customer start one reviewed order
+
+Start with the paperless test. In the browser demo select **Send test order · ₹0**, note the six-digit code and choose **Practice customer release**. Press **Release test print** before the two-minute timer ends. Choose **Confirm pickup** and enter the code. On a station with two screens, the operator chooses the practice action and confirms pickup. The customer presses the release button.
+
+For a physical test, start with one sample sheet on a supervised Windows PC. Validate the printer first using the acceptance checks below.
+
+1. Open a fresh order in the customer tab or on one paired test phone. On the PC match the order number, choose **Review pages** and inspect every page. Select the Canon queue and **Check job**.
+2. Choose **Let customer start this job**. Read the Windows prompt. **No** cancels the approval. **Yes** allows this customer to start one job for up to two minutes. Stay at the PC with the original approving tab open and active. The separate **Print with Windows confirmation** action sends the job directly after confirmation.
+3. The customer checks the copies and sheets, taps **Print now** and confirms real paper use. The PC then submits the approved job automatically. **Withdraw approval** is available until dispatch starts. An accepted job cannot be recalled here.
+4. Inspect the output before **Output correct** and **Confirm pickup**. If the result is unclear, inspect the Windows queue and paper tray before another attempt. The station never retries a submission automatically.
+
+The customer receives a one-use challenge. The Windows approval grants a separate one-use permission held only in memory in the approving tab. The customer request alone cannot call the printer. The PC must act within 15 seconds of the request and before the original deadline. Leaving the approving tab, losing a connection or an expired approval may require a fresh review. Stop sharing to revoke a pending phone approval. Only one physical approval can be active. The station rechecks the printer, raster data and job settings and consumes the grant before calling the driver. An uncertain result requires manual review.
 
 ## Phone test on a private network
 
 The station starts on loopback with phone access off. Select **Connect phone**, choose the private Wi-Fi interface and acknowledge the sample-only warning. The QR code is generated locally, expires in two minutes and can be claimed once. Scan it with a phone on the same private network.
 
-**Use non-sensitive test pages only.** The local transfer uses unencrypted HTTP. A network observer could access page images or pickup information. This is a supervised test for a trusted network. Keep public access, port forwarding and unattended printing disabled.
+**Use non-sensitive test pages only.** The local transfer uses unencrypted HTTP. Someone with access to this traffic could see page images or pickup information and potentially trigger an approved job. This is a supervised test for a trusted network. Keep public access, port forwarding and unattended printing disabled.
 
-- A separate temporary IPv4 listener binds only to the address selected on the PC. It checks the originating subnet, host and origin. Its API exposes pairing, adding one order, checking its status and cancelling it while queued. The operator endpoints stay on loopback.
+- A separate temporary IPv4 listener binds only to the address selected on the PC. It checks the originating subnet, host and origin. Its API exposes pairing, adding one order, checking its status, requesting release of that order and cancelling it before submission. The operator endpoints stay on loopback.
 - The single-use QR claim is in the URL fragment. Pairing removes it from the address bar, rotates it to a different guest token and limits subsequent actions to the same client address. If connectivity is lost, check the PC queue before creating another order.
 - The phone renders the PDF into grayscale images and transmits the images and settings after consent. The server checks the length of the decompressed data and receives it outside the printer lock. The original PDF and filename are excluded.
 - Phone sessions last up to 30 minutes after pairing and end within 30 seconds after cancellation or pickup. **Stop sharing** closes the guest server. An already queued job stays on the PC.
@@ -27,7 +40,7 @@ Open the customer screen from the station tab. It receives an expiring, random i
 
 The station holds up to eight active orders with 20 source pages combined. Unused links last 15 minutes. Active orders expire 30 minutes after creation or their latest state transition. The station clears queued raster data on submission, simulation, cancellation and expiry. It retains the final receipt for five minutes so the customer can see the result. A background task removes expired objects every 15 seconds when the station is idle. Restarting ends all sessions. The station cannot cancel jobs already in the Windows spooler.
 
-The browser-only practice screen is at /station/index.html?demo in previews. Run npm run station:offline to build offline/PayNPrint-Pickup-Demo.html for disconnected use. The standalone version bundles PDF.js, its local rendering support and the sample sheet. It uses an in-page PDF worker fallback and disables network connections. Its simulated pickup code is for practice only.
+The browser-only practice screen is at /station/index.html?demo in previews. Run npm run station:offline to build offline/PayNPrint-Pickup-Demo.html for disconnected use. The v1.3 ZIP names the same file PayNPrint-Release-Demo-v1.3.html. The standalone version bundles PDF.js, its local rendering support and the sample sheet. It uses an in-page PDF worker fallback and disables network connections. Its simulated pickup code is for practice only.
 
 ## Build on Windows 11 x64
 
@@ -63,6 +76,7 @@ For a cross-build, set GOOS to windows for the build and Windows vet step only. 
 2. Select the correct Canon queue. Check the job and cancel at the Windows dialog. Confirm the queue remains empty.
 3. Check again and approve one test sheet. Verify borders, grayscale, small text and orientation. Record the result.
 4. If duplex is supported, test two copies of a three-page numbered PDF. Verify four sheets with each copy beginning on its own front.
-5. Review any missing output in the Windows queue before starting a new job. The software does not poll for physical completion or resume interrupted jobs.
+5. In a fresh order, withdraw an approval and check that the customer sees the order back in the queue. Approve a one-page sample again, let the customer start it and verify exactly one sheet.
+6. Review any missing output in the Windows queue before starting a new job. The software does not poll for physical completion or resume interrupted jobs.
 
 Go tests use a simulated queue. Hardware acceptance on Windows 11 with the actual Canon is still pending. Do not use this unsigned pilot as an unattended public kiosk.

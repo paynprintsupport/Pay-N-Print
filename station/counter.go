@@ -17,13 +17,15 @@ import (
 // Counter state is process-local. All accesses use the station lock, including
 // the native dialog and submission. A cancelled job cannot race a print.
 type order struct {
-	ID                   string `json:"id"`
-	State                string `json:"state"`
-	Pages                int    `json:"pages"`
-	Copies               int    `json:"copies"`
-	Duplex               bool   `json:"duplex"`
-	Job                  int    `json:"job,omitempty"`
-	Phone                bool   `json:"phone,omitempty"`
+	Release              *releaseInfo `json:"release,omitempty"`
+	Reason               string       `json:"reason,omitempty"`
+	ID                   string       `json:"id"`
+	State                string       `json:"state"`
+	Pages                int          `json:"pages"`
+	Copies               int          `json:"copies"`
+	Duplex               bool         `json:"duplex"`
+	Job                  int          `json:"job,omitempty"`
+	Phone                bool         `json:"phone,omitempty"`
 	guest, pin           string
 	pixels               []byte
 	attempts             int
@@ -37,6 +39,8 @@ type counter struct {
 
 func (o *order) active() bool { return o.State != "cancelled" && o.State != "collected" }
 func (o *order) finish(state string, now time.Time) {
+	o.Release = nil
+	o.Reason = ""
 	clear(o.pixels)
 	o.pixels = nil
 	o.State = state
@@ -58,6 +62,9 @@ func (s *Station) purge() {
 	}
 	remaining := s.counter.orders[:0]
 	for _, o := range s.counter.orders {
+		if o.releaseActive() && !now.Before(o.Release.deadline) {
+			o.unhold("releaseExpired")
+		}
 		if now.Before(o.expires) {
 			remaining = append(remaining, o)
 		} else {
@@ -129,8 +136,13 @@ func (s *Station) guestRequest(w http.ResponseWriter, r *http.Request, action, k
 		o.Phone = s.phone != nil && same(key, s.phone.key)
 		delete(s.counter.invites, key)
 		s.counter.orders = append(s.counter.orders, o)
+	} else if action == "request" {
+		if !s.requestRelease(o, r.Header.Get("X-PayNPrint-Offer")) {
+			fail(w, 409, "changed")
+			return
+		}
 	} else if action == "cancel" {
-		if o == nil || o.State != "queued" {
+		if o == nil || (o.State != "queued" && !o.releaseActive()) {
 			fail(w, 409, "changed")
 			return
 		}
@@ -145,7 +157,11 @@ func (s *Station) guestRequest(w http.ResponseWriter, r *http.Request, action, k
 		return
 	}
 	s.closeAfterPickup(o)
-	reply(w, 200, map[string]any{"order": o, "pin": o.pin})
+	response := map[string]any{"order": o, "pin": o.pin, "clock": s.now().UnixMilli()}
+	if o.State == "held" && o.Release != nil {
+		response["offer"] = o.Release.challenge
+	}
+	reply(w, 200, response)
 }
 func (s *Station) counterRequest(w http.ResponseWriter, r *http.Request) {
 	action := strings.TrimPrefix(r.URL.Path, "/counter/")
@@ -178,7 +194,7 @@ func (s *Station) counterRequest(w http.ResponseWriter, r *http.Request) {
 				rows = append(rows, v)
 			}
 		}
-		reply(w, 200, map[string]any{"orders": rows})
+		reply(w, 200, map[string]any{"orders": rows, "clock": s.now().UnixMilli()})
 		return
 	}
 	o := s.findOrder(r.Header.Get("X-PayNPrint-Order"))
@@ -192,6 +208,13 @@ func (s *Station) counterRequest(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Write(o.pixels)
 		return
+	case action == "practice" && o.State == "queued":
+		if !s.hold(o, Plan{}, false) {
+			fail(w, 409, "releaseUnavailable")
+			return
+		}
+	case action == "revoke" && o.releaseActive():
+		o.unhold("releaseRevoked")
 	case action == "simulate" && o.State == "queued":
 		o.finish("simulated", now)
 	case action == "verify" && (o.State == "submitted" || o.State == "review"):
@@ -222,7 +245,7 @@ func (s *Station) counterRequest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.closeAfterPickup(o)
-	reply(w, 200, map[string]any{"order": o})
+	reply(w, 200, map[string]any{"order": o, "clock": s.now().UnixMilli()})
 }
 func (o *order) matches(p Plan, data []byte) bool {
 	return o != nil && o.State == "queued" && o.Pages == p.Pages && o.Copies == p.Copies && o.Duplex == p.Duplex && bytes.Equal(o.pixels, data)

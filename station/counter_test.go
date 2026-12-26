@@ -11,6 +11,7 @@ import (
 )
 
 type counterResult struct {
+	Offer, Grant                      string
 	Order                             *order
 	Orders                            []order
 	Guest, Pin, Ticket, Error, Status string
@@ -19,7 +20,7 @@ type counterResult struct {
 func (f *fixture) post(t *testing.T, action, key, id, pin, ticket string, expected int) counterResult {
 	t.Helper()
 	var data []byte
-	if action == "counter/add" || strings.HasPrefix(action, "device/") {
+	if action == "counter/add" || (strings.HasPrefix(action, "device/") && action != "device/dispatch") {
 		data = f.raw
 	}
 	r := httptest.NewRequest("POST", "http://"+f.Host+"/"+action, bytes.NewReader(data))
@@ -31,6 +32,12 @@ func (f *fixture) post(t *testing.T, action, key, id, pin, ticket string, expect
 	r.Header.Set("X-PayNPrint-Order", id)
 	r.Header.Set("X-PayNPrint-Code", pin)
 	r.Header.Set("X-PayNPrint-Ticket", ticket)
+	if action == "device/dispatch" {
+		r.Header.Set("X-PayNPrint-Grant", ticket)
+	}
+	if action == "counter/request" {
+		r.Header.Set("X-PayNPrint-Offer", ticket)
+	}
 	w := httptest.NewRecorder()
 	f.handler().ServeHTTP(w, r)
 	if w.Code != expected {
