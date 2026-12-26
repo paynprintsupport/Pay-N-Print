@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import {PDFDocument} from 'pdf-lib';
 import {advance,ensure,MAX_BYTES,newOrder,publicRow} from '../src/workflow.mjs';
-import {validCheckoutSignature,matchesCapture} from './razorpay.mjs';
+import {validCheckoutSignature,matchesCapture,confirmCapture} from './razorpay.mjs';
 
 export async function pdfInfo(encoded){
   ensure(typeof encoded==='string'&&encoded.length<=4*Math.ceil(MAX_BYTES/3),'pdf');
@@ -101,12 +101,7 @@ export function orders(db,settings,provider=null){
         const result=await provider.client.fetchPayments(row.external);
         payment=result.items?.find(p=>matchesCapture(p,row.external,row.amount));
       }
-      ensure(matchesCapture(payment,row.external,row.amount),'payment');
-      return publicRow(await change(current=>{
-        if(current.payment===payment.id)return current;
-        ensure(current.external===row.external&&current.amount===row.amount,'conflict');
-        return {...advance(current,{role:'provider'},'capture'),payment:payment.id};
-      }));
+      return publicRow(await change(current=>confirmCapture(current,row.external,payment)));
     }
     ensure(['pay','cancel','release','simulate','collect'].includes(action));
     return publicRow(await change(async (row,t)=>{

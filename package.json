@@ -18,7 +18,7 @@
     "test:emulator": "node tools/check-pilot.mjs",
     "build:pilot": "vite build --mode pilot",
     "offline": "node tools/offline.mjs",
-    "check:runtime": "node --no-experimental-require-module --input-type=module -e \"await import('./api/pilot.js')\"",
+    "check:runtime": "node --no-experimental-require-module --input-type=module -e \"await import('./api/pilot.js'); await import('./api/razorpay-test.js')\"",
     "station:prepare": "node station/prepare.mjs",
     "postbuild": "node station/prepare.mjs --postbuild",
     "station:preview": "npm run build:pilot && node station/prepare.mjs --preview && npm run preview",

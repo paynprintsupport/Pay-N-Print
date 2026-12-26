@@ -1,3 +1,4 @@
+import {advance,ensure} from '../src/workflow.mjs';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 export function validHmac(secret, data, signature) {
   if(typeof secret!=='string'||!secret||typeof signature!=='string'||!/^([a-f0-9]{64})$/i.test(signature))return false;
@@ -11,6 +12,18 @@ export function matchesCapture(payment,orderId,amount) {
   return !!payment && typeof payment.id==='string' && /^pay_[A-Za-z0-9]+$/.test(payment.id) &&
     payment.order_id===orderId && payment.amount===amount && payment.currency==='INR' &&
     payment.status==='captured' && payment.captured===true && payment.amount_refunded===0;
+}
+// Run inside the order transaction for checkout, reconciliation and webhooks.
+// The stored payment is the durable duplicate check across different event IDs.
+export function confirmCapture(row,external,payment,now=Date.now()){
+  ensure(row?.mode==='razorpay-test'&&row.external===external&&row.expires>now,'conflict');
+  ensure(matchesCapture(payment,external,row.amount),'payment');
+  if(row.payment){
+    ensure(row.payment===payment.id,'conflict');
+    return row;
+  }
+  ensure(row.state==='pending','conflict');
+  return {...advance(row,{role:'provider'},'capture',now),payment:payment.id};
 }
 export function createRazorpayClient(key,secret,fetcher=fetch) {
   if(!/^rzp_test_[A-Za-z0-9]+$/.test(key)||!secret)throw new Error('Use Razorpay Test Mode credentials only');
