@@ -111,3 +111,20 @@ dialog::backdrop{background:#08193577;backdrop-filter:blur(4px)}
 @media(max-width:352px){.logo{font-size:17px}nav{gap:10px}#reset svg{display:none}.logo img{margin-right:3px}h2{font-size:17px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
 @media print{body,:root{background:white}header,nav{border:0}nav button,.hero,.settings,.actions,#info,#online,#toast,dialog{display:none!important}.grid{display:block}.receipt,aside{background:white;box-shadow:none}.receipt:after{display:none}footer{margin-top:20px!important}}
+
+.heroActions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:24px}
+.heroActions a{margin:0;gap:10px}
+.demoButton{border:1px solid #bdcdf6;background:#fff;color:#1645bc;padding:12px 20px;border-radius:12px;white-space:nowrap}
+.demoButton:hover{background:#f6f9ff;border-color:#819feb}
+.demoButton svg{width:21px;height:21px}
+.tryDemo{display:flex;gap:18px;align-items:center;padding:24px 28px;border:1px solid #cddcfa;background:#eef4ff;border-radius:20px;margin:25px 0}
+.tryDemo .symbol{display:grid;place-items:center;border-radius:14px;background:#dce7ff;width:54px;height:54px;color:var(--blue);flex-shrink:0}
+.symbol svg{width:26px;height:26px}
+.demoText{flex:1}
+.demoText p{font-size:15px;color:#455574;line-height:1.65;margin-top:4px}
+@media(max-width:1050px){.heroActions a{padding:11px 14px;font-size:14px;gap:7px}.heroActions{gap:9px}}
+@media(max-width:800px){.tryDemo{display:grid;grid-template-columns:auto 1fr;gap:13px;padding:20px}.tryDemo .demoButton{grid-column:1/-1;justify-self:start}.tryDemo .symbol{align-self:start}}
+@media(max-width:620px){.heroActions{margin-top:18px;gap:8px}.heroActions a{font-size:14px;padding:10px 12px;gap:7px}.heroActions svg{width:17px;height:17px}.demoText p{font-size:14px}.tryDemo .symbol{width:40px;height:40px}.tryDemo .demoButton{width:100%}}
+@media(max-width:395px){.heroActions{display:grid;grid-template-columns:auto auto}.heroActions a{padding:11px 5px;font-size:13px}.heroActions .primary svg{display:none}}
+@media(max-width:342px){.heroActions{grid-template-columns:1fr}.heroActions .primary svg{display:block}}
+@media print{.tryDemo{display:none!important}}

@@ -1,8 +1,8 @@
 import './style.css';
-import {createIcons,Bookmark, BookmarkPlus, Printer, Tag, Languages, Calculator, ArrowDown, SlidersHorizontal, RotateCcw, FileUp, ChevronRight, LockKeyhole, X} from 'lucide';
+import {createIcons,CirclePlay, Bookmark, BookmarkPlus, Printer, Tag, Languages, Calculator, ArrowDown, SlidersHorizontal, RotateCcw, FileUp, ChevronRight, LockKeyhole, X} from 'lucide';
 import {lineQuote,RATES} from './pricing.mjs';
 import {words} from './text.js';
-createIcons({icons:{Bookmark,BookmarkPlus,Printer,Tag,Languages,Calculator,ArrowDown,SlidersHorizontal,RotateCcw,FileUp,ChevronRight,LockKeyhole,X}});
+createIcons({icons:{CirclePlay,Bookmark,BookmarkPlus,Printer,Tag,Languages,Calculator,ArrowDown,SlidersHorizontal,RotateCcw,FileUp,ChevronRight,LockKeyhole,X}});
 const el=id=>document.getElementById(id);
 const all=s=>document.querySelectorAll(s);
 const put=(id,value)=>{el(id).textContent=value};
@@ -23,11 +23,12 @@ function applyLanguage(){
  document.documentElement.lang=en?'en':'te';document.title='PayNPrint | '+t('tool');
  all('[data-t]').forEach(n=>n.textContent=t(n.dataset.t));
  put('locale',en?'తెలుగు':'English');
+ all('a.demoButton').forEach(link=>link.href=en?'/demo?lang=en':'/demo');
  all('[data-step]').forEach(n=>n.setAttribute('aria-label',t(n.dataset.for)+' '+n.textContent));
  update();
 }
 el('lang').onclick=()=>{en=!en;write('language',en?'en':'te');applyLanguage()};
-let refreshOnline=()=>{};
+
 function update(){
  let pages=el('pages').valueAsNumber,copies=el('copies').valueAsNumber;
  const paper=pick('paper'),sides=pick('sides');
@@ -44,8 +45,6 @@ function update(){
  put('warn',!q&&!reading?t('invalid'):warn?t(warn):'');
  el('print').disabled=el('save').disabled=!q;
  put('count',saved.length);el('count').hidden=!saved.length;
- el('consent').hidden=!pdf||!cloud?.canUpload;el('send').disabled=!q||sending;
- refreshOnline();
 }
 all('[data-step]').forEach(n=>n.onclick=()=>{
  const i=el(n.dataset.for);if(i.disabled)return;
@@ -53,7 +52,7 @@ all('[data-step]').forEach(n=>n.onclick=()=>{
  warn='';update();
 });
 all('.inputs input').forEach(i=>i.oninput=()=>{warn='';update()});
-function detach(){token++;pdf=null;reading=false;el('file').value='';el('share').checked=false;warn=''}
+function detach(){token++;pdf=null;reading=false;el('file').value='';warn=''}
 function restore(item){
  detach();el('pages').value=item.pages;el('copies').value=item.copies;
  for(const name of ['paper','sides'])for(const radio of all('[name='+name+']'))radio.checked=radio.value===item[name];
@@ -104,58 +103,4 @@ el('rates').onclick=()=>{
  for(const [size,rate] of Object.entries(RATES))add(box,'article',size+' — '+money(rate)+' / '+t('rate'));
  add(box,'p',t('why'));
 };
-let cloud,account,staff=false,sending=false;
-const env=import.meta.env;
-if(import.meta.env.VITE_ENABLE_REQUESTS==='true'&&env.VITE_FIREBASE_API_KEY&&env.VITE_FIREBASE_AUTH_DOMAIN&&env.VITE_FIREBASE_APP_ID&&env.VITE_FIREBASE_PROJECT_ID){
- import('./cloud.js').then(async mod=>{
-  cloud=mod;
-  refreshOnline=()=>{
-   put('auth',t(account?'signOut':'signIn'));el('controls').hidden=!account;
-   put('account',(account?account.email+' · ':'')+t('onlineNote'));put('dataA',t('remote'));put('note',t('onlineNote'));
-  };
-  await cloud.observe((user,active)=>{
-   if(user?.uid!==account?.uid){el('dialog').close();el('share').checked=false;el('content').replaceChildren()}
-   account=user;staff=active;el('online').hidden=false;update();
-  });
- }).catch(()=>toast(t('failed')));
-}
-async function run(task,btn){
- if(btn)btn.disabled=true;
- try{await task()}catch(e){if(el('dialog').open)el('dialog').close();toast(t(e.message==='file-uncertain'?'uncertain':'failed'))}
- finally{if(btn)btn.disabled=false}
-}
-el('auth').onclick=()=>run(()=>account?cloud.logout():cloud.login(),el('auth'));
-el('send').onclick=async()=>{
- if(!q||!account||sending)return;
- sending=true;update();
- await run(async()=>{
-  const id=await cloud.sendOrder(q,el('share').checked?pdf:null);
-  el('reset').click();add(modal(t('received')),'p',id);
- });
- sending=false;update();
-};
-el('join').onclick=()=>{
- const box=modal(t('join'));const city=add(box,'input','');city.className='field';city.maxLength=60;city.placeholder=t('city');city.setAttribute('aria-label',t('city'));
- add(box,'button',t('submit'),e=>{
-  if(city.value.trim().length<2){city.focus();return}
-  run(async()=>{await cloud.join(city.value.trim());el('dialog').close();toast(t('received'))},e.currentTarget)
- });
-};
-async function showOrders(){
- const uid=account?.uid;const rows=await cloud.list(staff);
- if(!uid||account?.uid!==uid)return;
- const box=modal(t('orders'));if(!rows.length)add(box,'p',t('noOrders'));
- for(const row of rows){
-  const r=add(box,'article','');add(r,'strong',t(row.state)+' · '+row.paper+' · '+row.pages+' × '+row.copies+' · '+t(row.sides)+' · '+money(row.estimate));
-  add(r,'p',row.id+' · '+row.email);
-  const action=(key,handler)=>add(r,'button',t(key),e=>run(handler,e.currentTarget));
-  const states=(staff?{requested:['accepted','cancelled'],accepted:['ready','cancelled'],ready:['collected'],awaiting_file:['cancelled']}:{requested:['cancelled'],awaiting_file:['cancelled']})[row.state]||[];
-  for(const state of states)action(state,async()=>{if(confirm(t(state)+'?')){await cloud.change(row.id,state);await showOrders()}});
-  if(row.upload){
-   action('download',async()=>{const link=document.createElement('a');link.href=URL.createObjectURL(await cloud.download(row));link.download=row.id+'.pdf';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)});
-   action('deleteFile',async()=>{if(confirm(t('deleteFile')+'?')){await cloud.erase(row);r.querySelectorAll('button').forEach(b=>b.remove())}});
-  }
- }
-}
-el('orders').onclick=()=>run(showOrders,el('orders'));
 applyLanguage();

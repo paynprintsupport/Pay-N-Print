@@ -2,7 +2,7 @@
 <html lang="te">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="PayNPrint • PDF పేజీలు, కాపీలు, కాగితం ఆధారంగా ప్రింట్ ఖర్చు లెక్కించండి. Free bilingual black-and-white PDF print cost calculator.">
+<meta name="description" content="PayNPrint • PDF పేజీలు, కాపీలు, కాగితం ఆధారంగా ప్రింట్ ఖర్చు లెక్కించండి. Try the free Telugu and English print calculator and paperless Print ATM demo.">
 <meta name="theme-color" content="#ffffff"><link rel="icon" href="/icon.svg">
 <title>PayNPrint | ప్రింట్ ఖర్చు లెక్కించండి</title>
 </head>
@@ -19,7 +19,8 @@
 <div class="eyebrow"><i data-lucide="calculator"></i><span data-t="tool"></span></div>
 <h1><span data-t="headline"></span><br><em data-t="headline2"></em></h1>
 <p data-t="desc"></p>
-<a class="primary" href="#calculator"><span data-t="cta"></span><i data-lucide="arrow-down"></i></a>
+<div class="heroActions"><a class="primary" href="#calculator"><span data-t="cta"></span><i data-lucide="arrow-down"></i></a>
+<a class="demoButton" id="demoLink" href="/demo"><i data-lucide="circle-play"></i><span data-t="demo">ప్రింట్ డెమో</span></a></div>
 </div>
 <div class="photo"><img src="/printer.webp" alt="" width="1080" height="810" fetchpriority="high"></div>
 </section>
@@ -51,11 +52,11 @@
 <button id="print"><i data-lucide="printer"></i><span data-t="print"></span></button>
 </div></aside>
 </div>
-<section id="online" hidden>
-<div class="row"><h2 data-t="requests"></h2><button id="auth"></button></div><p id="account"></p>
-<div id="controls" hidden>
-<label id="consent" hidden><input id="share" type="checkbox"><span data-t="consent"></span></label>
-<div class="cloudRow"><button class="primary" id="send" data-t="send"></button><button id="orders" data-t="orders"></button><button id="join" data-t="join"></button></div></div></section>
+<section class="tryDemo">
+<div class="symbol"><i data-lucide="printer"></i></div>
+<div class="demoText"><h2 data-t="demoTitle"></h2><p data-t="demoBody"></p></div>
+<a href="/demo" class="demoButton"><span data-t="demoStart"></span><i data-lucide="chevron-right"></i></a>
+</section>
 <section id="info"><h2 data-t="faq"></h2>
 <details><summary data-t="manual"></summary><p data-t="manualA"></p></details>
 <details><summary data-t="duplex"></summary><p data-t="duplexA"></p></details>

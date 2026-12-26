@@ -1,4 +1,8 @@
 export const words={
+ demo:['ప్రింట్ డెమో','Try print demo'],
+ demoTitle:['ప్రింటర్ ATM ఎలా పనిచేస్తుంది?','How does a Print ATM work?'],
+ demoBody:['నమూనా PDFతో ఆర్డర్ నుంచి పికప్ కోడ్ వరకు ప్రయత్నించండి. డబ్బు, కాగితం అవసరం లేదు.','Try a sample PDF, check the sheets and enter a pickup code. No payment or printer needed.'],
+ demoStart:['ఉచితంగా ప్రయత్నించండి','Start free demo'],
  rates:['ధరలు','Rates'], saved:['సేవ్ చేసినవి','Saved'], tool:['ప్రింట్ కాలిక్యులేటర్','Print calculator'],
  headline:['ప్రింట్ ఖర్చు','Know the cost'],headline2:['ముందే తెలుసుకోండి','before you print.'],
  desc:['PDF ఎంచుకోండి లేదా పేజీల సంఖ్య నమోదు చేయండి. కాపీలు, పేపర్ సైజు మార్చి ఖర్చు చూసుకోండి.','Choose a PDF or enter a page count. Adjust copies and paper size to get an instant estimate.'],
@@ -13,15 +17,9 @@ export const words={
  manual:['PDF లేకుండా లెక్కించవచ్చా?','Can I calculate without a PDF?'],manualA:['అవును. పేజీలు, కాపీలు నమోదు చేసి పేపర్ సైజు ఎంచుకోండి. ఒక్కో వైపుకు ధరను బట్టి అంచనా మారుతుంది.','Yes. Enter the page count, choose copies and paper size. The estimate updates as you change the settings.'],
  duplex:['రెండు వైపులా ప్రింట్ చేస్తే ఖర్చు తగ్గుతుందా?','How does double-sided printing affect my estimate?'],duplexA:['ధర ప్రింట్ చేసిన ప్రతి వైపుకు వర్తిస్తుంది. ఉదాహరణకు 5 పేజీల A4 డాక్యుమెంట్ రెండు కాపీలకు 10 ప్రింట్లు. రెండు వైపులా అయితే 6 కాగితాలు అవసరం. అంచనా ₹20.','Prices are per printed side. Two copies of a 5-page A4 PDF give 10 printed sides. Using both sides takes 6 sheets. The estimate remains ₹20.'],
  data:['నా PDF ఎక్కడ సేవ్ అవుతుంది?','Where is my PDF stored?'],dataA:['PDF మీ బ్రౌజర్‌లోనే తెరుచుకుంటుంది. సేవ్ చేస్తే ఈ పరికరంలో గత 20 అంచనాలు మాత్రమే ఉంటాయి. ఫైల్, దాని పేరు సేవ్ కావు. సేవ్ చేసినవి విభాగంలో అంచనాలను తొలగించవచ్చు.','Your browser reads the PDF locally. Saving keeps the last 20 estimates on this device, without the file or its name. You can delete them under Saved.'],
- note:['ఉచిత కాలిక్యులేటర్ · ఆర్డర్లు, చెల్లింపులు అందుబాటులో లేవు','Free calculator · Orders and payments are unavailable'],
+ note:['కాలిక్యులేటర్, డెమో ఉచితం · నిజమైన ఆర్డర్లు, చెల్లింపులు అందుబాటులో లేవు','Free calculator and demo · Live orders and payments are unavailable'],
  invalid:['1–1,000 పేజీలు, 1–500 కాపీలు మాత్రమే. మొత్తం 20,000 ప్రింట్ల వరకు.','Enter 1–1,000 pages and 1–500 copies, up to 20,000 printed sides.'],
  badPdf:['10 MB లోపు, పాస్‌వర్డ్ లేని PDF ఎంచుకోండి లేదా పేజీలు నమోదు చేయండి.','Choose one readable PDF up to 10 MB without a password, or enter the page count.'],
  reading:['పేజీలు లెక్కిస్తున్నాం…','Counting pages…'],done:['ఈ పరికరంలో సేవ్ అయింది','Saved on this device'],empty:['ఇంకా అంచనాలు సేవ్ చేయలేదు.','No saved estimates on this device.'],
  again:['వాడండి','Use'],failed:['పని పూర్తి కాలేదు. మళ్లీ ప్రయత్నించండి.','Could not complete this action. Please try again.'],
- requests:['ప్రింట్ అభ్యర్థనలు','Print requests'],signIn:['Google లాగిన్','Sign in with Google'],signOut:['లాగ్ అవుట్','Sign out'],send:['వివరాలు పంపండి','Send request'],orders:['అభ్యర్థనలు చూడండి','View requests'],join:['ఫ్రాంచైజీ కోసం','Franchise enquiry'],
- consent:['ఈ PDFను కూడా ప్రింట్ సిబ్బందితో పంచుకోవడానికి అంగీకరిస్తున్నాను.','I agree to share this PDF with print staff.'],
- onlineNote:['మీరు పంపిన వివరాలు, ఇమెయిల్ ప్రింట్ సిబ్బంది చూడగలరు. ఇక్కడ చెల్లింపులు లేవు.','Print staff can see details you submit and your email. No payment is taken.'],
- remote:['లెక్కింపు మీ పరికరంలోనే. అభ్యర్థన పంపితే ప్రింట్ వివరాలు, ఇమెయిల్ Firebaseలో చేరతాయి. PDF పంపడానికి మీ ప్రత్యేక అంగీకారం అవసరం.','Estimates are calculated locally. Submitting shares the settings and your email via Firebase. A PDF is shared only with separate consent.'],
- city:['పట్టణం పేరు','Town or city'],submit:['ఇమెయిల్, పట్టణం పంపండి','Submit email and city'],received:['అభ్యర్థన నమోదైంది','Request recorded'],uncertain:['అప్‌లోడ్ నిర్ధారణ కాలేదు. మళ్లీ పంపే ముందు అభ్యర్థన స్థితి చూడండి.','Upload unconfirmed. Check your requests before retrying.'],
- awaiting_file:['ఫైల్ కోసం వేచి ఉంది','Awaiting file'],requested:['నమోదైంది','Requested'],accepted:['ఆమోదించారు','Accepted'],ready:['ప్రింట్ సిద్ధం','Ready'],collected:['తీసుకున్నారు','Collected'],cancelled:['రద్దయింది','Cancelled'],download:['PDF పొందండి','Download PDF'],deleteFile:['PDF తొలగించండి','Delete PDF'],noOrders:['అభ్యర్థనలు లేవు','No requests']
 };

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="te">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>PayNPrint · Print ATM demo</title>
+    <link rel="icon" href="/demo/icon.svg" />
+    <link rel="stylesheet" href="/demo/style.css" />
+    <script type="module" src="/demo/app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a href="/" class="logo"><img src="/demo/icon.svg" alt="" width="36" height="36" />PayNPrint</a>
+        <div class="tools">
+          <span class="badge" id="mode"></span><button id="lang" lang="te">తెలుగు</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <div>
+          <h1 data-i="title">Print ATM demo</h1>
+          <p data-i="intro">Try an order with a sample PDF. No payment or printing.</p>
+        </div>
+        <div class="headActions">
+          <a class="goHome" href="/"><span aria-hidden="true">←</span><span data-i="backHome"></span></a>
+          <button id="clear" class="link" data-i="reset">Clear</button>
+        </div>
+      </div>
+      <section id="receipt" class="card" hidden aria-live="polite">
+        <div class="ticketHead"><span data-i="receipt"></span><b id="orderNum"></b></div>
+        <div class="ticketBody">
+          <ol id="orderSteps" class="steps">
+            <li data-i="stepOrder"></li>
+            <li data-i="stepStart"></li>
+            <li data-i="stepPickup"></li>
+            <li data-i="stepDone"></li>
+          </ol>
+          <div class="stamp" id="progress"></div>
+          <div id="receiptQueue" hidden></div>
+          <section id="releaseBox" hidden>
+            <div class="row">
+              <strong id="releaseType"></strong
+              ><span id="releaseTime" role="timer" aria-live="off" class="timer"></span>
+            </div>
+            <p id="releaseNote"></p>
+            <button class="primary" id="customerStart"></button>
+          </section>
+          <div id="pinBox">
+            <p data-i="pickup"></p>
+            <strong id="pickupCode"></strong>
+            <p id="protect"></p>
+          </div>
+          <div id="orderSummary"></div>
+          <div class="row pay"><span data-i="charged"></span><b>₹0</b></div>
+          <p id="receiptHint"></p>
+          <button id="cancelOrder" class="link" data-i="cancelOrder"></button>
+          <div id="practice" hidden>
+            <h2 data-i="operatorDemo"></h2>
+            <p id="practiceHint"></p>
+            <div id="actions"></div>
+          </div>
+          <button id="another" class="primary" data-i="another" hidden></button>
+          <p id="receiptError" role="alert"></p>
+        </div>
+      </section>
+      <div class="grid" id="editor">
+        <section class="card controls">
+          <div class="section">
+            <h2 data-i="document">Document</h2>
+            <div class="pair">
+              <input id="file" type="file" accept=".pdf,application/pdf" hidden />
+              <button id="choose">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 17v3h18v-3M12 15V3M6 9l6-6 6 6" /></svg
+                ><span data-i="choose">Choose PDF</span>
+              </button>
+              <button id="sample" data-i="sample">Use test page</button>
+            </div>
+            <button id="duplexFixture" class="link" data-i="duplexSample"></button
+            ><small id="limits" data-i="limits">PDF up to 10 MB · Up to 10 printed sides per job</small>
+          </div>
+          <div class="section rules">
+            <h2 data-i="setup">Print settings</h2>
+            <div class="row">
+              <label for="copies" data-i="copies">Copies</label>
+              <div class="step">
+                <button id="minus" aria-label="Decrease copies">−</button><output id="copies">1</output
+                ><button id="plus" aria-label="Increase copies">+</button>
+              </div>
+            </div>
+            <div class="pair segments" role="group" aria-label="Sides">
+              <button id="single" aria-pressed="true" data-i="one">One side</button
+              ><button id="double" aria-pressed="false" data-i="two">Both sides</button>
+            </div>
+          </div>
+          <div class="counts">
+            <div><small data-i="sides">Printed sides</small><b id="sides">–</b></div>
+            <div><small data-i="sheets">A4 sheets</small><b id="sheets">–</b></div>
+            <div><small data-i="estimate">Estimate</small><b id="estimate">–</b></div>
+          </div>
+          <p id="message" role="status" aria-live="polite">Loading…</p>
+          <button class="primary" id="run" disabled data-i="sendOrder">Start demo</button>
+          <div class="row bottom"><small data-i="charge"></small></div>
+        </section>
+        <section class="card viewer">
+          <div class="row titlebar">
+            <div class="file"><span class="type">PDF</span><strong id="filename"></strong></div>
+            <button class="link" id="zoom" data-i="zoom">Enlarge</button>
+          </div>
+          <div class="paper">
+            <canvas width="1600" height="2264" id="preview" aria-label="A4 preview" hidden></canvas
+            ><span id="empty" data-i="empty">Choose a PDF or load the test page.</span>
+          </div>
+          <div class="row bar">
+            <small data-i="format">A4 · Black &amp; white</small>
+            <div class="page">
+              <button id="back" aria-label="Previous page">‹</button><span id="page">–</span
+              ><button id="next" aria-label="Next page">›</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.4</span></footer>
+    </main>
+    <dialog id="full">
+      <div class="row"><b id="fullpage"></b><button id="close" data-i="close">Close</button></div>
+      <canvas width="1600" height="2264" id="big"></canvas>
+    </dialog>
+    <dialog id="sheetDialog" aria-labelledby="sheetHeading">
+      <form id="sheetForm">
+        <div class="row">
+          <h2 id="sheetHeading"></h2>
+          <button type="button" id="sheetClose" class="link" data-i="close"></button>
+        </div>
+        <b id="sheetOrder"></b>
+        <p data-i="sheetLayout"></p>
+        <div id="sheetLayout"></div>
+        <p id="sheetAdvice" data-i="sheetAdvice"></p>
+        <label id="sheetQuestion" for="sheetEntry"></label>
+        <input
+          id="sheetEntry"
+          type="text"
+          inputmode="numeric"
+          maxlength="2"
+          autocomplete="off"
+          required
+          autofocus
+          aria-describedby="sheetError"
+        />
+        <p id="sheetError" role="alert"></p>
+        <button class="primary" id="sheetConfirm" type="submit"></button>
+      </form>
+    </dialog>
+    <dialog id="codeDialog">
+      <form id="codeForm">
+        <div class="row">
+          <h2 id="collectID"></h2>
+          <button type="button" class="link" id="dismiss" data-i="close"></button>
+        </div>
+        <label for="pinEntry" data-i="requestPin"></label>
+        <input
+          id="pinEntry"
+          type="text"
+          inputmode="numeric"
+          minlength="6"
+          maxlength="6"
+          autocomplete="off"
+          required
+          pattern="[0-9]{6}"
+          autofocus
+        />
+        <p id="pinError" role="alert"></p>
+        <button class="primary" id="confirmPin" data-i="finishOrder"></button>
+      </form>
+    </dialog>
+    <noscript>Enable JavaScript to preview the sample.</noscript>
+  </body>
+</html>
