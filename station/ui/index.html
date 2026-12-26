@@ -68,6 +68,7 @@
             <li data-i="stepDone"></li>
           </ol>
           <div class="stamp" id="progress"></div>
+          <div id="receiptQueue" hidden></div>
           <section id="releaseBox" hidden>
             <div class="row">
               <strong id="releaseType"></strong
@@ -147,6 +148,7 @@
             <button id="allowCustomer" data-i="approveOne"></button>
             <small data-i="allowNote"></small>
           </section>
+          <div id="editorQueue" role="status" hidden></div>
           <div class="pair" id="review" hidden>
             <button id="yes" data-i="yes">Output correct</button>
             <button id="no" data-i="no">Needs review</button>
@@ -174,7 +176,7 @@
           </div>
         </section>
       </div>
-      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.3</span></footer>
+      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.4</span></footer>
     </main>
     <dialog id="phoneDialog" aria-labelledby="wifiTitle">
       <div class="row">
@@ -203,6 +205,31 @@
     <dialog id="full">
       <div class="row"><b id="fullpage"></b><button id="close" data-i="close">Close</button></div>
       <canvas width="1600" height="2264" id="big"></canvas>
+    </dialog>
+    <dialog id="sheetDialog" aria-labelledby="sheetHeading">
+      <form id="sheetForm">
+        <div class="row">
+          <h2 id="sheetHeading"></h2>
+          <button type="button" id="sheetClose" class="link" data-i="close"></button>
+        </div>
+        <b id="sheetOrder"></b>
+        <p data-i="sheetLayout"></p>
+        <div id="sheetLayout"></div>
+        <p id="sheetAdvice" data-i="sheetAdvice"></p>
+        <label id="sheetQuestion" for="sheetEntry"></label>
+        <input
+          id="sheetEntry"
+          type="text"
+          inputmode="numeric"
+          maxlength="2"
+          autocomplete="off"
+          required
+          autofocus
+          aria-describedby="sheetError"
+        />
+        <p id="sheetError" role="alert"></p>
+        <button class="primary" id="sheetConfirm" type="submit"></button>
+      </form>
     </dialog>
     <dialog id="codeDialog">
       <form id="codeForm">

@@ -136,7 +136,7 @@ type grayBitmap struct {
 	palette                                         [256]uint32
 }
 
-func (native) Print(d Printer, p Plan, data []byte) (int, error) {
+func (native) Print(d Printer, p Plan, data []byte, title string) (int, error) {
 	if !p.valid() || len(data) != p.Pages*pageBytes {
 		return 0, failed
 	}
@@ -159,7 +159,7 @@ func (native) Print(d Printer, p Plan, data []byte) (int, error) {
 	for i := range info.palette {
 		info.palette[i] = uint32(i) * 0x10101
 	}
-	doc := docInfo{size: int32(unsafe.Sizeof(docInfo{})), name: wide("PayNPrint - Local A4 job")}
+	doc := docInfo{size: int32(unsafe.Sizeof(docInfo{})), name: wide(title)}
 	job, _, _ := gdi.NewProc("StartDocW").Call(dc, uintptr(unsafe.Pointer(&doc)))
 	if int32(job) <= 0 {
 		return 0, failed

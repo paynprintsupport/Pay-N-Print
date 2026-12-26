@@ -55,13 +55,15 @@ func (p Plan) valid() bool {
 type System interface {
 	Printers() ([]Printer, error)
 	Confirm(Printer, Plan) bool
-	Print(Printer, Plan, []byte) (int, error)
+	Print(Printer, Plan, []byte, string) (int, error)
 }
 type Station struct {
 	Host, Key string
 	OS        System
 	lock      sync.Mutex
 	counter   counter
+	manual    *jobWatch
+	readers   chan struct{}
 	phone     *phoneSession
 	ticket    string
 	expires   time.Time
@@ -247,16 +249,26 @@ func (s *Station) api(w http.ResponseWriter, r *http.Request) {
 		// return it to the queue, even if the HTTP client disconnects.
 		queued.finish("review", s.now())
 	}
-	job, err := s.OS.Print(d, p, data)
+	title := spoolTitle()
+	job, err := s.OS.Print(d, p, data, title)
 	if err != nil || job <= 0 {
 		fail(w, 500, "review")
 		return
 	}
 	if queued != nil {
 		queued.Job = job
+		queued.Queue = s.observe(d, job, title)
 		queued.finish("submitted", s.now())
 	}
-	reply(w, 200, map[string]any{"status": "submitted", "job": job, "sheets": p.sheets()})
+	var watch *jobWatch
+	if queued == nil {
+		watch = s.observe(d, job, title)
+		watch.ref = nonce()
+		s.manual = watch
+	} else {
+		watch = queued.Queue
+	}
+	reply(w, 200, map[string]any{"status": "submitted", "job": job, "sheets": p.sheets(), "queue": watch, "watch": watch.ref})
 }
 func browserHeaders(w http.ResponseWriter) {
 	w.Header().Set("Cache-Control", "no-store")
@@ -306,7 +318,7 @@ func main() {
 	s := &Station{Host: listener.Addr().String(), Key: nonce(), OS: native{}, now: time.Now}
 	url := "http://" + s.Host + "/#" + s.Key
 	server := http.Server{Handler: s.handler(), ReadHeaderTimeout: 6 * time.Second, ReadTimeout: 45 * time.Second, IdleTimeout: 45 * time.Second, MaxHeaderBytes: 16384}
-	fmt.Println("PayNPrint  |  Windows print station  |  1.3 pilot")
+	fmt.Println("PayNPrint  |  Windows print station  |  1.4 pilot")
 	fmt.Println("Phone access starts off. Keep this window open. Press Ctrl+C to exit when the printer is idle.")
 	fmt.Println("If the browser does not open, paste this private address into Edge on this computer:")
 	fmt.Println(url)

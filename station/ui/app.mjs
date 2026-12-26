@@ -1,3 +1,4 @@
+import { monitorLabels, canInspect, paintMonitor, checkSheets } from './monitor.mjs';
 import { releaseLabels } from './release-labels.mjs';
 import { phoneLabels, phonePanel, pairPhone, phonePayload } from './phone.mjs';
 import { counterLabels } from './counter-labels.mjs';
@@ -9,7 +10,7 @@ const embedded = document.documentElement.hasAttribute('data-offline');
 const asset = (path) =>
   embedded ? 'https://offline.invalid/' + path : new URL(path, import.meta.url).href;
 if (!embedded) pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
-Object.assign(labels, counterLabels, phoneLabels, releaseLabels);
+Object.assign(labels, counterLabels, phoneLabels, releaseLabels, monitorLabels);
 const search = new URLSearchParams(location.search);
 const practice = embedded || search.has('demo') || location.protocol === 'file:';
 const phone = !practice && search.has('phone') && location.protocol === 'http:';
@@ -18,6 +19,9 @@ let renderPhone = null;
 // Only the tab that received the native approval can dispatch the job.
 // The grant is deliberately absent from storage, the document and reports.
 let approval = null;
+let editorQueue = null,
+  manualRef = '',
+  counted = null;
 let dispatchingId = null;
 let clockOffset = 0;
 function corrected(result) {
@@ -181,6 +185,8 @@ function update() {
   $('run').disabled = busy || !pages;
   $('run').hidden = status === 'submitted';
   $('review').hidden = status !== 'submitted';
+  paintMonitor($('editorQueue'), status === 'submitted' ? editorQueue : null, t);
+  $('yes').disabled = changing || busy || !canInspect(editorQueue);
   $('approveBox').hidden = !(local && active && ticket && !terminal && !approval);
   $('allowCustomer').disabled = busy || changing || !ticket || !active || !!approval;
   if (local && approval) $('run').disabled = true;
@@ -214,6 +220,9 @@ function update() {
 function invalidate() {
   clearTimeout(timeout);
   report = null;
+  manualRef = '';
+  editorQueue = null;
+  counted = null;
   ticket = '';
   status = pages ? (local ? 'waiting' : 'demo') : 'empty';
   job = 0;
@@ -360,7 +369,9 @@ async function refresh() {
 }
 function record() {
   report = {
-    station: 'PayNPrint 1.3',
+    station: 'PayNPrint 1.4',
+    queueState: editorQueue?.state,
+    checkedSheets: counted,
     order: active?.id,
     time: new Date().toISOString(),
     mode: local ? 'local' : 'preview',
@@ -405,6 +416,8 @@ async function run() {
     }
     if (status === 'submitted') {
       job = result.job;
+      editorQueue = result.queue;
+      manualRef = result.watch || '';
       terminal = true;
     }
   } catch (e) {
@@ -461,16 +474,31 @@ $('zoom').onclick = () => {
   $('full').scrollTop = 0;
 };
 $('close').onclick = () => $('full').close();
-for (const id of ['yes', 'no'])
-  $(id).onclick = async () => {
-    if (active) {
-      await orderAction(id === 'yes' ? 'verify' : 'issue', active);
-      return;
-    }
-    status = id === 'yes' ? 'verified' : 'issue';
+function inspectOrder(o) {
+  if (busy || changing || !canInspect(o.queue)) return;
+  checkSheets(o, t, practice, (count) => orderAction('verify', o, count));
+}
+$('yes').onclick = () => {
+  if (status !== 'submitted' || !canInspect(editorQueue) || busy || changing) return;
+  if (active) {
+    const o = orders.find((row) => row.id === active.id);
+    if (o && ['submitted', 'review'].includes(o.state)) inspectOrder(o);
+    return;
+  }
+  checkSheets({ id: 'Windows #' + job, pages, copies, duplex }, t, false, (count) => {
+    if (status !== 'submitted' || !canInspect(editorQueue)) return;
+    counted = Number(count);
+    status = 'verified';
     record();
     update();
-  };
+  });
+};
+$('no').onclick = () => {
+  if (active) return orderAction('issue', active);
+  status = 'issue';
+  record();
+  update();
+};
 $('save').onclick = () => {
   const url = URL.createObjectURL(
     new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }),
@@ -506,12 +534,14 @@ function action(parent, caption, handler, style = '') {
   b.type = 'button';
   b.onclick = handler;
   b.dataset.action = caption;
+  return b;
 }
 async function callCounter(action, order = null, code = '') {
   if (!secret || practice) throw Error('inviteExpired');
   const headers = { 'X-PayNPrint-Key': secret };
   if (order) headers['X-PayNPrint-Order'] = order.id;
-  if (code) headers['X-PayNPrint-Code'] = code;
+  if (code) headers[action === 'verify' ? 'X-PayNPrint-Sheets' : 'X-PayNPrint-Code'] = code;
+  if (action === 'list' && manualRef && status === 'submitted') headers['X-PayNPrint-Watch'] = manualRef;
   if (action === 'request') headers['X-PayNPrint-Offer'] = receipt?.offer || '';
   if (action === 'add') {
     headers['Content-Type'] = 'application/octet-stream';
@@ -568,6 +598,7 @@ function drawQueue() {
     node(info, 'small', summary(o));
     if (['review', 'submitted'].includes(o.state))
       node(info, 'small', (o.job ? 'Windows #' + o.job + ' · ' : '') + t('retryInDesk'));
+    if (o.queue) paintMonitor(node(info, 'div'), o.queue, t);
     if (o.reason) node(info, 'small', t(o.reason));
     if (dispatchingId === o.id) node(info, 'small', t('dispatching'));
     else if (o.release) {
@@ -590,10 +621,15 @@ function drawQueue() {
     if (['ready', 'simulated'].includes(o.state))
       action(buttons, 'finishOrder', () => collect(o), 'primary');
     if (['submitted', 'review'].includes(o.state))
-      action(buttons, 'verifyPaper', () => orderAction('verify', o), 'primary');
+      action(buttons, 'verifyPaper', () => inspectOrder(o), 'primary').disabled = !canInspect(o.queue);
     if (o.state === 'submitted') action(buttons, 'inspect', () => orderAction('issue', o));
     if (['queued', 'review'].includes(o.state))
-      action(buttons, 'cancelOrder', () => orderAction('void', o), 'link');
+      action(
+        buttons,
+        o.state === 'review' && o.queue ? 'closeReview' : 'cancelOrder',
+        () => orderAction('void', o),
+        'link',
+      ).disabled = !canInspect(o.queue);
   }
   tickRelease();
 }
@@ -607,7 +643,15 @@ function drawReceipt() {
   const done = ['cancelled', 'collected'].includes(o.state);
   $('orderNum').textContent = o.id;
   $('orderSummary').textContent = summary(o);
-  $('progress').textContent = t('q_' + o.state);
+  $('progress').textContent = t(
+    practice && o.queue
+      ? 'mq_practice'
+      : o.queue && !canInspect(o.queue)
+        ? 'mq_' + o.queue.state
+        : 'q_' + o.state,
+  );
+  $('progress').hidden = !!o.queue;
+  paintMonitor($('receiptQueue'), o.queue, t, practice ? 'demo' : 'guest');
   $('pinBox').hidden = done;
   $('pickupCode').textContent = done ? '' : receipt.pin;
   $('protect').textContent = t('protect');
@@ -649,15 +693,22 @@ function drawReceipt() {
   } else delete $('releaseTime').dataset.until;
 
   $('practice').hidden = !practice || done || !!o.release;
-  $('practiceHint').textContent = t(o.state === 'queued' ? 'allowPractice' : 'allowPickup');
+  $('practiceHint').hidden = !!o.queue;
+  $('practiceHint').textContent = t(o.state === 'queued' ? 'practiceHint14' : 'allowPickup');
+  $('practice').hidden ||= o.queue?.state === 'printing';
   $('another').hidden = !practice || !done;
   $('receiptError').textContent = notice ? t(notice) : '';
   $('actions').replaceChildren();
   if (practice && !done) {
     if (o.state === 'queued') {
-      action($('actions'), 'tryRelease', () => orderAction('practice', o), 'primary');
+      action($('actions'), 'tryRefill', () => orderAction('paperTest', o), 'primary');
+      action($('actions'), 'tryRelease', () => orderAction('practice', o));
       action($('actions'), 'testPrint', () => orderAction('simulate', o), 'link');
-    } else if (o.state === 'simulated') action($('actions'), 'finishOrder', () => collect(o), 'primary');
+    } else if (o.queue?.state === 'paper')
+      action($('actions'), 'refill', () => orderAction('refill', o), 'primary');
+    else if (o.queue?.state === 'sent')
+      action($('actions'), 'checkSample', () => inspectOrder(o), 'primary');
+    else if (o.state === 'simulated') action($('actions'), 'finishOrder', () => collect(o), 'primary');
   }
 }
 function present(result) {
@@ -676,6 +727,26 @@ async function syncCounter() {
     const result = await callCounter(local ? 'list' : 'status');
     if (generation !== before || busy || changing) return;
     if (local) {
+      if (status === 'submitted') {
+        const current = active ? result.orders.find((row) => row.id === active.id) : null;
+        if (active && !current) clearJob();
+        else if (active && current.state === 'ready') {
+          status = 'verified';
+          record();
+          update();
+        } else if (active && current.state === 'review') {
+          status = 'issue';
+          record();
+          update();
+        } else {
+          const q = (active ? current?.queue : result.manual) || { state: 'unknown' };
+          if (q.state !== editorQueue?.state) {
+            editorQueue = q;
+            record();
+            update();
+          }
+        }
+      }
       if (notice === 'sendFailed') {
         notice = '';
         drawQueue();
@@ -792,7 +863,23 @@ $('codeForm').onsubmit = (e) => {
 };
 function demoAction(kind, code) {
   const o = receipt.order;
-  if (kind === 'practice' && o.state === 'queued') {
+  if (kind === 'paperTest' && o.state === 'queued') {
+    o.state = 'submitted';
+    o.queue = { state: 'paper' };
+  } else if (kind === 'refill' && o.queue?.state === 'paper') {
+    o.queue.state = 'printing';
+    setTimeout(() => {
+      if (receipt?.order === o && o.queue?.state === 'printing') {
+        o.queue.state = 'sent';
+        drawReceipt();
+      }
+    }, 1800);
+  } else if (kind === 'verify' && o.queue?.state === 'sent') {
+    if (code !== String(lineQuote(o.pages, o.copies, 'A4', o.duplex ? 'double' : 'single').sheets))
+      throw Error('sheetMismatch');
+    delete o.queue;
+    o.state = 'simulated';
+  } else if (kind === 'practice' && o.state === 'queued') {
     o.state = 'held';
     o.reason = '';
     o.release = { mode: 'practice', until: Date.now() + 120000 };
@@ -826,7 +913,11 @@ function demoAction(kind, code) {
 }
 async function orderAction(kind, o, code = '') {
   if (busy || changing || !o) return;
-  if (['void', 'cancel'].includes(kind) && !window.confirm(t('confirmCancel'))) return;
+  if (
+    ['void', 'cancel'].includes(kind) &&
+    !window.confirm(t(kind === 'void' && o.state === 'review' ? 'voidReview' : 'confirmCancel'))
+  )
+    return;
   if (kind === 'request') {
     if (o.state !== 'held' || !o.release || o.release.until <= serverNow()) return;
     if (
@@ -851,6 +942,7 @@ async function orderAction(kind, o, code = '') {
       if (active?.id === o.id) {
         if (['verify', 'issue'].includes(kind)) {
           status = kind === 'verify' ? 'verified' : 'issue';
+          if (kind === 'verify') counted = Number(code);
           terminal = true;
           ticket = '';
           job = o.job || job;
