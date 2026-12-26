@@ -85,6 +85,11 @@ func (s *Station) stopPhone() {
 	if p == nil {
 		return
 	}
+	if p.key != "" {
+		if o := s.orderForGuest(p.key); o != nil {
+			o.unhold("releaseRevoked")
+		}
+	}
 	s.phone = nil
 	if p.timer != nil {
 		p.timer.Stop()
@@ -203,7 +208,7 @@ func (s *Station) phoneHandler(p *phoneSession) http.Handler {
 			return
 		}
 		switch path {
-		case "/phone/pair", "/phone/add", "/phone/status", "/phone/cancel":
+		case "/phone/pair", "/phone/add", "/phone/status", "/phone/cancel", "/phone/request":
 		default:
 			fail(w, 404, "invalid")
 			return

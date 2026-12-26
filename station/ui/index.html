@@ -61,7 +61,21 @@
       <section id="receipt" class="card" hidden aria-live="polite">
         <div class="ticketHead"><span data-i="receipt"></span><b id="orderNum"></b></div>
         <div class="ticketBody">
+          <ol id="orderSteps" class="steps">
+            <li data-i="stepOrder"></li>
+            <li data-i="stepStart"></li>
+            <li data-i="stepPickup"></li>
+            <li data-i="stepDone"></li>
+          </ol>
           <div class="stamp" id="progress"></div>
+          <section id="releaseBox" hidden>
+            <div class="row">
+              <strong id="releaseType"></strong
+              ><span id="releaseTime" role="timer" aria-live="off" class="timer"></span>
+            </div>
+            <p id="releaseNote"></p>
+            <button class="primary" id="customerStart"></button>
+          </section>
           <div id="pinBox">
             <p data-i="pickup"></p>
             <strong id="pickupCode"></strong>
@@ -73,7 +87,7 @@
           <button id="cancelOrder" class="link" data-i="cancelOrder"></button>
           <div id="practice" hidden>
             <h2 data-i="operatorDemo"></h2>
-            <p data-i="practiceNote"></p>
+            <p id="practiceHint"></p>
             <div id="actions"></div>
           </div>
           <button id="another" class="primary" data-i="another" hidden></button>
@@ -129,6 +143,10 @@
             ><input id="isSample" type="checkbox" /><span data-i="fileConsent"></span
           ></label>
           <button class="primary" id="run" disabled data-i="check">Check job</button>
+          <section id="approveBox" hidden>
+            <button id="allowCustomer" data-i="approveOne"></button>
+            <small data-i="allowNote"></small>
+          </section>
           <div class="pair" id="review" hidden>
             <button id="yes" data-i="yes">Output correct</button>
             <button id="no" data-i="no">Needs review</button>
@@ -156,7 +174,7 @@
           </div>
         </section>
       </div>
-      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.2</span></footer>
+      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.3</span></footer>
     </main>
     <dialog id="phoneDialog" aria-labelledby="wifiTitle">
       <div class="row">

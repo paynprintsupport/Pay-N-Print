@@ -80,6 +80,15 @@ func (native) Printers() ([]Printer, error) {
 	runtime.KeepAlive(b)
 	return list, nil
 }
+func (native) ConfirmRelease(d Printer, p Plan, id string) bool {
+	sides := "One side"
+	if p.Duplex {
+		sides = "Both sides"
+	}
+	msg := fmt.Sprintf("Allow the customer to start one physical print job?\nకస్టమర్ ప్రింట్ ప్రారంభించడానికి అనుమతించాలా?\n\n%s   |   %s\nA4, black and white, %s\nPages: %d   Copies: %d   Sheets: %d\n\nFor up to 2 minutes, this customer can start printing without another confirmation. Stay at the PC. No payment is collected.\nరెండు నిమిషాల లోపు కస్టమర్ నొక్కితే మళ్లీ అడగకుండా ప్రింట్ వస్తుంది. చెల్లింపు లేదు.", id, d.Name, sides, p.Pages, p.Copies, p.sheets())
+	result, _, _ := user.NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(wide(msg))), uintptr(unsafe.Pointer(wide("PayNPrint | Allow one customer release"))), 0x50134)
+	return result == 6
+}
 func (native) Confirm(d Printer, p Plan) bool {
 	sides := "One side"
 	if p.Duplex {
