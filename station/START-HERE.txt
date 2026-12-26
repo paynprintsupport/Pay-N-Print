@@ -1,5 +1,86 @@
-PayNPrint  /  Windows 11 x64  /  Print Station 1.1 pilot
+PayNPrint  /  Windows 11 x64  /  Print Station 1.2 pilot
 Canon imageCLASS MF4150  •  English + తెలుగు
+
+ఫోన్‌లో QR కోడ్‌తో టెస్ట్ ఆర్డర్ ఇవ్వడం
+
+ముఖ్య గమనిక
+ఈ యాప్ పరీక్ష కోసం మాత్రమే. ఫోన్ నుంచి కంప్యూటర్‌కు వెళ్లే సమాచారం
+స్థానిక HTTPలో ఎన్‌క్రిప్ట్ కాదు. నమ్మకమైన ప్రైవేట్ Wi-Fiలో నమూనా
+ఫైళ్లు మాత్రమే వాడండి. ఆధార్, బ్యాంకు పత్రాలు, టికెట్లు, వ్యక్తిగత
+డాక్యుమెంట్లు లేదా కస్టమర్ ఫైళ్లు పంపకండి. ఈ పరీక్షకు డబ్బు అవసరం లేదు.
+
+1. Windows 11లో ZIP పై కుడి క్లిక్ చేసి Extract All ఎంచుకోండి.
+   PayNPrint-Station.exe డిజిటల్ సంతకం లేని టెస్ట్ యాప్. Windows
+   భద్రతా రక్షణను ఆపకండి. హెచ్చరిక వస్తే సాంకేతిక నిపుణుడిని సంప్రదించండి.
+
+2. ఫోన్, కంప్యూటర్ ఒకే ప్రైవేట్ Wi-Fiకి కనెక్ట్ చేయండి. యాప్ తెరిచి
+   నలుపు విండో అలాగే ఉంచండి. బ్రౌజర్‌లో తెలుగు నొక్కండి.
+   ఫోన్ కలపండి నొక్కి సరైన Wi-Fi చిరునామా ఎంచుకోండి.
+   గమనిక చదివి టిక్ పెట్టండి. షేరింగ్ ప్రారంభించి QR చూపండి నొక్కండి.
+   పబ్లిక్ నెట్‌వర్క్‌కు అనుమతి ఇవ్వకండి.
+
+3. రెండు నిమిషాల్లో ఫోన్ కెమెరాతో QR స్కాన్ చేసి లింక్ తెరవండి.
+   QR ఒక్కసారి మాత్రమే పనిచేస్తుంది. కంప్యూటర్‌లో ఫోన్ కనెక్ట్ అయింది
+   కనిపిస్తే ఆ డైలాగ్ మూసివేయండి. షేరింగ్ ఆపకండి.
+
+4. ఫోన్‌లో 3 పేజీల పరీక్ష నొక్కండి. 2 కాపీలు, రెండు వైపులా, 4 షీట్లు,
+   ₹12 అంచనా ధర కనిపిస్తాయి. నమూనా పేజీలు పంపడానికి టిక్ పెట్టి
+   టెస్ట్ ఆర్డర్ పంపండి · ₹0 నొక్కండి. ఆరు అంకెల కోడ్ గుర్తుంచుకోండి.
+
+5. కంప్యూటర్‌లో ఆర్డర్ నంబర్ సరిచూడండి. కాగితం వాడకుండా
+   పరీక్షించాలంటే ప్రింట్ పరీక్ష నొక్కండి. డెలివరీ నిర్ధారించండి నొక్కి
+   ఫోన్‌లో కనిపించే ఆరు అంకెల కోడ్ నమోదు చేయండి.
+
+6. ఫోన్‌లో అందుకున్నారు అని కనిపించాక షేరింగ్ ఆపండి.
+   ఫోన్ కనెక్షన్ గరిష్ఠంగా 30 నిమిషాలు ఉంటుంది. ఆర్డర్ రద్దు లేదా
+   డెలివరీ తర్వాత 30 సెకన్లలో కనెక్షన్ ఆగుతుంది. కనెక్షన్ పోతే కొత్త
+   ఆర్డర్ ఇచ్చే ముందు కంప్యూటర్‌లో క్యూ చూడండి.
+
+English  /  Try phone ordering with no paper or payment
+
+Use a trusted private test network. Local HTTP traffic is unencrypted.
+Use the built-in sample. Keep customer records, identity documents,
+tickets, financial information and private files off this test connection.
+
+1. Extract the ZIP. This is an unsigned Windows x64 pilot. Leave Windows
+   security enabled. If blocked, ask a technician to check the source and
+   included checksums. Never grant access on public networks.
+
+2. Put the PC and phone on the same private Wi-Fi. Run PayNPrint-Station.exe
+   and leave the console open. Select Connect phone, choose the PC's Wi-Fi
+   address, review the checkbox and select Start sharing and show QR.
+   The operator screen and printer controls remain on the PC.
+
+3. Scan the QR once within two minutes using the phone camera. Open the link
+   in a current browser. When the PC shows Phone connected, close that
+   dialog and keep sharing on. A second scan needs a fresh code.
+
+4. On the phone, tap Try 3 pages · 2 copies · both sides. Check for 4 sheets
+   and a ₹12 estimate. Tick the box and tap Send test order · ₹0. Keep
+   the phone tab open. Your six-digit pickup code can start with zero.
+
+5. On the PC, match the order number. Click Review pages to see the three
+   numbered pages. Choose Simulate print on that row to use no paper.
+   Select Confirm pickup and enter the six digits from the phone.
+
+6. Check for Collected on the phone and choose Stop sharing on the PC.
+   One connection accepts one order. Sharing lasts up to 30 minutes after
+   pairing and ends within 30 seconds of collection or cancellation.
+   Stopping phone access leaves any existing order in the operator queue.
+
+Troubleshooting
+
+• If the QR fails, check that both devices are on the same private network
+  and the selected address belongs to the PC's Wi-Fi adapter. Guest networks,
+  device isolation, firewall settings and HTTPS-only policies can block HTTP.
+  Leave the firewall enabled. Use Open customer screen on the PC if needed.
+• For a used or expired link, stop sharing and start again. Check the queue
+  before resubmitting. Closing the console ends the session and clears local
+  order history. Windows may continue printing jobs already accepted.
+• Physical paper output is optional. For the first paper test, use a fresh
+  single-page sample and follow the printer test instructions below.
+  To test the three-page document on paper, expect four sheets for two
+  duplex copies. Verify that page 3 has a blank back in both copies.
 
 కాగితం, డబ్బు వాడకుండా ముందుగా ఇలా పరీక్షించండి
 
@@ -51,12 +132,11 @@ English  /  Test both screens on one Windows PC
    after inspecting the sheet. Choose Confirm pickup and enter the code.
    A wrong code leaves the order open. Five misses pause checks for a minute.
 
-The station and customer screens are for supervised testing on a trusted
-PC. Keep the operator tab and console private. Use sample documents only.
+Keep tests supervised on a trusted PC. Keep the operator tab and console private. Use sample documents only.
 Keep the customer tab open until collection. A lost code cannot be restored
 from the operator screen. Close each customer tab after the test.
 
-The queue runs in memory. An unused customer link expires in 15 minutes.
+The queue runs in memory. An unused same-PC link expires in 15 minutes.
 Queued orders expire after 30 minutes. Submission, review or readiness
 starts a fresh 30-minute window. Closing the app clears the queue. Jobs
 already sent to Windows may still print. Check the Windows queue before

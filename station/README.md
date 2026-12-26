@@ -2,7 +2,19 @@
 
 [First test in English and Telugu](START-HERE.txt)
 
-A supervised A4 test for an installed Canon MF4150 / MF4100 series Windows driver. Use the sample before trying other test PDFs. The web preview has no printer connection. The desktop process uses the same estimate as the web calculator and can accept test orders from a second tab on the same PC. It works independently of the Firebase pilot, cloud orders, payments and automatic dispatch.
+A supervised A4 test for an installed Canon MF4150 / MF4100 series Windows driver. Use the sample before trying other test PDFs. The web preview has no printer connection. The desktop process uses the same estimate as the web calculator and can accept test orders from a local tab or a paired test phone. It works independently of the Firebase pilot, cloud orders, payments and automatic dispatch.
+
+## Phone test on a private network
+
+The station starts on loopback with phone access off. Select **Connect phone**, choose the private Wi-Fi interface and acknowledge the sample-only warning. The QR code is generated locally, expires in two minutes and can be claimed once. Scan it with a phone on the same private network.
+
+**Use non-sensitive test pages only.** The local transfer uses unencrypted HTTP. A network observer could access page images or pickup information. This is a supervised test for a trusted network. Keep public access, port forwarding and unattended printing disabled.
+
+- A separate temporary IPv4 listener binds only to the address selected on the PC. It checks the originating subnet, host and origin. Its API exposes pairing, adding one order, checking its status and cancelling it while queued. The operator endpoints stay on loopback.
+- The single-use QR claim is in the URL fragment. Pairing removes it from the address bar, rotates it to a different guest token and limits subsequent actions to the same client address. If connectivity is lost, check the PC queue before creating another order.
+- The phone renders the PDF into grayscale images and transmits the images and settings after consent. The server checks the length of the decompressed data and receives it outside the printer lock. The original PDF and filename are excluded.
+- Phone sessions last up to 30 minutes after pairing and end within 30 seconds after cancellation or pickup. **Stop sharing** closes the guest server. An already queued job stays on the PC.
+- Use **Try 3 pages** to load the numbered duplex fixture. Two copies should show six printed sides, four sheets and a ₹12 estimate. **Simulate print** runs the pickup test for ₹0 without using paper.
 
 ## Local customer and operator flow
 

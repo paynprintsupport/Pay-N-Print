@@ -37,6 +37,7 @@
     "uuid": "11.1.1"
   },
   "devDependencies": {
-    "pdfjs-dist": "6.5.438"
+    "pdfjs-dist": "6.5.438",
+    "qrcode-generator": "1.4.4"
   }
 }

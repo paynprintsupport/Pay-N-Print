@@ -19,8 +19,8 @@ const result = await build({
 });
 const modules = (Array.isArray(result) ? result[0] : result).output.filter((x) => x.type === 'chunk');
 if (modules.length !== 1) throw Error('Expected a single module');
-const files = { 'test.pdf': encoded('test.pdf') };
-const notices = ['fonts-license.txt', 'pdfjs-license.txt'];
+const files = { 'test.pdf': encoded('test.pdf'), 'duplex.pdf': encoded('duplex.pdf') };
+const notices = ['fonts-license.txt', 'pdfjs-license.txt', 'qr-license.txt'];
 for (const dir of ['standard_fonts', 'cmaps', 'iccs', 'wasm']) {
   for (const name of readdirSync(resolve(base, dir))) {
     const path = dir + '/' + name;

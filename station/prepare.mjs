@@ -1,4 +1,4 @@
-import { mkdirSync, cpSync, copyFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, cpSync, copyFileSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
@@ -23,6 +23,13 @@ for (const [from, to] of [
 for (const name of ['icon.svg', 'fonts-license.txt'])
   copyFileSync(join(root, 'public', name), join(web, name));
 copyFileSync(join(root, 'src/pricing.mjs'), join(web, 'pricing.mjs'));
+const qr = readFileSync(join(root, 'node_modules/qrcode-generator/qrcode.js'), 'utf8');
+// Replace the package's UMD wrapper with a native module export.
+writeFileSync(
+  join(web, 'qrcode.mjs'),
+  qr.split('(function (factory) {')[0] + '\nexport default qrcode;\n',
+);
+copyFileSync(join(here, 'qr-license.txt'), join(web, 'qr-license.txt'));
 const pdf = await PDFDocument.create();
 pdf.setTitle('PayNPrint - A4 test sheet');
 pdf.setCreationDate(new Date('2026-12-26T00:00:00Z'));
@@ -66,5 +73,55 @@ line(47, 88, 548, 88);
 text('PAYNPRINT    /    SRISAILAM', 62, 10, true);
 text('SAMPLE    /    1 OF 1', 62, 10, true, 443);
 writeFileSync(join(web, 'test.pdf'), await pdf.save());
+// A numbered fixture for testing per-copy sheet boundaries without a personal PDF.
+const sample = await PDFDocument.create();
+sample.setTitle('PayNPrint - Three-page duplex check');
+sample.setCreationDate(new Date('2026-12-26T00:00:00Z'));
+sample.setModificationDate(new Date('2026-12-26T00:00:00Z'));
+const medium = await sample.embedFont(StandardFonts.Helvetica);
+const strong = await sample.embedFont(StandardFonts.HelveticaBold);
+for (let i = 1; i <= 3; i++) {
+  const p = sample.addPage([595.28, 841.89]);
+  const label = (s, x, y, size, bold = false) =>
+    p.drawText(s, { x, y, size, font: bold ? strong : medium });
+  p.drawRectangle({ x: 28, y: 28, width: 539, height: 786, borderWidth: 1, borderColor: rgb(0, 0, 0) });
+  label('PayNPrint', 55, 756, 24, true);
+  label('A4     /     DUPLEX TEST', 421, 761, 11, true);
+  p.drawLine({ start: { x: 55, y: 730 }, end: { x: 540, y: 730 }, thickness: 1.2 });
+  label('0' + i, 55, 535, 148, true);
+  label(['Sheet 1, front', 'Sheet 1, back', 'Sheet 2, front'][i - 1], 55, 471, 32, true);
+  label(
+    [
+      'Turn the sheet over along its long edge.',
+      'This side should be upright after the turn.',
+      'The back of this sheet should be blank.',
+    ][i - 1],
+    55,
+    431,
+    15,
+  );
+  label('Check each copy', 55, 320, 19, true);
+  for (const [index, line] of [
+    'Pages 1 and 2 share the first sheet.',
+    'Page 3 starts a new sheet.',
+    'A second copy starts on a fresh front.',
+  ].entries()) {
+    const y = 277 - index * 36;
+    p.drawRectangle({
+      x: 56,
+      y: y - 1,
+      width: 12,
+      height: 12,
+      borderWidth: 1,
+      borderColor: rgb(0, 0, 0),
+    });
+    label(line, 83, y, 13);
+  }
+  p.drawLine({ start: { x: 55, y: 103 }, end: { x: 540, y: 103 }, thickness: 1 });
+  label('TWO COPIES    /    FOUR A4 SHEETS', 55, 70, 10, true);
+  label('PAGE   ' + i + '   OF   3', 464, 70, 10, true);
+}
+writeFileSync(join(web, 'duplex.pdf'), await sample.save());
+
 if (process.env.VERCEL_ENV === 'preview' || process.argv.includes('--preview'))
   cpSync(web, join(root, 'dist/station'), { recursive: true });

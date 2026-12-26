@@ -714,3 +714,118 @@ html[lang='te'] p {
     gap: 5px;
   }
 }
+#phoneButton {
+  color: #1947cc;
+  border-color: #bfcefb;
+  font-weight: 750;
+}
+#phoneDialog {
+  background: white;
+  color: var(--ink);
+  padding: 23px;
+  width: min(95vw, 463px);
+}
+#phoneDialog .row {
+  padding: 0 0 13px;
+  background: white;
+}
+#phoneDialog .row h2 {
+  font-size: 18px;
+}
+#phoneDialog p {
+  margin: 5px 0 15px;
+  line-height: 1.7;
+}
+#network {
+  margin-top: 6px;
+}
+.wireNote {
+  padding: 13px 15px;
+  background: #fff2d9;
+  color: #743708;
+  line-height: 1.65;
+  font-size: 13.5px;
+  border-radius: 11px;
+  margin: 15px 0;
+}
+.wireNote strong {
+  display: block;
+  margin-bottom: 2px;
+}
+.confirmLine {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  margin: 15px 0;
+  font-size: 13px;
+  line-height: 1.65;
+  font-weight: 600;
+}
+.confirmLine input {
+  margin: 2px 0;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--blue);
+}
+#showQR,
+#stopPhone {
+  width: 100%;
+}
+#wireError:not(:empty) {
+  margin: 10px 0 0;
+  color: #963812;
+}
+#shareDetails {
+  text-align: center;
+}
+#qrCanvas {
+  margin: 14px auto;
+  max-width: min(300px, 100%);
+  box-shadow: 0 0 0 1px #d9e5f7;
+  border-radius: 10px;
+  image-rendering: pixelated;
+}
+#timeLine {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 12px 0;
+}
+.phoneBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 19px;
+  background: #e5f6ee;
+  border: 1px solid #b8e7d0;
+  border-radius: 15px;
+  margin-bottom: 14px;
+  color: #06523d;
+}
+#barDetails {
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+#stopPhone,
+#barStop {
+  color: #9b321f;
+  border: 1px solid #f1cbbd;
+}
+@media (max-width: 520px) {
+  #phoneDialog {
+    padding: 16px;
+  }
+  .headActions {
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  #phoneButton {
+    font-size: 13px;
+  }
+  .wireNote {
+    margin-top: 0;
+  }
+}

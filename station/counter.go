@@ -23,6 +23,7 @@ type order struct {
 	Copies               int    `json:"copies"`
 	Duplex               bool   `json:"duplex"`
 	Job                  int    `json:"job,omitempty"`
+	Phone                bool   `json:"phone,omitempty"`
 	guest, pin           string
 	pixels               []byte
 	attempts             int
@@ -47,6 +48,9 @@ func (o *order) finish(state string, now time.Time) {
 }
 func (s *Station) purge() {
 	now := s.now()
+	if s.phone != nil && !now.Before(s.phone.expires) {
+		s.stopPhone()
+	}
 	for token, end := range s.counter.invites {
 		if !now.Before(end) {
 			delete(s.counter.invites, token)
@@ -122,6 +126,7 @@ func (s *Station) guestRequest(w http.ResponseWriter, r *http.Request, action, k
 		}
 		s.counter.serial++
 		o = &order{ID: fmt.Sprintf("PN-%04d", s.counter.serial), State: "queued", Pages: p.Pages, Copies: p.Copies, Duplex: p.Duplex, pixels: data, pin: fmt.Sprintf("%06d", num.Int64()), guest: key, expires: s.now().Add(30 * time.Minute)}
+		o.Phone = s.phone != nil && same(key, s.phone.key)
 		delete(s.counter.invites, key)
 		s.counter.orders = append(s.counter.orders, o)
 	} else if action == "cancel" {
@@ -139,6 +144,7 @@ func (s *Station) guestRequest(w http.ResponseWriter, r *http.Request, action, k
 		reply(w, 200, map[string]any{"order": nil})
 		return
 	}
+	s.closeAfterPickup(o)
 	reply(w, 200, map[string]any{"order": o, "pin": o.pin})
 }
 func (s *Station) counterRequest(w http.ResponseWriter, r *http.Request) {
@@ -146,6 +152,10 @@ func (s *Station) counterRequest(w http.ResponseWriter, r *http.Request) {
 	key := r.Header.Get("X-PayNPrint-Key")
 	if !same(s.Key, key) {
 		s.guestRequest(w, r, action, key)
+		return
+	}
+	if strings.HasPrefix(action, "phone-") {
+		s.phoneControl(w, r, action)
 		return
 	}
 	if action == "invite" {
@@ -211,6 +221,7 @@ func (s *Station) counterRequest(w http.ResponseWriter, r *http.Request) {
 		fail(w, 409, "changed")
 		return
 	}
+	s.closeAfterPickup(o)
 	reply(w, 200, map[string]any{"order": o})
 }
 func (o *order) matches(p Plan, data []byte) bool {
