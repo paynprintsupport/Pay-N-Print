@@ -1,0 +1,269 @@
+package main
+
+import (
+	"bytes"
+	"crypto/rand"
+	"crypto/sha256"
+	"crypto/subtle"
+	"embed"
+	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"io/fs"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"strings"
+	"sync"
+	"time"
+)
+
+//go:embed bundle
+var assets embed.FS
+
+const width, height = 1600, 2264
+const pageBytes = width * height
+const maxPages = 10
+
+type Printer struct {
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Driver string `json:"driver"`
+	Status string `json:"status"`
+	Duplex bool   `json:"duplex"`
+}
+type Plan struct {
+	ID     string `json:"printer"`
+	Pages  int    `json:"pages"`
+	Copies int    `json:"copies"`
+	Duplex bool   `json:"duplex"`
+}
+
+func (p Plan) sheets() int {
+	if p.Duplex {
+		return (p.Pages + 1) / 2 * p.Copies
+	}
+	return p.Pages * p.Copies
+}
+func (p Plan) valid() bool {
+	return len(p.ID) <= 64 && p.Pages >= 1 && p.Pages <= maxPages && p.Copies >= 1 && p.Copies <= 3 && p.Pages*p.Copies <= maxPages
+}
+
+type System interface {
+	Printers() ([]Printer, error)
+	Confirm(Printer, Plan) bool
+	Print(Printer, Plan, []byte) (int, error)
+}
+type Station struct {
+	Host, Key string
+	OS        System
+	lock      sync.Mutex
+	ticket    string
+	expires   time.Time
+	digest    [32]byte
+	now       func() time.Time
+}
+
+func nonce() string { b := make([]byte, 32); rand.Read(b); return hex.EncodeToString(b) }
+func same(a, b string) bool {
+	return len(a) == 64 && subtle.ConstantTimeCompare([]byte(a), []byte(b)) == 1
+}
+func displayID(name, driver, port string) string {
+	sum := sha256.Sum256([]byte(name + "\x00" + driver + "\x00" + port))
+	return hex.EncodeToString(sum[:])
+}
+func statusCode(name, driver, port string, attrs, status, jobs uint32) string {
+	upper := strings.ToUpper(name + " " + driver)
+	for _, v := range []string{"PDF", "ONENOTE", "FAX", "XPS", "DOCUMENT WRITER", "VIRTUAL"} {
+		if strings.Contains(upper, v) {
+			return "virtual"
+		}
+	}
+	port = strings.ToUpper(strings.TrimSpace(port))
+	if port == "" || strings.Contains(port, "FILE:") || strings.Contains(port, "PORTPROMPT:") || strings.HasPrefix(port, "NUL") {
+		return "virtual"
+	}
+	driverCode := strings.ToUpper(strings.ReplaceAll(driver, " ", ""))
+	if !strings.Contains(driverCode, "CANON") || !(strings.Contains(driverCode, "MF4100") || strings.Contains(driverCode, "MF4150")) {
+		return "model"
+	}
+	if attrs&0x400 != 0 || status&0x80 != 0 {
+		return "offline"
+	}
+	if status&1 != 0 {
+		return "paused"
+	}
+	if status&0x18 != 0 {
+		return "paper"
+	}
+	if jobs > 0 {
+		return "busy"
+	}
+	if status != 0 {
+		return "attention"
+	}
+	return "ready"
+}
+func (s *Station) check(p Plan) (Printer, string) {
+	if p.ID == "" {
+		return Printer{}, "none"
+	}
+	printers, err := s.OS.Printers()
+	if err != nil {
+		return Printer{}, "spooler"
+	}
+	for _, d := range printers {
+		if d.ID != p.ID {
+			continue
+		}
+		if d.Status != "ready" {
+			return d, d.Status
+		}
+		if p.Duplex && !d.Duplex {
+			return d, "simplex"
+		}
+		return d, "ready"
+	}
+	return Printer{}, "missing"
+}
+func reply(w http.ResponseWriter, code int, value any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(code)
+	json.NewEncoder(w).Encode(value)
+}
+func fail(w http.ResponseWriter, code int, reason string) {
+	reply(w, code, map[string]string{"error": reason})
+}
+func (s *Station) api(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" || r.Header.Get("Origin") != "http://"+s.Host || !same(s.Key, r.Header.Get("X-PayNPrint-Key")) {
+		fail(w, 403, "access")
+		return
+	}
+	if !s.lock.TryLock() {
+		fail(w, 409, "occupied")
+		return
+	}
+	defer s.lock.Unlock()
+	if r.URL.Path == "/device/list" {
+		p, err := s.OS.Printers()
+		if err != nil {
+			fail(w, 503, "spooler")
+			return
+		}
+		if p == nil {
+			p = []Printer{}
+		}
+		reply(w, 200, map[string]any{"printers": p})
+		return
+	}
+	if r.URL.Path != "/device/check" && r.URL.Path != "/device/print" {
+		fail(w, 404, "invalid")
+		return
+	}
+	meta, err := base64.StdEncoding.DecodeString(r.Header.Get("X-PayNPrint-Plan"))
+	var p Plan
+	if err != nil || len(meta) > 300 || json.Unmarshal(meta, &p) != nil || !p.valid() || r.Header.Get("Content-Type") != "application/octet-stream" || r.ContentLength != int64(p.Pages*pageBytes) {
+		fail(w, 400, "invalid")
+		return
+	}
+	data := make([]byte, p.Pages*pageBytes)
+	defer clear(data)
+	if _, err := io.ReadFull(r.Body, data); err != nil {
+		fail(w, 400, "invalid")
+		return
+	}
+	hash := sha256.New()
+	hash.Write(meta)
+	hash.Write(data)
+	sum := hash.Sum(nil)
+	if r.URL.Path == "/device/check" {
+		d, status := s.check(p)
+		s.ticket = ""
+		if status == "ready" && d.ID != "" {
+			s.ticket = nonce()
+			s.expires = s.now().Add(5 * time.Minute)
+			copy(s.digest[:], sum)
+		}
+		reply(w, 200, map[string]any{"ticket": s.ticket, "status": status, "sheets": p.sheets()})
+		return
+	}
+	if !same(s.ticket, r.Header.Get("X-PayNPrint-Ticket")) || !s.now().Before(s.expires) || !bytes.Equal(s.digest[:], sum) {
+		fail(w, 409, "expired")
+		return
+	}
+	// Consume before any interaction with Windows, even on an uncertain result.
+	s.ticket = ""
+	d, status := s.check(p)
+	if status != "ready" {
+		fail(w, 409, status)
+		return
+	}
+	if !s.OS.Confirm(d, p) {
+		fail(w, 409, "cancelled")
+		return
+	}
+	d, status = s.check(p)
+	if status != "ready" {
+		fail(w, 409, status)
+		return
+	}
+	job, err := s.OS.Print(d, p, data)
+	if err != nil || job <= 0 {
+		fail(w, 500, "review")
+		return
+	}
+	reply(w, 200, map[string]any{"status": "submitted", "job": job, "sheets": p.sheets()})
+}
+func (s *Station) handler() http.Handler {
+	root, _ := fs.Sub(assets, "bundle")
+	files := http.FileServer(http.FS(root))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self' blob:; img-src 'self' data: blob:; font-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'")
+		if r.Host != s.Host {
+			fail(w, 403, "access")
+			return
+		}
+		if strings.HasPrefix(r.URL.Path, "/device/") {
+			s.api(w, r)
+			return
+		}
+		if r.Method != "GET" && r.Method != "HEAD" {
+			fail(w, 405, "method")
+			return
+		}
+		if strings.HasSuffix(r.URL.Path, ".mjs") {
+			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		}
+		if strings.HasSuffix(r.URL.Path, ".wasm") {
+			w.Header().Set("Content-Type", "application/wasm")
+		}
+		files.ServeHTTP(w, r)
+	})
+}
+func main() {
+	listener, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		fmt.Println("Cannot start the local print station.")
+		return
+	}
+	s := &Station{Host: listener.Addr().String(), Key: nonce(), OS: native{}, now: time.Now}
+	url := "http://" + s.Host + "/#" + s.Key
+	server := http.Server{Handler: s.handler(), ReadHeaderTimeout: 6 * time.Second, ReadTimeout: 45 * time.Second, IdleTimeout: 45 * time.Second, MaxHeaderBytes: 16384}
+	fmt.Println("PayNPrint  |  Windows print station  |  1.0 pilot")
+	fmt.Println("Local use only. Keep this window open. Press Ctrl+C to exit when the printer is idle.")
+	fmt.Println("If the browser does not open, paste this private address into Edge on this computer:")
+	fmt.Println(url)
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt)
+	go func() { <-stop; server.Close() }()
+	openBrowser(url)
+	if err := server.Serve(listener); err != http.ErrServerClosed {
+		fmt.Println("Local server stopped. Review the print queue if a job was active.")
+	}
+}

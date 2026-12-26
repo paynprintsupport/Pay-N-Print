@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>PayNPrint · Print station</title>
+    <link rel="icon" href="./icon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="logo"><img src="./icon.svg" alt="" width="36" height="36" />PayNPrint</div>
+        <div class="tools">
+          <span class="badge" id="mode"></span><button id="lang" lang="te">తెలుగు</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <div>
+          <h1 data-i="title">Print station</h1>
+          <p data-i="intro">Check the page, then verify the printer and paper settings.</p>
+        </div>
+        <button id="clear" class="link" data-i="reset">Clear job</button>
+      </div>
+      <div class="grid">
+        <section class="card controls">
+          <div class="section">
+            <h2 data-i="document">Document</h2>
+            <div class="pair">
+              <input id="file" type="file" accept=".pdf,application/pdf" hidden />
+              <button id="choose">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 17v3h18v-3M12 15V3M6 9l6-6 6 6" /></svg
+                ><span data-i="choose">Choose PDF</span>
+              </button>
+              <button id="sample" data-i="sample">Use test page</button>
+            </div>
+            <small id="limits" data-i="limits">PDF up to 10 MB · Up to 10 printed sides per job</small>
+          </div>
+          <div id="device" class="section" hidden>
+            <div class="row">
+              <label for="printer" data-i="printer">Windows printer</label
+              ><button class="link" id="refresh" data-i="refresh">Refresh</button>
+            </div>
+            <select id="printer"></select>
+            <small id="driver"></small>
+          </div>
+          <div class="section rules">
+            <h2 data-i="setup">Print settings</h2>
+            <div class="row">
+              <label for="copies" data-i="copies">Copies</label>
+              <div class="step">
+                <button id="minus" aria-label="Decrease copies">−</button><output id="copies">1</output
+                ><button id="plus" aria-label="Increase copies">+</button>
+              </div>
+            </div>
+            <div class="pair segments" role="group" aria-label="Sides">
+              <button id="single" aria-pressed="true" data-i="one">One side</button
+              ><button id="double" aria-pressed="false" data-i="two">Both sides</button>
+            </div>
+          </div>
+          <div class="counts">
+            <div><small data-i="sides">Printed sides</small><b id="sides">–</b></div>
+            <div><small data-i="sheets">A4 sheets</small><b id="sheets">–</b></div>
+            <div><small data-i="estimate">Estimate</small><b id="estimate">–</b></div>
+          </div>
+          <p id="message" role="status" aria-live="polite">Loading…</p>
+          <button class="primary" id="run" disabled data-i="check">Check job</button>
+          <div class="pair" id="review" hidden>
+            <button id="yes" data-i="yes">Output correct</button>
+            <button id="no" data-i="no">Needs review</button>
+          </div>
+          <div class="row bottom">
+            <small data-i="charge">Sample rates · No payment</small
+            ><button id="save" class="link" data-i="save" hidden>Save report</button>
+          </div>
+        </section>
+        <section class="card viewer">
+          <div class="row titlebar">
+            <div class="file"><span class="type">PDF</span><strong id="filename"></strong></div>
+            <button class="link" id="zoom" data-i="zoom">Enlarge</button>
+          </div>
+          <div class="paper">
+            <canvas width="1600" height="2264" id="preview" aria-label="A4 preview" hidden></canvas
+            ><span id="empty" data-i="empty">Choose a PDF or load the test page.</span>
+          </div>
+          <div class="row bar">
+            <small data-i="format">A4 · Black &amp; white</small>
+            <div class="page">
+              <button id="back" aria-label="Previous page">‹</button><span id="page">–</span
+              ><button id="next" aria-label="Next page">›</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.0</span></footer>
+    </main>
+    <dialog id="full">
+      <div class="row"><b id="fullpage"></b><button id="close" data-i="close">Close</button></div>
+      <canvas width="1600" height="2264" id="big"></canvas>
+    </dialog>
+    <noscript>Enable JavaScript to preview the sample.</noscript>
+  </body>
+</html>

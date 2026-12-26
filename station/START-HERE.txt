@@ -1,0 +1,80 @@
+PayNPrint  /  Windows 11 x64  /  Print Station 1.0 pilot
+Canon imageCLASS MF4150  •  English + తెలుగు
+
+ముందుగా ఒక A4 టెస్ట్ పేజీతో పరీక్షించండి
+
+1. Windows 11లో ZIP పై కుడి క్లిక్ చేసి Extract All ఎంచుకోండి.
+   ఇది పరీక్ష కోసం తయారు చేసిన సంతకం లేని యాప్. Windows భద్రతా
+   హెచ్చరిక వస్తే రక్షణను ఆపకండి. మీ సాంకేతిక నిపుణుడితో తనిఖీ చేయించండి.
+
+2. Canon MF4150 ఆన్ చేసి A4 కాగితం పెట్టండి. Windows Settingsలో
+   Bluetooth & devices → Printers & scanners తెరవండి. Canon ప్రింటర్
+   కనిపించాలి. పాత పనులేమీ క్యూలో లేవని చూసుకోండి.
+
+3. PayNPrint-Station.exe తెరవండి. నలుపు విండో మూసివేయకండి.
+   బ్రౌజర్‌లో తెలుగు నొక్కండి. బ్రౌజర్ తెరుచుకోకపోతే నలుపు విండోలో
+   ఉన్న స్థానిక చిరునామాను ఇదే కంప్యూటర్‌లో Edgeలో తెరవండి.
+   ఆ చిరునామాను ఎవరికీ పంపకండి.
+
+4. టెస్ట్ పేజీ ముందే కనిపిస్తుంది. కాపీలు 1, ఒక వైపు ఉంచండి.
+   మీ ప్రింటర్ ఎంచుకుని వివరాలు సరిచూడండి నొక్కండి. ఈ దశలో
+   కాగితం వాడదు. ధర నమూనా మాత్రమే. చెల్లింపు అవసరం లేదు.
+
+5. కాగితంపై ప్రింట్ కావాలంటే విండోస్‌లో నిర్ధారించి ప్రింట్ చేయండి నొక్కండి.
+   ప్రింటర్ పేరు, షీట్ల సంఖ్య సరిచూడండి. Yes నొక్కితే ప్రింట్ పంపుతుంది.
+   రద్దు చేయడానికి No నొక్కండి.
+
+6. పేపర్ బయటకు వచ్చిన తర్వాత నాలుగు అంచులు, అక్షరాలు, గీతలు,
+   బూడిద రంగు బ్లాకులు చూడండి. ఫలితం ఎంచుకుని రిపోర్ట్ సేవ్ చేయండి.
+   పేపర్ రాకపోతే మళ్లీ నొక్కకండి. ముందుగా ప్రింట్ క్యూ, పేపర్ ట్రే చూడండి.
+
+7. పని ముగిశాక తొలగించు నొక్కండి. ప్రింటర్ పని పూర్తయ్యాక బ్రౌజర్ ట్యాబ్
+   మూసి, నలుపు విండోలో Ctrl+C నొక్కండి.
+
+English  /  First test
+
+1. Right-click the ZIP and choose Extract All. This is an unsigned pilot.
+   Leave Windows security enabled. If your PC blocks the app, ask your
+   technician to review the source and the included checksums.
+
+2. Power on the Canon, load A4 and open Windows Settings →
+   Bluetooth & devices → Printers & scanners. Look for the Canon MF4150
+   or MF4100 series driver. Start with an empty print queue.
+   Set normal printing, one page per sheet, with no watermark, booklet,
+   scaling, secure release or blank-page skipping in the driver.
+
+3. Run PayNPrint-Station.exe. Keep the console open. If the browser does
+   not launch, copy the complete private address from the console into
+   a current Edge or Chrome browser on the same computer. Keep it private.
+
+4. The sample opens automatically. Choose the correct physical printer.
+   Leave Copies at 1 and select One side. Click Check job. This uses no paper.
+   Check the preview and use Enlarge to inspect the details. The amount
+   shown is a sample estimate. The app collects no payment.
+
+5. To use one sheet, select Print with Windows confirmation. Verify the
+   printer and sheet count. Choose Yes to send the job or No to cancel.
+
+6. Windows acceptance only means the job entered the queue. Inspect the
+   sheet before choosing Output correct or Needs review. Save report
+   downloads a small JSON file with counts and the result. It leaves out
+   the PDF, filename, printer name and private address.
+
+7. If the output is missing or uncertain, inspect the Windows queue and
+   the output tray before starting a new job. The station never retries
+   automatically. Clear job after testing. When the queue is idle, close
+   the browser tab and press Ctrl+C in the console.
+
+If the printer list is empty
+   Check the USB connection and installed Canon driver. Click Refresh.
+   A virtual printer, offline or paused queue, pending job, paper error
+   or unrecognized driver blocks printing. Choose One side when duplex
+   is unavailable. The sample PDF can also be inspected separately.
+
+Pilot limits
+   Use trusted test PDFs. Up to 10 MB, 1–3 copies, 10 printed sides total.
+   Grayscale A4, fit to the printable area. Two-sided jobs use the long
+   edge when supported. Check odd-page duplex copies on your own driver
+   before relying on the sheet count. No cloud orders or automatic printing.
+   Windows and the printer may retain spool data. Use a trusted local PC.
+   The Windows build still needs testing with your printer.
