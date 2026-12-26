@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verified() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function staff() {
+      return verified() && exists(/databases/$(database)/documents/pnpStaff/$(request.auth.uid))
+        && get(/databases/$(database)/documents/pnpStaff/$(request.auth.uid)).data.active == true;
+    }
+    function own(d) {return verified() && d.owner == request.auth.uid;}
+    function initial(d) {
+      return own(d) && d.email == request.auth.token.email && d.createdAt == request.time;
+    }
+    function quote(d) {
+      return d.keys().hasOnly(['owner','email','createdAt','state','pages','copies','paper','sides','estimate','upload'])
+        && d.pages is int && d.pages >= 1 && d.pages <= 1000
+        && d.copies is int && d.copies >= 1 && d.copies <= 500
+        && d.pages * d.copies <= 20000
+        && d.paper in ['A4','Letter','Legal'] && d.sides in ['single','double']
+        && d.estimate is int && d.estimate == d.copies * d.pages * (d.paper == 'Legal' ? 300 : 200)
+        && d.upload is bool && d.state == (d.upload ? 'awaiting_file' : 'requested');
+    }
+    function transition(a,b) {
+      return (a == 'requested' && b in ['accepted','cancelled'])
+        || (a == 'accepted' && b in ['ready','cancelled'])
+        || (a == 'ready' && b == 'collected')
+        || (a == 'awaiting_file' && b == 'cancelled');
+    }
+    match /pnpStaff/{uid} {
+      allow get: if verified() && request.auth.uid == uid;
+    }
+    match /pnpOrders/{id} {
+      allow create: if initial(request.resource.data) && quote(request.resource.data)
+        && id.matches('^[a-zA-Z0-9]{20}$');
+      allow read: if own(resource.data) || staff();
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state'])
+       && ((staff() && transition(resource.data.state,request.resource.data.state))
+        || (own(resource.data) && resource.data.state == 'awaiting_file' && request.resource.data.state in ['requested','cancelled'])
+        || (own(resource.data) && resource.data.state == 'requested' && request.resource.data.state == 'cancelled'));
+    }
+    match /pnpFranchise/{uid} {
+      allow create: if initial(request.resource.data) && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['owner','email','city','createdAt'])
+        && request.resource.data.city is string && request.resource.data.city.size() >= 2
+        && request.resource.data.city.size() <= 60;
+      allow read: if own(resource.data) || staff();
+    }
+    match /{document=**} { allow read,write: if false; }
+  }
+}

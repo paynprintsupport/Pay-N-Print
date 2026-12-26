@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="te">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="PayNPrint • PDF పేజీలు, కాపీలు, కాగితం ఆధారంగా ప్రింట్ ఖర్చు లెక్కించండి. Free bilingual black-and-white PDF print cost calculator.">
+<meta name="theme-color" content="#ffffff"><link rel="icon" href="/icon.svg">
+<title>PayNPrint | ప్రింట్ ఖర్చు లెక్కించండి</title>
+</head>
+<body>
+<header><nav class="wrap">
+<a class="logo" href="./"><img src="/icon.svg" width="39" height="39" alt="">Pay<span>N</span>Print</a>
+<button id="rates"><i data-lucide="tag"></i><span data-t="rates"></span></button>
+<button id="saved"><i data-lucide="bookmark"></i><span data-t="saved"></span><b id="count" hidden></b></button>
+<button id="lang"><i data-lucide="languages"></i><span id="locale"></span></button>
+</nav></header>
+<main class="wrap">
+<section class="hero">
+<div class="intro">
+<div class="eyebrow"><i data-lucide="calculator"></i><span data-t="tool"></span></div>
+<h1><span data-t="headline"></span><br><em data-t="headline2"></em></h1>
+<p data-t="desc"></p>
+<a class="primary" href="#calculator"><span data-t="cta"></span><i data-lucide="arrow-down"></i></a>
+</div>
+<div class="photo"><img src="/printer.webp" alt="" width="1080" height="810" fetchpriority="high"></div>
+</section>
+<div class="grid" id="calculator">
+<section class="settings">
+<div class="row"><h2><i data-lucide="sliders-horizontal"></i><span data-t="setup"></span></h2><button id="reset"><i data-lucide="rotate-ccw"></i><span data-t="reset"></span></button></div>
+<input type="file" accept=".pdf,application/pdf" hidden id="file">
+<button type="button" id="drop"><span class="doc"><i data-lucide="file-up"></i></span><span class="dropText"><strong id="filename" data-t="choose"></strong><small id="hint" data-t="hint"></small></span><i data-lucide="chevron-right"></i></button>
+<div class="row privacy"><span><i data-lucide="lock-keyhole"></i><span data-t="privacy"></span></span><a href="/test-page-A4.pdf" download data-t="sample"></a><button id="remove" hidden data-t="remove"></button></div>
+<div class="inputs">
+<div><label for="pages" data-t="pages"></label><div class="stepper"><button data-for="pages" data-step="-1">−</button><input type="number" inputmode="numeric" min="1" max="1000" value="1" id="pages"><button data-for="pages" data-step="1">+</button></div></div>
+<div><label for="copies" data-t="copies"></label><div class="stepper"><button data-for="copies" data-step="-1">−</button><input type="number" min="1" max="500" inputmode="numeric" value="1" id="copies"><button data-for="copies" data-step="1">+</button></div></div>
+<fieldset><legend data-t="paper"></legend><div class="switch"><label><input type="radio" value="A4" name="paper" checked><span>A4</span></label><label><input type="radio" value="Letter" name="paper"><span>Letter</span></label><label><input type="radio" value="Legal" name="paper"><span>Legal</span></label></div></fieldset>
+<fieldset><legend data-t="sides"></legend><div class="switch"><label><input type="radio" value="single" name="sides" checked><span data-t="single"></span></label><label><input type="radio" value="double" name="sides"><span data-t="double"></span></label></div></fieldset>
+</div><p class="error" id="warn" role="alert"></p>
+</section>
+<aside><div class="receipt">
+<div class="row"><h2 data-t="quote"></h2><span class="bw"><i></i><span data-t="bw"></span></span></div>
+<output id="amount" aria-live="polite"></output>
+<dl>
+<div><dt data-t="detail"></dt><dd id="line"></dd></div>
+<div><dt data-t="rate"></dt><dd id="rate"></dd></div>
+<div><dt data-t="printed"></dt><dd id="printed"></dd></div>
+<div><dt data-t="sheets"></dt><dd id="sheets"></dd></div>
+</dl>
+<p id="why" data-t="why"></p>
+</div><div class="actions">
+<button class="primary" id="save"><i data-lucide="bookmark-plus"></i><span data-t="save"></span></button>
+<button id="print"><i data-lucide="printer"></i><span data-t="print"></span></button>
+</div></aside>
+</div>
+<section id="online" hidden>
+<div class="row"><h2 data-t="requests"></h2><button id="auth"></button></div><p id="account"></p>
+<div id="controls" hidden>
+<label id="consent" hidden><input id="share" type="checkbox"><span data-t="consent"></span></label>
+<div class="cloudRow"><button class="primary" id="send" data-t="send"></button><button id="orders" data-t="orders"></button><button id="join" data-t="join"></button></div></div></section>
+<section id="info"><h2 data-t="faq"></h2>
+<details><summary data-t="manual"></summary><p data-t="manualA"></p></details>
+<details><summary data-t="duplex"></summary><p data-t="duplexA"></p></details>
+<details><summary data-t="data"></summary><p data-t="dataA" id="dataA"></p></details>
+</section>
+</main>
+<footer class="wrap"><strong>PayNPrint</strong><span data-t="note"></span></footer>
+<dialog id="dialog" aria-labelledby="title"><div class="row"><h2 id="title"></h2><button id="close" aria-label="Close / మూసివేయి"><i data-lucide="x"></i></button></div><div id="content"></div></dialog>
+<div role="status" id="toast" hidden></div>
+<script type="module" src="/src/main.js"></script>
+</body></html>

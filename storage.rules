@@ -1,0 +1,23 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function verified() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function staff() {
+      return verified() && firestore.get(/databases/(default)/documents/pnpStaff/$(request.auth.uid)).data.active == true;
+    }
+    function related(uid,id){
+      let order = firestore.get(/databases/(default)/documents/pnpOrders/$(id)).data;
+      return order.owner == uid && order.upload == true && order.state == 'awaiting_file';
+    }
+    match /pnp/{uid}/{id}/document.pdf {
+      allow create: if verified() && request.auth.uid == uid && related(uid,id)
+        && request.resource.size > 0 && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf';
+      allow get: if staff() || (verified() && request.auth.uid == uid);
+      allow delete: if staff() || (verified() && request.auth.uid == uid);
+    }
+  }
+}
