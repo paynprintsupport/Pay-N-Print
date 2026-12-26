@@ -1,4 +1,8 @@
-# PayNPrint Web 1.0 RC1
+# PayNPrint Web · Order pilot
+
+[Try the order workflow and test the Firebase emulators](PILOT.md) · The separate pilot uses sample PDFs, test payments and a paper-free print queue.
+
+## Public calculator
 
 [Open PayNPrint](https://www.paynprint.shop/) · [Source](https://github.com/paynprintsupport/Pay-N-Print)
 

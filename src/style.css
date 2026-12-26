@@ -111,3 +111,5 @@ dialog::backdrop{background:#08193577;backdrop-filter:blur(4px)}
 @media(max-width:352px){.logo{font-size:17px}nav{gap:10px}#reset svg{display:none}.logo img{margin-right:3px}h2{font-size:17px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
 @media print{body,:root{background:white}header,nav{border:0}nav button,.hero,.settings,.actions,#info,#online,#toast,dialog{display:none!important}.grid{display:block}.receipt,aside{background:white;box-shadow:none}.receipt:after{display:none}footer{margin-top:20px!important}}
+.pilotLink{display:flex;width:fit-content;margin:20px auto 0;color:var(--blue);background:#e8efff;border-radius:18px;padding:8px 18px;font-size:14px}
+@media print{.pilotLink{display:none}}

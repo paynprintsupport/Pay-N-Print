@@ -1,0 +1,107 @@
+// Disposable emulator only. No deployment or third-party payment calls.
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFileSync} from 'node:fs';
+import {randomBytes,createHmac} from 'node:crypto';
+import {initializeApp,deleteApp} from 'firebase/app';
+import {getAuth,connectAuthEmulator,GoogleAuthProvider,signInWithCredential} from 'firebase/auth';
+import {getFirestore} from 'firebase-admin/firestore';
+import {getApp} from 'firebase-admin/app';
+import handler from '../api/pilot.js';
+import {orders} from '../server/orders.mjs';
+import {DEMO_PROJECT} from '../server/config.mjs';
+const env=process.env;
+assert.equal(env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:8080');
+assert.equal(env.FIREBASE_AUTH_EMULATOR_HOST,'127.0.0.1:9099');
+assert.equal(env.GCLOUD_PROJECT,DEMO_PROJECT);
+Object.assign(env,{PNP_PILOT_MODE:'emulator',PNP_LOCAL:'1',PNP_AGENT_TOKEN:randomBytes(32).toString('hex')});
+const origin='http://127.0.0.1:5199';
+const server=createServer(handler);
+await new Promise(resolve=>server.listen(5199,'127.0.0.1',resolve));
+const app=initializeApp({projectId:DEMO_PROJECT,apiKey:'demo-only'});
+const auth=getAuth(app);
+connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});
+const login=async name=>{
+  const data={sub:name,email:name+'@example.test',email_verified:true};
+  const user=await signInWithCredential(auth,GoogleAuthProvider.credential(JSON.stringify(data)));
+  return user.user.getIdToken();
+};
+let id=randomBytes(16).toString('hex');
+const request=async(token,action,extra={},expected=200)=>{
+  const headers={'Content-Type':'application/json'};
+  if(token==='agent')headers['x-pnp-agent']=env.PNP_AGENT_TOKEN;
+  else if(token)headers.Authorization='Bearer '+token;
+  const r=await fetch(origin+'/api/pilot',{method:'POST',headers,body:JSON.stringify({id,action,...extra})});
+  const data=await r.json();
+  assert.equal(r.status,expected,action+' '+(data.error||'unexpected success'));
+  return data;
+};
+try{
+  const buyer=await login('customer'),stranger=await login('other'),staff=await login('desk');
+  const pdf=readFileSync('public/test-page-A4.pdf').toString('base64');
+  const body={pdf,consent:true,pages:999,copies:2,paper:'A4',sides:'double',amount:1,state:'paid'};
+  await request(null,'list',{},401);
+  await request(buyer,'create',{...body,consent:false},400);
+  await request(buyer,'create',{...body,pdf:'junk'},400);
+  const row=await request(buyer,'create',body);
+  assert.equal(row.amount,400);assert.equal(row.pages,1);assert.equal(row.state,'pending');
+  assert.equal(row.owner,undefined);assert.equal(row.pdf,undefined);
+  assert.equal((await request(buyer,'create',body)).id,id);
+  await request(buyer,'create',{...body,copies:4},409);
+  assert.equal((await request(stranger,'list')).rows.length,0);
+  await request(stranger,'pay',{},404);
+  await request(staff,'release',{},409);
+  await request('agent','simulate',{},409);
+  await request(buyer,'release',{},403);
+  await request(buyer,'simulate',{},403);
+  await request(buyer,'checkout',{},403);
+  await request(buyer,'pay');
+  await Promise.all([request(staff,'release'),request(staff,'release')]);
+  assert.equal((await request('agent','next')).id,id);
+  const db=getFirestore(getApp('print-pilot'));
+  const file=db.doc('pilotFiles/'+id);
+  assert.equal((await file.get()).exists,true);
+  const url='http://127.0.0.1:8080/v1/projects/'+DEMO_PROJECT+'/databases/(default)/documents/';
+  for(const col of ['pilotFiles','pilotOrders']){
+    const raw=await fetch(url+col+'/'+id,{headers:{Authorization:'Bearer '+buyer}});
+    assert.equal(raw.status,403);
+  }
+  const {promisify}=await import('node:util');
+  const {execFile}=await import('node:child_process');
+  const device=await promisify(execFile)(process.execPath,['agent/dry-run.mjs'],{env:{...env,PNP_PILOT_ORIGIN:origin}});
+  assert.match(device.stdout,/SIMULATED/);
+  assert.equal((await file.get()).exists,false);
+  assert.equal((await request('agent','next')).id,null);
+  assert.equal((await request('agent','simulate')).history.length,4);
+  assert.equal((await request(staff,'collect')).history.length,5);
+  assert.equal((await request(buyer,'list')).rows[0].state,'collected');
+  console.log('PASS Auth, Firestore isolation, server pricing, idempotency, duplicate release, agent, file removal and collection');
+  id=randomBytes(16).toString('hex');
+  await request(buyer,'create',body);
+  await request(buyer,'cancel');
+  assert.equal((await db.doc('pilotFiles/'+id).get()).exists,false);
+  await request(buyer,'pay',{},409);
+  const customer={role:'customer',uid:'buyer'};
+  const secret=randomBytes(16).toString('hex');
+  const payment={id:'pay_test1',amount:400,status:'captured',currency:'INR',captured:true,order_id:'order_test1',amount_refunded:0};
+  let issued=0;
+  const run=orders(db,{mode:'razorpay-test'},{key:'rzp_test_fixture',secret,client:{
+    createOrder:async(amount,receipt)=>{issued++;return {id:'order_test1',amount,receipt,currency:'INR'}},
+    fetchPayment:async()=>payment,fetchPayments:async()=>({items:[payment]})
+  }});
+  id=randomBytes(16).toString('hex');
+  const act=(action,args={})=>run(customer,{action,id,...args});
+  await act('create',body);
+  await assert.rejects(act('pay'),/forbidden/);
+  await act('checkout');await act('checkout');assert.equal(issued,1);
+  const proof={razorpay_payment_id:payment.id,razorpay_order_id:payment.order_id,
+    razorpay_signature:createHmac('sha256',secret).update(payment.order_id+'|'+payment.id).digest('hex')};
+  await assert.rejects(act('verify',{...proof,razorpay_signature:'invalid'}),/payment/);
+  payment.amount=5;await assert.rejects(act('verify',proof),/payment/);
+  payment.amount=400;
+  const paid=await act('verify',proof);
+  assert.equal(paid.state,'paid');assert.equal((await act('reconcile')).history.length,2);
+  console.log('PASS cancellation, simulated Razorpay provider, mismatched amounts and duplicate callback prevention');
+}finally{
+  server.closeAllConnections();server.close();await deleteApp(app);
+}
