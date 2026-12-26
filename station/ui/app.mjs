@@ -277,7 +277,7 @@ function summary(o) {
     'A4',
     o.pages + ' × ' + o.copies,
     t(o.duplex ? 'two' : 'one'),
-    q.sheets + ' ' + t('sheets'),
+    q.sheets + ' ' + t(q.sheets === 1 ? 'sheet' : 'sheets'),
     t('estimate') + ' ₹' + q.amount / 100,
   ].join(' · ');
 }
