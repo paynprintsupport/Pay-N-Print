@@ -14,3 +14,6 @@ dist/
 .DS_Store
 
 offline/
+
+station/bundle/
+station/PayNPrint-Station.exe

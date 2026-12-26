@@ -2,6 +2,8 @@
 
 [Try the order workflow and test the Firebase emulators](PILOT.md) · The separate pilot uses sample PDFs, test payments and a paper-free print queue.
 
+[Windows 11 print station](station/README.md) · [Canon MF4150 test guide in English and Telugu](station/START-HERE.txt)
+
 ## Public calculator
 
 [Open PayNPrint](https://www.paynprint.shop/) · [Source](https://github.com/paynprintsupport/Pay-N-Print)
