@@ -35,6 +35,9 @@ func (f *fixture) post(t *testing.T, action, key, id, pin, ticket string, expect
 	if action == "device/dispatch" {
 		r.Header.Set("X-PayNPrint-Grant", ticket)
 	}
+	if action == "counter/verify" {
+		r.Header.Set("X-PayNPrint-Sheets", pin)
+	}
 	if action == "counter/request" {
 		r.Header.Set("X-PayNPrint-Offer", ticket)
 	}
@@ -132,7 +135,7 @@ func TestOrderPrintAndVerification(t *testing.T) {
 	}
 	f.post(t, "device/print", f.Key, id, "", ticket, 409)
 	f.post(t, "counter/collect", f.Key, id, pin, "", 409)
-	f.post(t, "counter/verify", f.Key, id, "", "", 200)
+	f.post(t, "counter/verify", f.Key, id, "1", "", 200)
 	f.post(t, "counter/collect", f.Key, id, pin, "", 200)
 	if f.device.sent != 1 {
 		t.Fatal("duplicate")

@@ -4,6 +4,23 @@
 
 A supervised A4 test for an installed Canon MF4150 / MF4100 series Windows driver. Use the sample before trying other test PDFs. The web preview has no printer connection. The desktop process uses the same estimate as the web calculator and can accept test orders from a local tab or a paired test phone. It works independently of the Firebase pilot, cloud orders and payments.
 
+## Try a paper-out alert with the printer disconnected
+
+Open the standalone demo in Edge or Chrome or visit `/station/index.html?demo` in a preview. Choose **Try 3 pages · 2 copies · both sides**, **Send test order · ₹0** and **Practice paper refill**. Note the six digits. Choose **Simulate refill**. After the mock job continues, choose **Check test sheets** and enter **4**. Each copy has two sheets. Page 3 has a blank back. Try an incorrect count first to see the check. Finish with **Confirm pickup** and the six digits. The drill never invokes the driver or takes payment.
+
+## Follow a real Windows job
+
+- Start with a supervised one-page sample. Keep the station tab open. The station checks its own job on the selected Windows queue. A paired customer sees a short status and instructions to wait. Only staff have the output controls.
+- If the printer runs out of paper, load A4 and check the printer display. For offline, paused or other errors, check the printer and Windows queue. Let the existing job continue. Never resend a job to clear an alert.
+- For **Sent to printer**, **Queue status unavailable** or **Removed from queue**, check the actual tray and Windows queue. Confirm only a complete, correct set. Choose **Output correct**, enter the observed sheet count and confirm. A wrong count keeps pickup locked. For missing pages, use **Needs review**. Closing a local order cannot cancel output in Windows.
+- The station never marks an order ready from a Windows status. A driver can report a job as sent before paper arrives, or remove it before the first status read. The local service checks the sheet count on both operator-started and customer-started orders before permitting pickup. This is an operator check with no physical sheet sensor.
+
+### Implementation and limits
+
+The Windows reader uses [GetJobW](https://learn.microsoft.com/en-us/windows/win32/printdocs/getjob) and [JOB_INFO_1W](https://learn.microsoft.com/en-us/windows/win32/printdocs/job-info-1) with a job ID and random title assigned at submission. It never includes a filename, customer name, order ID or pickup code in the spool title. Driver text is withheld. The station uses a fixed set of status messages. There are no spooler write operations in the monitor.
+
+The operator screen requests updates about every 1.8 seconds. At most two background reads can run concurrently. A slow read is ignored after six seconds and an unresolved watch expires after ten minutes. In both cases inspect the queue and tray manually. Closing or refreshing a browser can interrupt updates. Order monitoring follows the in-memory queue. A standalone manual test tracks the latest manual job in its original tab. The optional JSON test report includes the count confirmed by the operator and the last queue state, when available.
+
 ## Let a customer start one reviewed order
 
 Start with the paperless test. In the browser demo select **Send test order · ₹0**, note the six-digit code and choose **Practice customer release**. Press **Release test print** before the two-minute timer ends. Choose **Confirm pickup** and enter the code. On a station with two screens, the operator chooses the practice action and confirms pickup. The customer presses the release button.
@@ -40,7 +57,7 @@ Open the customer screen from the station tab. It receives an expiring, random i
 
 The station holds up to eight active orders with 20 source pages combined. Unused links last 15 minutes. Active orders expire 30 minutes after creation or their latest state transition. The station clears queued raster data on submission, simulation, cancellation and expiry. It retains the final receipt for five minutes so the customer can see the result. A background task removes expired objects every 15 seconds when the station is idle. Restarting ends all sessions. The station cannot cancel jobs already in the Windows spooler.
 
-The browser-only practice screen is at /station/index.html?demo in previews. Run npm run station:offline to build offline/PayNPrint-Pickup-Demo.html for disconnected use. The v1.3 ZIP names the same file PayNPrint-Release-Demo-v1.3.html. The standalone version bundles PDF.js, its local rendering support and the sample sheet. It uses an in-page PDF worker fallback and disables network connections. Its simulated pickup code is for practice only.
+The browser-only practice screen is at /station/index.html?demo in previews. Run npm run station:offline to build offline/PayNPrint-Pickup-Demo.html for disconnected use. The v1.4 ZIP names the same file PayNPrint-Queue-Demo-v1.4.html. The standalone version bundles PDF.js, its local rendering support and the sample sheet. It uses an in-page PDF worker fallback and disables network connections. Its simulated pickup code is for practice only.
 
 ## Build on Windows 11 x64
 
@@ -66,7 +83,7 @@ For a cross-build, set GOOS to windows for the build and Windows vet step only. 
 - A random loopback port and a per-start key restrict access to this browser session. The URL fragment is removed after launch. Keep the console address private. This pilot assumes a trusted Windows account and browser.
 - PDF.js renders the PDF in the browser. The local process receives fixed-size grayscale pages only. At 1600 × 2264 pixels, each source page uses about 3.6 MB before display or driver overhead. Proofread all pages, especially forms and fine text.
 - Windows enumerates installed local queues. Pick the correct printer explicitly. The app checks driver, port, reported status, pending jobs and duplex capability. Driver status can be stale. Confirm the physical device and the paper yourself.
-- A one-use ticket binds the page pixels and settings for five minutes. It is consumed before Windows confirmation. A second status check follows approval. The job uses a private per-job DEVMODE, a generic spool title and Windows GDI. No driver defaults are saved.
+- A one-use ticket binds the page pixels and settings for five minutes. It is consumed before Windows confirmation. A second status check follows approval. The job uses a private per-job DEVMODE, a random spool title and Windows GDI. No driver defaults are saved.
 - The station collates copies and inserts a blank back between odd-length duplex copies. Disable blank-page suppression and multi-page layout in the printer preferences. The driver may override settings. Confirm physical output.
 - The server does not intentionally write PDFs, raster pages or session secrets to disk. Windows, the browser, spooler and printer have their own retention policies. Clear each job and close the station after use. The optional local JSON report contains counts, status, time and any returned job number.
 
@@ -77,6 +94,6 @@ For a cross-build, set GOOS to windows for the build and Windows vet step only. 
 3. Check again and approve one test sheet. Verify borders, grayscale, small text and orientation. Record the result.
 4. If duplex is supported, test two copies of a three-page numbered PDF. Verify four sheets with each copy beginning on its own front.
 5. In a fresh order, withdraw an approval and check that the customer sees the order back in the queue. Approve a one-page sample again, let the customer start it and verify exactly one sheet.
-6. Review any missing output in the Windows queue before starting a new job. The software does not poll for physical completion or resume interrupted jobs.
+6. Review any missing output in the Windows queue before starting a new job. Check that an unavailable status never makes a job ready by itself. The app cannot sense paper in the tray or resume an interrupted job.
 
-Go tests use a simulated queue. Hardware acceptance on Windows 11 with the actual Canon is still pending. Do not use this unsigned pilot as an unattended public kiosk.
+Go and browser tests use a simulated queue. Confirm the job status messages and behavior on the actual driver. Keep the operator screen open throughout the test. Hardware acceptance on Windows 11 with the actual Canon is still pending. Do not use this unsigned pilot as an unattended public kiosk.

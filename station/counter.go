@@ -10,6 +10,7 @@ import (
 	"io"
 	"math/big"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -17,6 +18,7 @@ import (
 // Counter state is process-local. All accesses use the station lock, including
 // the native dialog and submission. A cancelled job cannot race a print.
 type order struct {
+	Queue                *jobWatch    `json:"queue,omitempty"`
 	Release              *releaseInfo `json:"release,omitempty"`
 	Reason               string       `json:"reason,omitempty"`
 	ID                   string       `json:"id"`
@@ -40,6 +42,9 @@ type counter struct {
 func (o *order) active() bool { return o.State != "cancelled" && o.State != "collected" }
 func (o *order) finish(state string, now time.Time) {
 	o.Release = nil
+	if state != "submitted" && state != "review" {
+		o.Queue = nil
+	}
 	o.Reason = ""
 	clear(o.pixels)
 	o.pixels = nil
@@ -60,8 +65,12 @@ func (s *Station) purge() {
 			delete(s.counter.invites, token)
 		}
 	}
+	if s.manual != nil && !now.Before(s.manual.expires) {
+		s.manual = nil
+	}
 	remaining := s.counter.orders[:0]
 	for _, o := range s.counter.orders {
+		o.Queue.refresh(s, false)
 		if o.releaseActive() && !now.Before(o.Release.deadline) {
 			o.unhold("releaseExpired")
 		}
@@ -191,10 +200,16 @@ func (s *Station) counterRequest(w http.ResponseWriter, r *http.Request) {
 		rows := []*order{}
 		for _, v := range s.counter.orders {
 			if v.active() {
+				v.Queue.refresh(s, true)
 				rows = append(rows, v)
 			}
 		}
-		reply(w, 200, map[string]any{"orders": rows, "clock": s.now().UnixMilli()})
+		response := map[string]any{"orders": rows, "clock": s.now().UnixMilli()}
+		if s.manual != nil && same(s.manual.ref, r.Header.Get("X-PayNPrint-Watch")) {
+			s.manual.refresh(s, true)
+			response["manual"] = s.manual
+		}
+		reply(w, 200, response)
 		return
 	}
 	o := s.findOrder(r.Header.Get("X-PayNPrint-Order"))
@@ -218,10 +233,23 @@ func (s *Station) counterRequest(w http.ResponseWriter, r *http.Request) {
 	case action == "simulate" && o.State == "queued":
 		o.finish("simulated", now)
 	case action == "verify" && (o.State == "submitted" || o.State == "review"):
+		if !o.Queue.inspectable() {
+			fail(w, 409, "queuePending")
+			return
+		}
+		plan := Plan{Pages: o.Pages, Copies: o.Copies, Duplex: o.Duplex}
+		if r.Header.Get("X-PayNPrint-Sheets") != strconv.Itoa(plan.sheets()) {
+			fail(w, 409, "sheetMismatch")
+			return
+		}
 		o.finish("ready", now)
 	case action == "issue" && o.State == "submitted":
 		o.finish("review", now)
 	case action == "void" && (o.State == "queued" || o.State == "review"):
+		if !o.Queue.inspectable() {
+			fail(w, 409, "queuePending")
+			return
+		}
 		o.finish("cancelled", now)
 	case action == "collect" && (o.State == "ready" || o.State == "simulated"):
 		if now.Before(o.lockedUntil) {

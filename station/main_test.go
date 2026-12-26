@@ -31,7 +31,7 @@ func (d *fakeDevice) Confirm(_ Printer, _ Plan) bool {
 	}
 	return d.yes
 }
-func (d *fakeDevice) Print(_ Printer, _ Plan, _ []byte) (int, error) {
+func (d *fakeDevice) Print(_ Printer, _ Plan, _ []byte, _ string) (int, error) {
 	d.sent++
 	if d.fail {
 		return 0, errors.New("spooler failed")

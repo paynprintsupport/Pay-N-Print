@@ -51,7 +51,7 @@ func TestReleaseSingleUse(t *testing.T) {
 	if f.device.sent != 1 || f.device.prompts != 1 || o.Job != 22 || o.State != "submitted" || o.pixels != nil || o.Release != nil {
 		t.Fatal("invalid spool state")
 	}
-	f.post(t, "counter/verify", f.Key, id, "", "", 200)
+	f.post(t, "counter/verify", f.Key, id, "1", "", 200)
 	f.post(t, "counter/collect", f.Key, id, pin, "", 200)
 }
 func TestReleaseIsolation(t *testing.T) {

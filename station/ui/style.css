@@ -978,3 +978,156 @@ html[lang='te'] p {
     font-size: 13px;
   }
 }
+
+.monitor {
+  --accent: #1744c6;
+  --surface: #eff5ff;
+  background: var(--surface);
+  color: var(--accent);
+  border-radius: 12px;
+  margin: 14px 0 8px;
+  padding: 14px 16px;
+  text-align: left;
+  max-width: 510px;
+}
+.monitor[data-tone='hold'] {
+  --accent: #924400;
+  --surface: #fff3dd;
+}
+.monitor[data-tone='inspect'] {
+  --accent: #00664d;
+  --surface: #e2f7ef;
+}
+.monitor strong {
+  font-size: 16px;
+  display: block;
+  margin: 3px 0 5px;
+}
+.monitor strong::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: 2px;
+}
+.monitor small {
+  display: block;
+  color: inherit;
+  font-weight: 650;
+}
+.monitor span {
+  display: block;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #344766;
+}
+#sheetDialog {
+  width: min(450px, 94vw);
+  background: white;
+  color: var(--ink);
+  padding: 0 24px 24px;
+  overscroll-behavior: contain;
+}
+#sheetDialog .row {
+  background: white;
+  padding-top: 16px;
+  gap: 8px;
+}
+#sheetDialog h2 {
+  margin: 0;
+}
+#sheetDialog p {
+  font-size: 14px;
+  margin: 10px 0 14px;
+}
+#sheetDialog label {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 14px;
+}
+#sheetOrder {
+  font-size: 14px;
+  color: #1546c7;
+}
+#sheetLayout {
+  display: grid;
+  gap: 8px;
+}
+#sheetLayout > div {
+  background: #f0f5ff;
+  border-radius: 10px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 10px;
+}
+#sheetLayout b {
+  min-width: 54px;
+  font-size: 13px;
+}
+#sheetLayout > div > span {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid #a3bbf4;
+  background: white;
+  border-radius: 6px;
+  color: #1543a7;
+  font-weight: 750;
+}
+#sheetLayout span span {
+  padding: 8px;
+  min-width: 32px;
+  text-align: center;
+  font-size: 14px;
+}
+#sheetLayout span span + span {
+  border-left: 1px dashed #a3bbf4;
+  background: #f9fbff;
+}
+#sheetEntry {
+  display: block;
+  font: inherit;
+  font-size: 21px;
+  font-weight: 700;
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+  border: 1px solid #9fb5de;
+  border-radius: 9px;
+  text-align: center;
+}
+#sheetError {
+  color: #a82f16;
+}
+#sheetConfirm {
+  width: 100%;
+}
+#actions button[data-action='tryRelease'] {
+  margin: 10px 0 0;
+  color: #1744c6;
+  background: white;
+  border: 1px solid #bdcdf4;
+}
+#actions button[data-action='refill'],
+#actions button[data-action='checkSample'] {
+  margin-top: 0;
+}
+@media (max-width: 380px) {
+  #sheetDialog {
+    padding: 0 14px 14px;
+  }
+  #sheetLayout > div {
+    gap: 5px;
+    padding: 8px;
+  }
+  #sheetLayout span span {
+    min-width: 24px;
+    padding: 7px 6px;
+  }
+}

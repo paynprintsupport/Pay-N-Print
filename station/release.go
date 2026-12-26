@@ -155,12 +155,14 @@ func (s *Station) dispatch(w http.ResponseWriter, r *http.Request) {
 	data := bytes.Clone(o.pixels)
 	defer clear(data)
 	o.finish("review", s.now())
-	job, err := s.OS.Print(d, p, data)
+	title := spoolTitle()
+	job, err := s.OS.Print(d, p, data, title)
 	if err != nil || job <= 0 {
 		fail(w, 500, "review")
 		return
 	}
 	o.Job = job
+	o.Queue = s.observe(d, job, title)
 	o.finish("submitted", s.now())
 	reply(w, 200, map[string]any{"status": "submitted", "job": job, "sheets": p.sheets(), "order": o})
 }

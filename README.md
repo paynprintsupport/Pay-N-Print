@@ -2,7 +2,7 @@
 
 [Try the order workflow and test the Firebase emulators](PILOT.md) · The separate pilot uses sample PDFs, test payments and a paper-free print queue.
 
-[Windows 11 print station with QR ordering, supervised customer release and pickup](station/README.md) · [Canon MF4150 test guide in English and Telugu](station/START-HERE.txt)
+[Windows 11 station with QR ordering, printer status and sheet checks](station/README.md) · [Canon MF4150 test guide in English and Telugu](station/START-HERE.txt)
 
 ## Public calculator
 
