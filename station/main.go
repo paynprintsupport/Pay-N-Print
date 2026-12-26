@@ -61,6 +61,7 @@ type Station struct {
 	Host, Key string
 	OS        System
 	lock      sync.Mutex
+	counter   counter
 	ticket    string
 	expires   time.Time
 	digest    [32]byte
@@ -138,7 +139,8 @@ func fail(w http.ResponseWriter, code int, reason string) {
 	reply(w, code, map[string]string{"error": reason})
 }
 func (s *Station) api(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "POST" || r.Header.Get("Origin") != "http://"+s.Host || !same(s.Key, r.Header.Get("X-PayNPrint-Key")) {
+	counterAPI := strings.HasPrefix(r.URL.Path, "/counter/")
+	if r.Method != "POST" || r.Header.Get("Origin") != "http://"+s.Host || (!counterAPI && !same(s.Key, r.Header.Get("X-PayNPrint-Key"))) {
 		fail(w, 403, "access")
 		return
 	}
@@ -147,6 +149,11 @@ func (s *Station) api(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer s.lock.Unlock()
+	s.purge()
+	if counterAPI {
+		s.counterRequest(w, r)
+		return
+	}
 	if r.URL.Path == "/device/list" {
 		p, err := s.OS.Printers()
 		if err != nil {
@@ -175,7 +182,15 @@ func (s *Station) api(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "invalid")
 		return
 	}
+	orderID := r.Header.Get("X-PayNPrint-Order")
+	queued := s.findOrder(orderID)
+	if orderID != "" && !queued.matches(p, data) {
+		fail(w, 409, "changed")
+		return
+	}
 	hash := sha256.New()
+	hash.Write([]byte(orderID))
+	hash.Write([]byte{0})
 	hash.Write(meta)
 	hash.Write(data)
 	sum := hash.Sum(nil)
@@ -210,10 +225,23 @@ func (s *Station) api(w http.ResponseWriter, r *http.Request) {
 		fail(w, 409, status)
 		return
 	}
+	if queued != nil {
+		if !s.now().Before(queued.expires) {
+			fail(w, 409, "changed")
+			return
+		}
+		// Hold the order before calling the driver. An unknown outcome cannot
+		// return it to the queue, even if the HTTP client disconnects.
+		queued.finish("review", s.now())
+	}
 	job, err := s.OS.Print(d, p, data)
 	if err != nil || job <= 0 {
 		fail(w, 500, "review")
 		return
+	}
+	if queued != nil {
+		queued.Job = job
+		queued.finish("submitted", s.now())
 	}
 	reply(w, 200, map[string]any{"status": "submitted", "job": job, "sheets": p.sheets()})
 }
@@ -229,7 +257,7 @@ func (s *Station) handler() http.Handler {
 			fail(w, 403, "access")
 			return
 		}
-		if strings.HasPrefix(r.URL.Path, "/device/") {
+		if strings.HasPrefix(r.URL.Path, "/device/") || strings.HasPrefix(r.URL.Path, "/counter/") {
 			s.api(w, r)
 			return
 		}
@@ -255,13 +283,23 @@ func main() {
 	s := &Station{Host: listener.Addr().String(), Key: nonce(), OS: native{}, now: time.Now}
 	url := "http://" + s.Host + "/#" + s.Key
 	server := http.Server{Handler: s.handler(), ReadHeaderTimeout: 6 * time.Second, ReadTimeout: 45 * time.Second, IdleTimeout: 45 * time.Second, MaxHeaderBytes: 16384}
-	fmt.Println("PayNPrint  |  Windows print station  |  1.0 pilot")
+	fmt.Println("PayNPrint  |  Windows print station  |  1.1 pilot")
 	fmt.Println("Local use only. Keep this window open. Press Ctrl+C to exit when the printer is idle.")
 	fmt.Println("If the browser does not open, paste this private address into Edge on this computer:")
 	fmt.Println(url)
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt)
 	go func() { <-stop; server.Close() }()
+	go func() {
+		tick := time.NewTicker(15 * time.Second)
+		defer tick.Stop()
+		for range tick.C {
+			if s.lock.TryLock() {
+				s.purge()
+				s.lock.Unlock()
+			}
+		}
+	}()
 	openBrowser(url)
 	if err := server.Serve(listener); err != http.ErrServerClosed {
 		fmt.Println("Local server stopped. Review the print queue if a job was active.")

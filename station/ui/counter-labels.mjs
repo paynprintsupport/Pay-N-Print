@@ -1,0 +1,100 @@
+export const counterLabels = {
+  offlineNote: [
+    'Preview only · Your document stays on this device.',
+    'నమూనా మాత్రమే · ఫైల్ మీ పరికరంలోనే ఉంటుంది.',
+  ],
+  oneOrder: [
+    'This tab is for one order. Close it after pickup.',
+    'ఈ ట్యాబ్ ఒక ఆర్డర్ కోసం మాత్రమే. తీసుకున్న తర్వాత మూసివేయండి.',
+  ],
+  orderTitle: ['Place a test order', 'టెస్ట్ ఆర్డర్ ఇవ్వండి'],
+  orderIntro: [
+    'Review your pages and choose your copies. No payment will be taken.',
+    'పేజీలు చూసి కాపీలు ఎంచుకోండి. చెల్లింపు అవసరం లేదు.',
+  ],
+  sign: ['Customer screen', 'కస్టమర్ స్క్రీన్'],
+  join: ['Open customer screen ↗', 'కస్టమర్ స్క్రీన్ తెరవండి ↗'],
+  tryOrder: ['Try an order →', 'ఆర్డర్ పరీక్షించండి →'],
+  orderQueue: ['Order queue', 'ఆర్డర్ల జాబితా'],
+  noneYet: [
+    'Open the customer screen to place a test order on this PC.',
+    'ఈ కంప్యూటర్‌లో టెస్ట్ ఆర్డర్ ఇవ్వడానికి కస్టమర్ స్క్రీన్ తెరవండి.',
+  ],
+  receipt: ['Order ticket', 'ఆర్డర్ టికెట్'],
+  pickup: ['Pickup code', 'డెలివరీ కోడ్'],
+  protect: [
+    'Keep this code private. Give it to the operator when you collect your pages.',
+    'ఈ కోడ్‌ను గోప్యంగా ఉంచండి. ప్రింట్లు తీసుకునేటప్పుడు సిబ్బందికి చెప్పండి.',
+  ],
+  q_queued: ['In queue', 'క్యూలో ఉంది'],
+  q_submitted: ['Checking the output', 'ప్రింట్ తనిఖీ చేస్తున్నారు'],
+  q_simulated: ['Ready for test pickup · No paper used', 'డెలివరీ పరీక్షకు సిద్ధం · కాగితం వాడలేదు'],
+  q_ready: ['Ready for pickup', 'ప్రింట్లు సిద్ధం'],
+  q_collected: ['Collected', 'అందుకున్నారు'],
+  q_cancelled: ['Order cancelled', 'ఆర్డర్ రద్దయింది'],
+  q_review: ['Needs review', 'తనిఖీ అవసరం'],
+  sendOrder: ['Send test order · ₹0', 'టెస్ట్ ఆర్డర్ పంపండి · ₹0'],
+  beforeSend: [
+    'The operator will see these pages on this PC. Use a sample PDF for testing.',
+    'ఈ కంప్యూటర్‌లో సిబ్బందికి ఈ పేజీలు కనిపిస్తాయి. పరీక్షకు నమూనా PDF వాడండి.',
+  ],
+  trySend: [
+    'Try the order and pickup steps here. This demo uses no money or paper.',
+    'ఇక్కడ ఆర్డర్, డెలివరీ పరీక్షించండి. డబ్బు, కాగితం వాడదు.',
+  ],
+  pending: [
+    'Waiting for the operator. This order expires after 30 minutes.',
+    'సిబ్బంది కోసం వేచి ఉండండి. ఈ ఆర్డర్ గడువు 30 నిమిషాలు.',
+  ],
+  sendFailed: [
+    'Could not confirm the order. Check the station before starting another.',
+    'ఆర్డర్ నిర్ధారణ కాలేదు. కొత్త ఆర్డర్ ముందు స్టేషన్‌లో చూడండి.',
+  ],
+  inviteExpired: [
+    'This session has expired. Open a new customer screen from the station.',
+    'సమయం ముగిసింది. స్టేషన్ నుంచి కొత్త కస్టమర్ స్క్రీన్ తెరవండి.',
+  ],
+  openJob: ['Review pages', 'పేజీలు చూడండి'],
+  testPrint: ['Simulate print', 'ప్రింట్ పరీక్ష'],
+  verifyPaper: ['Output correct', 'ప్రింట్ సరిగా వచ్చింది'],
+  inspect: ['Needs review', 'సమస్య ఉంది'],
+  cancelOrder: ['Cancel order', 'ఆర్డర్ రద్దు'],
+  confirmCancel: ['Cancel this order and clear its pages?', 'ఈ ఆర్డర్ రద్దు చేసి పేజీలు తొలగించాలా?'],
+  finishOrder: ['Confirm pickup', 'డెలివరీ నిర్ధారించండి'],
+  inputCode: ['Enter 6 digits', '6 అంకెల కోడ్'],
+  requestPin: ['Enter the customer’s pickup code.', 'కస్టమర్ డెలివరీ కోడ్ నమోదు చేయండి.'],
+  wrongPin: [
+    'Code did not match. Check the order number and try again.',
+    'కోడ్ సరిపోలలేదు. ఆర్డర్ నంబర్ చూసి మళ్లీ ప్రయత్నించండి.',
+  ],
+  waitPin: ['Too many attempts. Wait one minute.', 'ఎక్కువసార్లు ప్రయత్నించారు. ఒక నిమిషం ఆగండి.'],
+  full: ['Queue is full. Finish earlier orders first.', 'క్యూ నిండింది. పాత ఆర్డర్లు పూర్తి చేయండి.'],
+  changed: [
+    'Order changed or expired. Check the queue again.',
+    'ఆర్డర్ మారింది లేదా గడువు ముగిసింది. క్యూ చూడండి.',
+  ],
+  another: ['New demo order', 'కొత్త నమూనా ఆర్డర్'],
+  retryInDesk: [
+    'Check the Windows queue and paper tray before confirming this order.',
+    'ప్రింట్ క్యూ, పేపర్ ట్రే చూసి మాత్రమే నిర్ధారించండి.',
+  ],
+  operatorDemo: ['Operator practice', 'సిబ్బంది పరీక్ష'],
+  practiceNote: [
+    'Simulate printing, then enter the code from the ticket to test pickup.',
+    'ప్రింట్ పరీక్ష నొక్కి, టికెట్ కోడ్‌తో డెలివరీ నిర్ధారించండి.',
+  ],
+  deskNote: [
+    'New orders appear here automatically. Printing needs operator approval.',
+    'కొత్త ఆర్డర్లు ఇక్కడ కనిపిస్తాయి. ప్రింట్‌కు సిబ్బంది అనుమతి అవసరం.',
+  ],
+  closeTab: ['You can close this tab now.', 'ఇప్పుడు ఈ ట్యాబ్ మూసివేయవచ్చు.'],
+  charged: ['Charged', 'చెల్లించిన మొత్తం'],
+  finishCurrent: [
+    'Finish reviewing the current job first.',
+    'ముందుగా ప్రస్తుత ప్రింట్ తనిఖీ పూర్తి చేయండి.',
+  ],
+  locked: [
+    'Order settings are locked. Clear the preview to return to manual printing.',
+    'ఆర్డర్ సెట్టింగ్‌లు మార్చలేరు. మాన్యువల్ ప్రింట్ కోసం ప్రివ్యూ తొలగించండి.',
+  ],
+};

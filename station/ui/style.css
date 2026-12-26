@@ -506,3 +506,211 @@ html[lang='te'] p {
     display: none;
   }
 }
+.headActions,
+.orderActions {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.blueLink {
+  background: var(--blue);
+  color: white;
+  border-radius: 11px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 12px 17px;
+}
+.blueLink:hover {
+  background: #1539ae;
+}
+#desk {
+  margin: 0 0 19px;
+  padding: 14px 22px;
+}
+#queueSize {
+  background: #edf3ff;
+  color: #1742c8;
+  border-radius: 8px;
+  padding: 3px 9px;
+  margin-inline-start: 5px;
+  font-size: 13px;
+}
+#emptyDesk {
+  font-size: 13px;
+  margin-top: 4px;
+}
+#counterNotice:not(:empty),
+#receiptError:not(:empty),
+#pinError:not(:empty) {
+  margin-top: 12px;
+  background: #fff4d9;
+  color: #7a3900;
+  padding: 10px;
+  border-radius: 9px;
+}
+.orderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding: 12px 0 6px;
+  margin-top: 10px;
+}
+.orderRow b {
+  margin-right: 12px;
+}
+.orderRow small {
+  margin: 7px 0;
+}
+.orderActions {
+  gap: 8px;
+  justify-content: flex-start;
+}
+.orderActions button {
+  min-height: 38px;
+  font-size: 13px;
+}
+.stamp {
+  color: #0b5d49;
+  background: #e1f8ef;
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-block;
+}
+#receipt {
+  max-width: 545px;
+  margin: 18px auto 32px;
+  text-align: center;
+}
+.ticketHead {
+  background: #163973;
+  color: white;
+  padding: 19px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+}
+.ticketHead b {
+  font-size: 20px;
+}
+.ticketBody {
+  padding: 24px 32px;
+}
+#pinBox {
+  margin: 18px auto;
+}
+#pickupCode,
+#pinEntry {
+  font-size: 36px;
+  letter-spacing: 0.14em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #1744c6;
+}
+#protect,
+#receiptHint,
+#practice p {
+  font-size: 13px;
+  max-width: 350px;
+  margin: auto;
+}
+#orderSummary {
+  border-top: 1px dashed #bfcce1;
+  padding: 18px 0 8px;
+  margin-top: 20px;
+  font-weight: 600;
+  line-height: 1.8;
+}
+.pay {
+  border-bottom: 1px dashed #bfcce1;
+  padding-bottom: 14px;
+  margin-bottom: 15px;
+}
+.pay b {
+  font-size: 21px;
+  color: var(--green);
+}
+#cancelOrder {
+  margin: 12px auto 0;
+  color: #a53729;
+}
+#practice {
+  margin-top: 18px;
+  padding: 15px;
+  background: #eef4ff;
+  border-radius: 13px;
+}
+#practice p {
+  margin: 6px auto 14px;
+}
+#actions button,
+#another {
+  margin: 14px auto 0;
+  width: 100%;
+}
+#codeDialog {
+  width: min(395px, 94vw);
+  background: white;
+  padding: 23px;
+  color: var(--ink);
+}
+#codeDialog .row {
+  background: white;
+  margin-bottom: 10px;
+  padding-top: 0;
+}
+#pinEntry {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  border: 1px solid #c1cde0;
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 13px;
+  font-size: 29px;
+}
+#codeDialog .primary {
+  width: 100%;
+  margin-top: 16px;
+}
+#locked {
+  color: #845002;
+  margin-top: 7px;
+}
+@media (max-width: 790px) {
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .headActions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .blueLink {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+  #desk {
+    padding: 12px 15px;
+  }
+  .ticketBody {
+    padding: 18px 14px;
+  }
+  .ticketHead {
+    padding: 16px;
+  }
+  .orderRow {
+    gap: 5px;
+  }
+}
