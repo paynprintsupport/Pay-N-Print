@@ -1,3 +1,4 @@
+import { phoneLabels, phonePanel, pairPhone, phonePayload } from './phone.mjs';
 import { counterLabels } from './counter-labels.mjs';
 import { labels } from './labels.mjs';
 import { lineQuote } from './pricing.mjs';
@@ -7,10 +8,12 @@ const embedded = document.documentElement.hasAttribute('data-offline');
 const asset = (path) =>
   embedded ? 'https://offline.invalid/' + path : new URL(path, import.meta.url).href;
 if (!embedded) pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
-Object.assign(labels, counterLabels);
+Object.assign(labels, counterLabels, phoneLabels);
 const search = new URLSearchParams(location.search);
 const practice = embedded || search.has('demo') || location.protocol === 'file:';
-const customer = search.has('customer') || practice;
+const phone = !practice && search.has('phone') && location.protocol === 'http:';
+const customer = search.has('customer') || practice || phone;
+let renderPhone = null;
 const secretName = customer ? 'order-session' : 'station';
 let active = null,
   receipt = null,
@@ -23,7 +26,7 @@ let active = null,
 let attempts = 0,
   lockUntil = 0;
 let secret = '';
-if (!practice && location.hostname === '127.0.0.1' && location.protocol === 'http:') {
+if (!phone && !practice && location.hostname === '127.0.0.1' && location.protocol === 'http:') {
   if (/^#[a-f0-9]{64}$/.test(location.hash)) {
     secret = location.hash.slice(1);
     history.replaceState(null, '', location.pathname + location.search);
@@ -79,6 +82,7 @@ function language() {
   $('device').hidden = !local;
   $('desk').hidden = !local;
   $('trial').hidden = customer || local;
+  $('duplexFixture').hidden = !customer;
   if (customer) {
     document.title = 'PayNPrint · ' + t('orderTitle');
     document.querySelector('h1').textContent = t(receipt ? 'receipt' : 'orderTitle');
@@ -92,6 +96,12 @@ function language() {
     else target.searchParams.delete('te');
     $('launch').href = target.href;
   }
+  if (phone) {
+    $('mobileAlert').hidden = false;
+    $('privacy').textContent = t('oneOrder');
+    $('mode').textContent = t('fromPhone');
+  }
+  if (renderPhone) renderPhone();
   drawQueue();
   drawReceipt();
   update();
@@ -107,7 +117,17 @@ function update() {
     ? printer.driver + (printer.status === 'ready' ? '' : ' · ' + t(printer.status))
     : '';
   $('driver').hidden = !printer;
-  for (const id of ['choose', 'sample', 'refresh', 'printer', 'single', 'double', 'minus', 'plus'])
+  for (const id of [
+    'choose',
+    'sample',
+    'duplexFixture',
+    'refresh',
+    'printer',
+    'single',
+    'double',
+    'minus',
+    'plus',
+  ])
     $(id).disabled = busy || terminal;
   $('printer').disabled ||= !queues.length;
   $('clear').disabled = busy;
@@ -140,17 +160,29 @@ function update() {
   $('review').hidden = status !== 'submitted';
   $('save').hidden = !report || busy;
   if (active) {
-    for (const id of ['choose', 'sample', 'single', 'double', 'minus', 'plus']) $(id).disabled = true;
+    for (const id of ['choose', 'sample', 'duplexFixture', 'single', 'double', 'minus', 'plus'])
+      $(id).disabled = true;
   }
   $('locked').hidden = !active;
   if (customer) {
     if (changing)
-      for (const id of ['choose', 'sample', 'single', 'double', 'minus', 'plus', 'clear'])
+      for (const id of [
+        'choose',
+        'sample',
+        'duplexFixture',
+        'single',
+        'double',
+        'minus',
+        'plus',
+        'clear',
+      ])
         $(id).disabled = true;
-    $('run').textContent = t('sendOrder');
-    $('run').disabled ||= changing || (!secret && !practice);
+    $('fileConsent').hidden = !phone;
+    $('run').textContent = t(phone && changing ? 'transfer' : 'sendOrder');
+    $('run').disabled ||= changing || (!secret && !practice) || (phone && !$('isSample').checked);
     $('clear').hidden = !!receipt;
-    if (status === 'demo') $('message').textContent = t(practice ? 'trySend' : 'beforeSend');
+    if (status === 'demo')
+      $('message').textContent = t(practice ? 'trySend' : phone ? 'mobileNote' : 'beforeSend');
   }
 }
 function invalidate() {
@@ -162,6 +194,7 @@ function invalidate() {
 }
 function clearJob() {
   active = null;
+  $('isSample').checked = false;
   if (pixels) pixels.fill(0);
   pixels = null;
   pages = 0;
@@ -187,7 +220,7 @@ function showPage(i) {
   ctx.putImageData(a, 0, 0);
   update();
 }
-async function loadDocument(file) {
+async function loadDocument(file, fixture = false) {
   if (busy || terminal) return;
   clearJob();
   busy = true;
@@ -198,7 +231,9 @@ async function loadDocument(file) {
   try {
     if (file?.size > 10 * 1024 * 1024) throw Error('tooLarge');
     const data = new Uint8Array(
-      file ? await file.arrayBuffer() : await (await fetch(asset('test.pdf'))).arrayBuffer(),
+      file
+        ? await file.arrayBuffer()
+        : await (await fetch(asset(fixture ? 'duplex.pdf' : 'test.pdf'))).arrayBuffer(),
     );
     if (!new TextDecoder().decode(data.slice(0, 1024)).includes('%PDF-')) throw Error('badPdf');
     task = pdfjs.getDocument({
@@ -241,7 +276,12 @@ async function loadDocument(file) {
       page.cleanup();
     }
     pages = doc.numPages;
-    $('filename').textContent = file?.name || 'PayNPrint-Test-A4.pdf';
+    $('filename').textContent =
+      file?.name || (fixture ? 'PayNPrint-Duplex.pdf' : 'PayNPrint-Test-A4.pdf');
+    if (fixture) {
+      copies = 2;
+      duplex = true;
+    }
     invalidate();
     showPage(0);
   } catch (e) {
@@ -294,7 +334,7 @@ async function refresh() {
 }
 function record() {
   report = {
-    station: 'PayNPrint 1.1',
+    station: 'PayNPrint 1.2',
     order: active?.id,
     time: new Date().toISOString(),
     mode: local ? 'local' : 'preview',
@@ -361,6 +401,7 @@ $('file').onchange = () => {
   if (f) loadDocument(f);
 };
 $('sample').onclick = () => loadDocument();
+$('duplexFixture').onclick = () => loadDocument(null, true);
 $('refresh').onclick = refresh;
 $('clear').onclick = clearJob;
 $('run').onclick = run;
@@ -449,12 +490,13 @@ async function callCounter(action, order = null, code = '') {
     headers['Content-Type'] = 'application/octet-stream';
     headers['X-PayNPrint-Plan'] = btoa(JSON.stringify({ pages, copies, duplex }));
   }
-  const response = await fetch('/counter/' + action, {
+  const body = action === 'add' ? (phone ? await phonePayload(pixels, headers) : pixels) : null;
+  const response = await fetch((phone ? '/phone/' : '/counter/') + action, {
     method: 'POST',
     redirect: 'error',
     credentials: 'omit',
     headers,
-    body: action === 'add' ? pixels : null,
+    body,
   });
   if (!response.ok) throw Error((await response.json()).error);
   return action === 'view' ? new Uint8Array(await response.arrayBuffer()) : response.json();
@@ -492,7 +534,7 @@ function drawQueue() {
   for (const o of orders) {
     const row = node($('jobs'), 'div', '', 'orderRow');
     const info = node(row, 'div');
-    node(info, 'b', o.id);
+    node(info, 'b', o.id + (o.phone ? ' · ' + t('fromPhone') : ''));
     node(info, 'span', t('q_' + o.state), 'stamp');
     node(info, 'small', summary(o));
     if (['review', 'submitted'].includes(o.state))
@@ -570,15 +612,20 @@ async function syncCounter() {
         drawQueue();
       }
     } else if (result.order && JSON.stringify(receipt) !== JSON.stringify(result)) present(result);
+    else if (phone && notice === 'lostPhone') {
+      notice = '';
+      drawReceipt();
+    }
   } catch (e) {
     if (e.message === 'occupied' || generation !== before) return;
     notice = errorKey(e);
-    if (customer && e.message === 'inviteExpired') {
+    if (phone && notice === 'sendFailed') notice = 'lostPhone';
+    if (customer && (e.message === 'inviteExpired' || e.message === 'pairExpired')) {
       receipt = null;
       secret = '';
       clearJob();
       language();
-      status = 'inviteExpired';
+      status = phone ? 'pairExpired' : 'inviteExpired';
       update();
     } else if (customer) drawReceipt();
     else drawQueue();
@@ -587,7 +634,7 @@ async function syncCounter() {
   }
 }
 async function sendOrder() {
-  if (!pages || busy || changing || receipt) return;
+  if (!pages || busy || changing || receipt || (phone && !$('isSample').checked)) return;
   changing = true;
   generation++;
   update();
@@ -600,7 +647,7 @@ async function sendOrder() {
       : await callCounter('add');
     present(result);
   } catch (e) {
-    status = errorKey(e);
+    status = phone && errorKey(e) === 'sendFailed' ? 'lostPhone' : errorKey(e);
   } finally {
     changing = false;
     update();
@@ -731,17 +778,32 @@ $('reload').onclick = () => {
   syncCounter();
   if ($('launch').hidden) invite();
 };
+$('isSample').onchange = update;
 language();
+let pairError = 'pairExpired';
+if (phone) {
+  busy = true;
+  update();
+  try {
+    secret = await pairPhone();
+  } catch (e) {
+    pairError =
+      e.message === 'pairExpired' ? 'pairExpired' : e.message === 'occupied' ? 'occupied' : 'lostPhone';
+  } finally {
+    busy = false;
+  }
+}
 if (customer && !practice) {
   await syncCounter();
   if (!secret) {
-    status = 'inviteExpired';
+    status = phone ? pairError : 'inviteExpired';
     update();
   } else if (!receipt) await loadDocument();
 } else {
   await loadDocument();
   await refresh();
   if (local) {
+    renderPhone = phonePanel(secret, t, () => telugu);
     await invite();
     await syncCounter();
     setInterval(invite, 10 * 60 * 1000);

@@ -25,6 +25,11 @@
           <p data-i="intro">Check the page, then verify the printer and paper settings.</p>
         </div>
         <div class="headActions">
+          <button id="phoneButton" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4m-7 4v-3m7 3h-3m3-7v-1" /></svg
+            ><span id="phoneCaption"></span>
+          </button>
           <a
             id="launch"
             class="blueLink"
@@ -37,6 +42,13 @@
           ><button id="clear" class="link" data-i="reset">Clear job</button>
         </div>
       </div>
+      <section class="phoneBar" id="phoneBar" hidden>
+        <div><strong id="barTitle"></strong><small id="barDetails"></small></div>
+        <button id="barStop" data-i="stopSharing"></button>
+      </section>
+      <section id="mobileAlert" class="wireNote" hidden>
+        <strong data-i="phoneTest"></strong> <span data-i="phonePrivacy"></span>
+      </section>
       <section id="desk" class="card" hidden>
         <div class="row">
           <h2><span data-i="orderQueue"></span> <span id="queueSize">0</span></h2>
@@ -81,7 +93,8 @@
               </button>
               <button id="sample" data-i="sample">Use test page</button>
             </div>
-            <small id="limits" data-i="limits">PDF up to 10 MB · Up to 10 printed sides per job</small>
+            <button id="duplexFixture" class="link" data-i="duplexSample" hidden></button
+            ><small id="limits" data-i="limits">PDF up to 10 MB · Up to 10 printed sides per job</small>
           </div>
           <div id="device" class="section" hidden>
             <div class="row">
@@ -112,6 +125,9 @@
           </div>
           <small id="locked" hidden data-i="locked"></small>
           <p id="message" role="status" aria-live="polite">Loading…</p>
+          <label id="fileConsent" class="confirmLine" hidden
+            ><input id="isSample" type="checkbox" /><span data-i="fileConsent"></span
+          ></label>
           <button class="primary" id="run" disabled data-i="check">Check job</button>
           <div class="pair" id="review" hidden>
             <button id="yes" data-i="yes">Output correct</button>
@@ -140,8 +156,32 @@
           </div>
         </section>
       </div>
-      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.1</span></footer>
+      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.2</span></footer>
     </main>
+    <dialog id="phoneDialog" aria-labelledby="wifiTitle">
+      <div class="row">
+        <h2 id="wifiTitle" data-i="phoneTest"></h2>
+        <button id="closePhone" class="link" data-i="close"></button>
+      </div>
+      <section id="networkSettings">
+        <p data-i="sameWifi"></p>
+        <label for="network" data-i="network"></label>
+        <select id="network"></select>
+        <div class="wireNote" data-i="phonePrivacy"></div>
+        <label class="confirmLine"
+          ><input type="checkbox" id="testWifi" /><span data-i="wifiConsent"></span
+        ></label>
+        <button class="primary" id="showQR" data-i="showQR" disabled></button>
+      </section>
+      <section id="shareDetails" hidden>
+        <div id="phoneState" class="stamp"></div>
+        <canvas id="qrCanvas" aria-label="One-use QR code"></canvas>
+        <p id="phoneInstructions"></p>
+        <div id="timeLine"></div>
+        <button id="stopPhone" data-i="stopSharing"></button>
+      </section>
+      <p id="wireError" role="alert"></p>
+    </dialog>
     <dialog id="full">
       <div class="row"><b id="fullpage"></b><button id="close" data-i="close">Close</button></div>
       <canvas width="1600" height="2264" id="big"></canvas>

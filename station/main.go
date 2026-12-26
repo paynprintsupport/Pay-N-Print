@@ -62,6 +62,7 @@ type Station struct {
 	OS        System
 	lock      sync.Mutex
 	counter   counter
+	phone     *phoneSession
 	ticket    string
 	expires   time.Time
 	digest    [32]byte
@@ -245,14 +246,30 @@ func (s *Station) api(w http.ResponseWriter, r *http.Request) {
 	}
 	reply(w, 200, map[string]any{"status": "submitted", "job": job, "sheets": p.sheets()})
 }
-func (s *Station) handler() http.Handler {
+func browserHeaders(w http.ResponseWriter) {
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Referrer-Policy", "no-referrer")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self' blob:; img-src 'self' data: blob:; font-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'")
+}
+func staticFiles() http.Handler {
 	root, _ := fs.Sub(assets, "bundle")
 	files := http.FileServer(http.FS(root))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "no-store")
-		w.Header().Set("Referrer-Policy", "no-referrer")
-		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self' blob:; img-src 'self' data: blob:; font-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'")
+		if strings.HasSuffix(r.URL.Path, ".mjs") {
+			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		}
+		if strings.HasSuffix(r.URL.Path, ".wasm") {
+			w.Header().Set("Content-Type", "application/wasm")
+		}
+		files.ServeHTTP(w, r)
+	})
+}
+
+func (s *Station) handler() http.Handler {
+	files := staticFiles()
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		browserHeaders(w)
 		if r.Host != s.Host {
 			fail(w, 403, "access")
 			return
@@ -264,12 +281,6 @@ func (s *Station) handler() http.Handler {
 		if r.Method != "GET" && r.Method != "HEAD" {
 			fail(w, 405, "method")
 			return
-		}
-		if strings.HasSuffix(r.URL.Path, ".mjs") {
-			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
-		}
-		if strings.HasSuffix(r.URL.Path, ".wasm") {
-			w.Header().Set("Content-Type", "application/wasm")
 		}
 		files.ServeHTTP(w, r)
 	})
@@ -283,8 +294,8 @@ func main() {
 	s := &Station{Host: listener.Addr().String(), Key: nonce(), OS: native{}, now: time.Now}
 	url := "http://" + s.Host + "/#" + s.Key
 	server := http.Server{Handler: s.handler(), ReadHeaderTimeout: 6 * time.Second, ReadTimeout: 45 * time.Second, IdleTimeout: 45 * time.Second, MaxHeaderBytes: 16384}
-	fmt.Println("PayNPrint  |  Windows print station  |  1.1 pilot")
-	fmt.Println("Local use only. Keep this window open. Press Ctrl+C to exit when the printer is idle.")
+	fmt.Println("PayNPrint  |  Windows print station  |  1.2 pilot")
+	fmt.Println("Phone access starts off. Keep this window open. Press Ctrl+C to exit when the printer is idle.")
 	fmt.Println("If the browser does not open, paste this private address into Edge on this computer:")
 	fmt.Println(url)
 	stop := make(chan os.Signal, 1)
