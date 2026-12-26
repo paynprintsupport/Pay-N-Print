@@ -12,6 +12,8 @@ Choose **ప్రింట్ డెమో** or **Try print demo** on the [calc
 
 Choose **Start demo order**, **Practice paper refill**, **Simulate refill** and **Check test sheets**. Enter four, then use the six digits on the ticket to complete pickup. A second exercise offers a two-minute release. Neither exercise sends an order, uploads a PDF or contacts a printer.
 
+Choose **Try a payment delay · ₹0** or **చెల్లింపు ఆలస్యమైతే? · ₹0** to practise a missed confirmation. Refresh the same tab, check the demo payment and repeat the confirmation. The ticket stays out of the queue until the simulated staff action. This exercise never connects to a payment service. If session storage is available, only print settings, status and a start time are saved. A reload can recover them for up to 15 minutes. Cancellation or release clears the saved state. The PDF, filename and pickup code are never saved by this exercise.
+
 The public branch builds a static site. The desktop app, phone pairing and staff services remain separate. Use Node 24 and npm ci, then npm run verify. The postbuild step generates dist/demo, including local PDF.js assets. Preview the built site with npm run preview and open /demo/index.html locally. Vercel also serves /demo through vercel.json.
 
 ## Windows 11లో పరీక్షించండి

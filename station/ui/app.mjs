@@ -1,3 +1,4 @@
+import { paymentLabels, beforeQueue, paymentStep, key, snapshot, restore } from './payment-demo.mjs';
 import { monitorLabels, canInspect, paintMonitor, checkSheets } from './monitor.mjs';
 import { releaseLabels } from './release-labels.mjs';
 import { counterLabels } from './counter-labels.mjs';
@@ -6,10 +7,10 @@ import { lineQuote } from './pricing.mjs';
 import * as pdfjs from './pdf.mjs';
 const $ = (id) => document.getElementById(id);
 
-// Public, browser-only version of the v1.4 exercise. No station connection.
+// Public, browser-only version of the v1.5 exercise. No station connection.
 const asset = (path) => new URL(path, import.meta.url).href;
 pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
-Object.assign(labels, counterLabels, releaseLabels, monitorLabels, {
+Object.assign(labels, counterLabels, releaseLabels, monitorLabels, paymentLabels, {
   title: ['Print ATM demo', 'ప్రింటర్ ATM డెమో'],
   intro: [
     'Try a sample order through pickup. Your PDF stays on this device. No payment or printing.',
@@ -103,7 +104,7 @@ function update() {
   $('zoom').disabled = busy || !pages;
   $('message').textContent = t(status === 'demo' ? 'trySend' : status);
   $('message').dataset.tone = ['tooLarge', 'badPdf'].includes(status) ? 'error' : '';
-  $('run').disabled = busy || !pages || !!receipt;
+  $('delay').disabled = $('run').disabled = busy || !pages || !!receipt;
 }
 function invalidate() {
   status = pages ? 'demo' : 'empty';
@@ -226,16 +227,21 @@ $('sample').onclick = () => loadDocument();
 $('duplexFixture').onclick = () => loadDocument(null, true);
 
 $('clear').onclick = clearJob;
-$('run').onclick = () => {
+function newPin() {
+  return String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
+}
+function startOrder(delayed) {
   if (!pages || busy || receipt) return;
   receipt = {
-    order: { id: 'PN-TEST', pages, copies, duplex, state: 'queued' },
-    pin: String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0'),
+    order: { id: 'PN-TEST', pages, copies, duplex, state: delayed ? 'waiting' : 'queued', started: Date.now() },
+    pin: delayed ? '' : newPin(),
   };
   clearJob();
   language();
   window.scrollTo(0, 0);
-};
+}
+$('run').onclick = () => startOrder(false);
+$('delay').onclick = () => startOrder(true);
 $('minus').onclick = () => {
   copies--;
   invalidate();
@@ -289,6 +295,43 @@ function action(parent, caption, handler, style = '') {
   b.dataset.action = caption;
   return b;
 }
+function saveDemo(order) {
+  try {
+    const data = snapshot(order);
+    if (!data) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key, data);
+    return !!data;
+  } catch {
+    return false;
+  }
+}
+function drawPayment(order) {
+  const controls = $('paymentControls');
+  controls.replaceChildren();
+  $('paymentDemo').hidden = !beforeQueue(order);
+  $('tabHint').hidden = !saveDemo(order);
+  if (!beforeQueue(order)) return;
+  const waiting = order.state === 'waiting';
+  const label = waiting ? 'delayed' : order.repeated ? 'ignored' : 'once';
+  $('paymentTitle').textContent = t(label + 'Title');
+  $('paymentText').textContent = t(label + 'Text');
+  function advancePayment(kind) {
+    if (receipt?.order !== order) return;
+    const next = paymentStep(order, kind);
+    if (next.state === 'queued') receipt.pin = newPin();
+    receipt.order = next;
+    drawReceipt();
+    const focus = controls.querySelector('button') || $('progress');
+    focus.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+  if (waiting) action(controls, 'checkStatus', () => advancePayment('check'), 'primary');
+  else {
+    action(controls, 'asStaff', () => advancePayment('approve'), 'primary');
+    if (!order.repeated) action(controls, 'again', () => advancePayment('check'));
+  }
+}
+
 function drawReceipt() {
   $('editor').hidden = !!receipt;
   $('receipt').hidden = !receipt;
@@ -296,16 +339,19 @@ function drawReceipt() {
   if (!receipt) return;
   const o = receipt.order;
   const done = ['cancelled', 'collected'].includes(o.state);
+  drawPayment(o);
+  const awaiting = beforeQueue(o);
+  $('progress').classList.toggle('waiting', o.state === 'waiting');
   $('orderNum').textContent = o.id;
   $('orderSummary').textContent = summary(o);
   $('progress').textContent = o.queue ? '' : t('q_' + o.state);
   $('progress').hidden = !!o.queue;
   paintMonitor($('receiptQueue'), o.queue, t, 'demo');
-  $('pinBox').hidden = done;
+  $('pinBox').hidden = done || awaiting;
   $('pickupCode').textContent = done ? '' : receipt.pin;
   $('protect').textContent = t('protect');
   $('receiptHint').textContent = done ? t('charge') : '';
-  $('cancelOrder').hidden = !['queued', 'held'].includes(o.state);
+  $('cancelOrder').hidden = !awaiting && !['queued', 'held'].includes(o.state);
   const step = {
     queued: 0,
     held: 1,
@@ -316,7 +362,7 @@ function drawReceipt() {
     simulated: 2,
     collected: 3,
   }[o.state];
-  $('orderSteps').hidden = o.state === 'cancelled';
+  $('orderSteps').hidden = awaiting || o.state === 'cancelled';
   [...$('orderSteps').children].forEach((el, i) => {
     el.className = i === step ? 'current' : i < step ? 'passed' : '';
     if (i === step) el.setAttribute('aria-current', 'step');
@@ -332,7 +378,7 @@ function drawReceipt() {
     tickRelease();
   } else delete $('releaseTime').dataset.until;
 
-  $('practice').hidden = done || !!o.release;
+  $('practice').hidden = awaiting || done || !!o.release;
   $('practiceHint').hidden = !!o.queue;
   $('practiceHint').textContent = t(o.state === 'queued' ? 'practiceHint14' : 'allowPickup');
   $('practice').hidden ||= o.queue?.state === 'printing';
@@ -395,7 +441,7 @@ function demoAction(kind, code) {
     o.state = 'simulated';
     delete o.release;
   } else if (kind === 'simulate' && o.state === 'queued') o.state = 'simulated';
-  else if (kind === 'cancel' && ['held', 'queued'].includes(o.state)) {
+  else if (kind === 'cancel' && (beforeQueue(o) || ['held', 'queued'].includes(o.state))) {
     o.state = 'cancelled';
     delete o.release;
   } else if (kind === 'collect' && o.state === 'simulated') {
@@ -463,6 +509,11 @@ $('another').onclick = () => {
   window.scrollTo(0, 0);
   loadDocument();
 };
+try {
+  const saved = restore(sessionStorage.getItem(key));
+  if (saved) receipt = { order: saved, pin: '' };
+  else sessionStorage.removeItem(key);
+} catch {}
 language();
-await loadDocument();
+if (!receipt) await loadDocument();
 setInterval(tickRelease, 500);

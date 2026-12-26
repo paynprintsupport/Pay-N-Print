@@ -1162,3 +1162,36 @@ html[lang='te'] p {
     width: 100%;
   }
 }
+
+#delay {
+  margin-top: 10px;
+  color: #1744c6;
+  border-color: #b9cdfb;
+}
+.stamp.waiting {
+  color: #874100;
+  background: #fff1d4;
+}
+#paymentDemo {
+  margin: 18px auto;
+}
+#paymentDemo h2 {
+  font-size: 21px;
+  line-height: 1.5;
+}
+#paymentText {
+  margin: 9px auto 16px;
+  color: var(--muted);
+  line-height: 1.6;
+  max-width: 370px;
+}
+#paymentControls {
+  display: grid;
+  gap: 10px;
+}
+#tabHint {
+  display: block;
+  margin: 12px auto 0;
+  line-height: 1.6;
+  max-width: 370px;
+}

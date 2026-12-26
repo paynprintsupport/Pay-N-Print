@@ -38,7 +38,13 @@
             <li data-i="stepPickup"></li>
             <li data-i="stepDone"></li>
           </ol>
-          <div class="stamp" id="progress"></div>
+          <div class="stamp" id="progress" tabindex="-1"></div>
+          <section id="paymentDemo" hidden aria-labelledby="paymentTitle">
+            <h2 id="paymentTitle"></h2>
+            <p id="paymentText"></p>
+            <div id="paymentControls"></div>
+            <small id="tabHint" data-i="tabHint" hidden></small>
+          </section>
           <div id="receiptQueue" hidden></div>
           <section id="releaseBox" hidden>
             <div class="row">
@@ -103,6 +109,7 @@
           </div>
           <p id="message" role="status" aria-live="polite">Loading…</p>
           <button class="primary" id="run" disabled data-i="sendOrder">Start demo</button>
+          <button id="delay" disabled data-i="delayDemo">Try a payment delay · ₹0</button>
           <div class="row bottom"><small data-i="charge"></small></div>
         </section>
         <section class="card viewer">
@@ -123,7 +130,7 @@
           </div>
         </section>
       </div>
-      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.4</span></footer>
+      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.5</span></footer>
     </main>
     <dialog id="full">
       <div class="row"><b id="fullpage"></b><button id="close" data-i="close">Close</button></div>
