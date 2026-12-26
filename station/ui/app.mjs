@@ -1,31 +1,48 @@
+import { counterLabels } from './counter-labels.mjs';
 import { labels } from './labels.mjs';
 import { lineQuote } from './pricing.mjs';
 import * as pdfjs from './pdf.mjs';
 const $ = (id) => document.getElementById(id);
-const asset = (path) => new URL(path, import.meta.url).href;
-pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
-
+const embedded = document.documentElement.hasAttribute('data-offline');
+const asset = (path) =>
+  embedded ? 'https://offline.invalid/' + path : new URL(path, import.meta.url).href;
+if (!embedded) pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
+Object.assign(labels, counterLabels);
+const search = new URLSearchParams(location.search);
+const practice = embedded || search.has('demo') || location.protocol === 'file:';
+const customer = search.has('customer') || practice;
+const secretName = customer ? 'order-session' : 'station';
+let active = null,
+  receipt = null,
+  orders = [],
+  taking = null,
+  changing = false,
+  polling = false,
+  notice = '',
+  generation = 0;
+let attempts = 0,
+  lockUntil = 0;
 let secret = '';
-if (location.hostname === '127.0.0.1' && location.protocol === 'http:') {
+if (!practice && location.hostname === '127.0.0.1' && location.protocol === 'http:') {
   if (/^#[a-f0-9]{64}$/.test(location.hash)) {
     secret = location.hash.slice(1);
-    history.replaceState(null, '', location.pathname);
+    history.replaceState(null, '', location.pathname + location.search);
     try {
-      sessionStorage.setItem('station', secret);
+      sessionStorage.setItem(secretName, secret);
     } catch {}
   } else {
     try {
-      secret = sessionStorage.getItem('station') || '';
+      secret = sessionStorage.getItem(secretName) || '';
     } catch {}
   }
 }
-const local = Boolean(secret);
+const local = Boolean(secret) && !customer;
 const W = 1600,
   H = 2264,
   N = W * H;
 const ctx = $('preview').getContext('2d', { alpha: false });
 const zoom = $('big').getContext('2d', { alpha: false });
-let telugu = false,
+let telugu = search.has('te'),
   busy = false,
   copies = 1,
   duplex = false,
@@ -60,6 +77,23 @@ function language() {
   $('mode').textContent = t(local ? 'local' : 'web');
   $('privacy').textContent = t(local ? 'privacyPC' : 'privacy');
   $('device').hidden = !local;
+  $('desk').hidden = !local;
+  $('trial').hidden = customer || local;
+  if (customer) {
+    document.title = 'PayNPrint · ' + t('orderTitle');
+    document.querySelector('h1').textContent = t(receipt ? 'receipt' : 'orderTitle');
+    document.querySelector('.heading p').textContent = t(receipt ? 'charge' : 'orderIntro');
+    $('mode').textContent = t(practice ? 'web' : 'sign');
+    $('privacy').textContent = t(practice ? 'offlineNote' : 'oneOrder');
+  }
+  if ($('launch').href) {
+    const target = new URL($('launch').href);
+    if (telugu) target.searchParams.set('te', '');
+    else target.searchParams.delete('te');
+    $('launch').href = target.href;
+  }
+  drawQueue();
+  drawReceipt();
   update();
 }
 function update() {
@@ -105,6 +139,19 @@ function update() {
   $('run').hidden = status === 'submitted';
   $('review').hidden = status !== 'submitted';
   $('save').hidden = !report || busy;
+  if (active) {
+    for (const id of ['choose', 'sample', 'single', 'double', 'minus', 'plus']) $(id).disabled = true;
+  }
+  $('locked').hidden = !active;
+  if (customer) {
+    if (changing)
+      for (const id of ['choose', 'sample', 'single', 'double', 'minus', 'plus', 'clear'])
+        $(id).disabled = true;
+    $('run').textContent = t('sendOrder');
+    $('run').disabled ||= changing || (!secret && !practice);
+    $('clear').hidden = !!receipt;
+    if (status === 'demo') $('message').textContent = t(practice ? 'trySend' : 'beforeSend');
+  }
 }
 function invalidate() {
   clearTimeout(timeout);
@@ -114,6 +161,7 @@ function invalidate() {
   job = 0;
 }
 function clearJob() {
+  active = null;
   if (pixels) pixels.fill(0);
   pixels = null;
   pages = 0;
@@ -165,6 +213,7 @@ async function loadDocument(file) {
       iccUrl: asset('iccs/'),
       useSystemFonts: false,
       useWasm: false,
+      useWorkerFetch: !embedded,
     });
     const doc = await task.promise;
     if (!doc.numPages || doc.numPages > 10) throw Error('tooLarge');
@@ -210,6 +259,7 @@ async function request(action, key = '') {
   if (action !== 'list') {
     headers['Content-Type'] = 'application/octet-stream';
     headers['X-PayNPrint-Plan'] = btoa(JSON.stringify({ printer: selected, pages, copies, duplex }));
+    if (active) headers['X-PayNPrint-Order'] = active.id;
     if (key) headers['X-PayNPrint-Ticket'] = key;
   }
   const r = await fetch('/device/' + action, {
@@ -244,7 +294,8 @@ async function refresh() {
 }
 function record() {
   report = {
-    station: 'PayNPrint 1.0',
+    station: 'PayNPrint 1.1',
+    order: active?.id,
     time: new Date().toISOString(),
     mode: local ? 'local' : 'preview',
     result: status,
@@ -258,6 +309,11 @@ function record() {
   };
 }
 async function run() {
+  if (customer) {
+    await sendOrder();
+    return;
+  }
+  if (changing) return;
   if (busy || !pages) return;
   if (terminal) {
     clearJob();
@@ -292,6 +348,7 @@ async function run() {
     busy = false;
     record();
     update();
+    if (active) await syncCounter();
   }
 }
 $('lang').onclick = () => {
@@ -338,7 +395,11 @@ $('zoom').onclick = () => {
 };
 $('close').onclick = () => $('full').close();
 for (const id of ['yes', 'no'])
-  $(id).onclick = () => {
+  $(id).onclick = async () => {
+    if (active) {
+      await orderAction(id === 'yes' ? 'verify' : 'issue', active);
+      return;
+    }
     status = id === 'yes' ? 'verified' : 'issue';
     record();
     update();
@@ -353,6 +414,337 @@ $('save').onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 };
+function summary(o) {
+  const q = lineQuote(o.pages, o.copies, 'A4', o.duplex ? 'double' : 'single');
+  return [
+    'A4',
+    o.pages + ' × ' + o.copies,
+    t(o.duplex ? 'two' : 'one'),
+    q.sheets + ' ' + t('sheets'),
+    t('estimate') + ' ₹' + q.amount / 100,
+  ].join(' · ');
+}
+function errorKey(e) {
+  return Object.hasOwn(labels, e.message) ? e.message : 'sendFailed';
+}
+function node(parent, tag, value = '', className = '') {
+  const element = document.createElement(tag);
+  element.textContent = value;
+  element.className = className;
+  parent.appendChild(element);
+  return element;
+}
+function action(parent, caption, handler, style = '') {
+  const b = node(parent, 'button', t(caption), style);
+  b.type = 'button';
+  b.onclick = handler;
+  b.dataset.action = caption;
+}
+async function callCounter(action, order = null, code = '') {
+  if (!secret || practice) throw Error('inviteExpired');
+  const headers = { 'X-PayNPrint-Key': secret };
+  if (order) headers['X-PayNPrint-Order'] = order.id;
+  if (code) headers['X-PayNPrint-Code'] = code;
+  if (action === 'add') {
+    headers['Content-Type'] = 'application/octet-stream';
+    headers['X-PayNPrint-Plan'] = btoa(JSON.stringify({ pages, copies, duplex }));
+  }
+  const response = await fetch('/counter/' + action, {
+    method: 'POST',
+    redirect: 'error',
+    credentials: 'omit',
+    headers,
+    body: action === 'add' ? pixels : null,
+  });
+  if (!response.ok) throw Error((await response.json()).error);
+  return action === 'view' ? new Uint8Array(await response.arrayBuffer()) : response.json();
+}
+async function invite() {
+  if (!local) return;
+  $('launch').hidden = true;
+  $('launch').removeAttribute('href');
+  try {
+    const result = await callCounter('invite');
+    const link = new URL(location.pathname, location.origin);
+    link.searchParams.set('customer', '');
+    if (telugu) link.searchParams.set('te', '');
+    link.hash = result.guest;
+    $('launch').href = link.href;
+    $('launch').hidden = false;
+  } catch (e) {
+    if (e.message === 'occupied') {
+      setTimeout(invite, 1800);
+      return;
+    }
+    notice = errorKey(e);
+    drawQueue();
+  }
+}
+$('launch').onclick = () => {
+  setTimeout(invite, 0);
+};
+function drawQueue() {
+  if (!local) return;
+  $('jobs').replaceChildren();
+  $('queueSize').textContent = orders.length;
+  $('emptyDesk').textContent = t(orders.length ? 'deskNote' : 'noneYet');
+  $('counterNotice').textContent = notice ? t(notice) : '';
+  for (const o of orders) {
+    const row = node($('jobs'), 'div', '', 'orderRow');
+    const info = node(row, 'div');
+    node(info, 'b', o.id);
+    node(info, 'span', t('q_' + o.state), 'stamp');
+    node(info, 'small', summary(o));
+    if (['review', 'submitted'].includes(o.state))
+      node(info, 'small', (o.job ? 'Windows #' + o.job + ' · ' : '') + t('retryInDesk'));
+    const buttons = node(row, 'div', '', 'orderActions');
+    if (o.state === 'queued') {
+      action(buttons, 'openJob', () => viewOrder(o), 'primary');
+      action(buttons, 'testPrint', () => orderAction('simulate', o));
+    }
+    if (['ready', 'simulated'].includes(o.state))
+      action(buttons, 'finishOrder', () => collect(o), 'primary');
+    if (['submitted', 'review'].includes(o.state))
+      action(buttons, 'verifyPaper', () => orderAction('verify', o), 'primary');
+    if (o.state === 'submitted') action(buttons, 'inspect', () => orderAction('issue', o));
+    if (['queued', 'review'].includes(o.state))
+      action(buttons, 'cancelOrder', () => orderAction('void', o), 'link');
+  }
+}
+function drawReceipt() {
+  if (!customer) return;
+  $('editor').hidden = !!receipt;
+  $('receipt').hidden = !receipt;
+  $('clear').hidden = !!receipt;
+  if (!receipt) return;
+  const o = receipt.order;
+  const done = ['cancelled', 'collected'].includes(o.state);
+  $('orderNum').textContent = o.id;
+  $('orderSummary').textContent = summary(o);
+  $('progress').textContent = t('q_' + o.state);
+  $('pinBox').hidden = done;
+  $('pickupCode').textContent = done ? '' : receipt.pin;
+  $('protect').textContent = t('protect');
+  $('receiptHint').textContent = done
+    ? t(practice ? 'charge' : 'closeTab')
+    : o.state === 'queued' && !practice
+      ? t('pending')
+      : '';
+  $('cancelOrder').hidden = o.state !== 'queued';
+  $('practice').hidden = !practice || done;
+  $('another').hidden = !practice || !done;
+  $('receiptError').textContent = notice ? t(notice) : '';
+  $('actions').replaceChildren();
+  if (practice && !done) {
+    if (o.state === 'queued')
+      action($('actions'), 'testPrint', () => orderAction('simulate', o), 'primary');
+    else if (o.state === 'simulated') action($('actions'), 'finishOrder', () => collect(o), 'primary');
+  }
+}
+function present(result) {
+  receipt = result;
+  notice = '';
+  clearJob();
+  language();
+  window.scrollTo(0, 0);
+}
+async function syncCounter() {
+  if (practice || !secret || busy || changing || polling) return;
+  if (customer && receipt && ['cancelled', 'collected'].includes(receipt.order.state)) return;
+  polling = true;
+  const before = generation;
+  try {
+    const result = await callCounter(local ? 'list' : 'status');
+    if (generation !== before || busy || changing) return;
+    if (local) {
+      if (notice === 'sendFailed') {
+        notice = '';
+        drawQueue();
+      }
+      if (JSON.stringify(result.orders) !== JSON.stringify(orders)) {
+        orders = result.orders;
+        if (active) {
+          const current = orders.find((o) => o.id === active.id);
+          if (!current || (!terminal && current.state !== 'queued')) clearJob();
+        }
+        drawQueue();
+      }
+    } else if (result.order && JSON.stringify(receipt) !== JSON.stringify(result)) present(result);
+  } catch (e) {
+    if (e.message === 'occupied' || generation !== before) return;
+    notice = errorKey(e);
+    if (customer && e.message === 'inviteExpired') {
+      receipt = null;
+      secret = '';
+      clearJob();
+      language();
+      status = 'inviteExpired';
+      update();
+    } else if (customer) drawReceipt();
+    else drawQueue();
+  } finally {
+    polling = false;
+  }
+}
+async function sendOrder() {
+  if (!pages || busy || changing || receipt) return;
+  changing = true;
+  generation++;
+  update();
+  try {
+    const result = practice
+      ? {
+          order: { id: 'PN-TEST', pages, copies, duplex, state: 'queued' },
+          pin: String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0'),
+        }
+      : await callCounter('add');
+    present(result);
+  } catch (e) {
+    status = errorKey(e);
+  } finally {
+    changing = false;
+    update();
+  }
+}
+async function viewOrder(o) {
+  if (busy || changing) return;
+  if (terminal && status === 'submitted') {
+    notice = 'finishCurrent';
+    drawQueue();
+    return;
+  }
+  changing = true;
+  generation++;
+  clearJob();
+  busy = true;
+  status = 'loading';
+  update();
+  try {
+    const data = await callCounter('view', o);
+    if (data.length !== o.pages * N) throw Error('invalid');
+    active = o;
+    pages = o.pages;
+    duplex = o.duplex;
+    copies = o.copies;
+    pixels = data;
+    $('filename').textContent = o.id + ' · A4';
+    notice = '';
+    invalidate();
+    showPage(0);
+    $('editor').scrollIntoView({ block: 'start' });
+  } catch (e) {
+    notice = status = errorKey(e);
+  } finally {
+    changing = false;
+    busy = false;
+    drawQueue();
+    update();
+  }
+}
+function collect(o) {
+  taking = o;
+  $('collectID').textContent = o.id;
+  $('pinEntry').value = '';
+  $('pinEntry').placeholder = t('inputCode');
+  $('pinError').textContent = '';
+  $('codeDialog').showModal();
+  $('pinEntry').focus();
+}
+$('dismiss').onclick = () => $('codeDialog').close();
+$('codeForm').onsubmit = (e) => {
+  e.preventDefault();
+  orderAction('collect', taking, $('pinEntry').value);
+};
+function demoAction(kind, code) {
+  const o = receipt.order;
+  if (kind === 'simulate' && o.state === 'queued') o.state = 'simulated';
+  else if (kind === 'cancel' && o.state === 'queued') o.state = 'cancelled';
+  else if (kind === 'collect' && o.state === 'simulated') {
+    if (Date.now() < lockUntil) throw Error('waitPin');
+    if (code !== receipt.pin) {
+      if (++attempts >= 5) {
+        attempts = 0;
+        lockUntil = Date.now() + 60000;
+        throw Error('waitPin');
+      }
+      throw Error('wrongPin');
+    }
+    o.state = 'collected';
+  } else throw Error('changed');
+  if (['collected', 'cancelled'].includes(o.state)) receipt.pin = '';
+  return receipt;
+}
+async function orderAction(kind, o, code = '') {
+  if (busy || changing || !o) return;
+  if (['void', 'cancel'].includes(kind) && !window.confirm(t('confirmCancel'))) return;
+  changing = true;
+  generation++;
+  $('confirmPin').disabled = true;
+  try {
+    const result = practice ? demoAction(kind, code) : await callCounter(kind, o, code);
+    notice = '';
+    if (kind === 'collect') {
+      $('codeDialog').close();
+      $('pinEntry').value = '';
+    }
+    if (customer) present(result);
+    else {
+      if (active?.id === o.id) {
+        if (['verify', 'issue'].includes(kind)) {
+          status = kind === 'verify' ? 'verified' : 'issue';
+          terminal = true;
+          ticket = '';
+          job = o.job || job;
+          record();
+          update();
+        } else clearJob();
+      }
+      if (kind === 'collect') notice = 'q_collected';
+    }
+  } catch (e) {
+    if (kind === 'collect') {
+      $('pinError').textContent = t(errorKey(e));
+      $('pinEntry').value = '';
+      $('pinEntry').focus();
+    } else notice = errorKey(e);
+  } finally {
+    changing = false;
+    $('confirmPin').disabled = false;
+    drawQueue();
+    drawReceipt();
+    update();
+    await syncCounter();
+  }
+}
+$('cancelOrder').onclick = () => orderAction('cancel', receipt?.order);
+$('another').onclick = async () => {
+  receipt = null;
+  attempts = 0;
+  lockUntil = 0;
+  clearJob();
+  language();
+  await loadDocument();
+};
+$('reload').onclick = () => {
+  notice = '';
+  drawQueue();
+  syncCounter();
+  if ($('launch').hidden) invite();
+};
 language();
-await loadDocument();
-await refresh();
+if (customer && !practice) {
+  await syncCounter();
+  if (!secret) {
+    status = 'inviteExpired';
+    update();
+  } else if (!receipt) await loadDocument();
+} else {
+  await loadDocument();
+  await refresh();
+  if (local) {
+    await invite();
+    await syncCounter();
+    setInterval(invite, 10 * 60 * 1000);
+  }
+}
+if (secret) setInterval(syncCounter, 2500);

@@ -24,9 +24,51 @@
           <h1 data-i="title">Print station</h1>
           <p data-i="intro">Check the page, then verify the printer and paper settings.</p>
         </div>
-        <button id="clear" class="link" data-i="reset">Clear job</button>
+        <div class="headActions">
+          <a
+            id="launch"
+            class="blueLink"
+            hidden
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i="join"
+          ></a
+          ><a id="trial" class="blueLink" hidden href="?demo" data-i="tryOrder"></a
+          ><button id="clear" class="link" data-i="reset">Clear job</button>
+        </div>
       </div>
-      <div class="grid">
+      <section id="desk" class="card" hidden>
+        <div class="row">
+          <h2><span data-i="orderQueue"></span> <span id="queueSize">0</span></h2>
+          <button class="link" id="reload" data-i="refresh"></button>
+        </div>
+        <p id="emptyDesk" data-i="noneYet"></p>
+        <div id="jobs"></div>
+        <p id="counterNotice" role="status"></p>
+      </section>
+      <section id="receipt" class="card" hidden aria-live="polite">
+        <div class="ticketHead"><span data-i="receipt"></span><b id="orderNum"></b></div>
+        <div class="ticketBody">
+          <div class="stamp" id="progress"></div>
+          <div id="pinBox">
+            <p data-i="pickup"></p>
+            <strong id="pickupCode"></strong>
+            <p id="protect"></p>
+          </div>
+          <div id="orderSummary"></div>
+          <div class="row pay"><span data-i="charged"></span><b>₹0</b></div>
+          <p id="receiptHint"></p>
+          <button id="cancelOrder" class="link" data-i="cancelOrder"></button>
+          <div id="practice" hidden>
+            <h2 data-i="operatorDemo"></h2>
+            <p data-i="practiceNote"></p>
+            <div id="actions"></div>
+          </div>
+          <button id="another" class="primary" data-i="another" hidden></button>
+          <p id="receiptError" role="alert"></p>
+        </div>
+      </section>
+      <div class="grid" id="editor">
         <section class="card controls">
           <div class="section">
             <h2 data-i="document">Document</h2>
@@ -68,6 +110,7 @@
             <div><small data-i="sheets">A4 sheets</small><b id="sheets">–</b></div>
             <div><small data-i="estimate">Estimate</small><b id="estimate">–</b></div>
           </div>
+          <small id="locked" hidden data-i="locked"></small>
           <p id="message" role="status" aria-live="polite">Loading…</p>
           <button class="primary" id="run" disabled data-i="check">Check job</button>
           <div class="pair" id="review" hidden>
@@ -97,11 +140,33 @@
           </div>
         </section>
       </div>
-      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.0</span></footer>
+      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.1</span></footer>
     </main>
     <dialog id="full">
       <div class="row"><b id="fullpage"></b><button id="close" data-i="close">Close</button></div>
       <canvas width="1600" height="2264" id="big"></canvas>
+    </dialog>
+    <dialog id="codeDialog">
+      <form id="codeForm">
+        <div class="row">
+          <h2 id="collectID"></h2>
+          <button type="button" class="link" id="dismiss" data-i="close"></button>
+        </div>
+        <label for="pinEntry" data-i="requestPin"></label>
+        <input
+          id="pinEntry"
+          type="text"
+          inputmode="numeric"
+          minlength="6"
+          maxlength="6"
+          autocomplete="off"
+          required
+          pattern="[0-9]{6}"
+          autofocus
+        />
+        <p id="pinError" role="alert"></p>
+        <button class="primary" id="confirmPin" data-i="finishOrder"></button>
+      </form>
     </dialog>
     <noscript>Enable JavaScript to preview the sample.</noscript>
   </body>

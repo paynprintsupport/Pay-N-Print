@@ -1,0 +1,218 @@
+package main
+
+import (
+	"bytes"
+	"crypto/rand"
+	"crypto/subtle"
+	"encoding/base64"
+	"encoding/json"
+	"fmt"
+	"io"
+	"math/big"
+	"net/http"
+	"strings"
+	"time"
+)
+
+// Counter state is process-local. All accesses use the station lock, including
+// the native dialog and submission. A cancelled job cannot race a print.
+type order struct {
+	ID                   string `json:"id"`
+	State                string `json:"state"`
+	Pages                int    `json:"pages"`
+	Copies               int    `json:"copies"`
+	Duplex               bool   `json:"duplex"`
+	Job                  int    `json:"job,omitempty"`
+	guest, pin           string
+	pixels               []byte
+	attempts             int
+	expires, lockedUntil time.Time
+}
+type counter struct {
+	invites map[string]time.Time
+	orders  []*order
+	serial  int
+}
+
+func (o *order) active() bool { return o.State != "cancelled" && o.State != "collected" }
+func (o *order) finish(state string, now time.Time) {
+	clear(o.pixels)
+	o.pixels = nil
+	o.State = state
+	o.expires = now.Add(30 * time.Minute)
+	if !o.active() {
+		o.pin = ""
+		o.expires = now.Add(5 * time.Minute)
+	}
+}
+func (s *Station) purge() {
+	now := s.now()
+	for token, end := range s.counter.invites {
+		if !now.Before(end) {
+			delete(s.counter.invites, token)
+		}
+	}
+	remaining := s.counter.orders[:0]
+	for _, o := range s.counter.orders {
+		if now.Before(o.expires) {
+			remaining = append(remaining, o)
+		} else {
+			clear(o.pixels)
+			o.pixels = nil
+			o.pin = ""
+			o.guest = ""
+		}
+	}
+	clear(s.counter.orders[len(remaining):])
+	s.counter.orders = remaining
+}
+func (s *Station) findOrder(id string) *order {
+	for _, o := range s.counter.orders {
+		if o.ID == id {
+			return o
+		}
+	}
+	return nil
+}
+func (s *Station) orderForGuest(key string) *order {
+	for _, o := range s.counter.orders {
+		if same(o.guest, key) {
+			return o
+		}
+	}
+	return nil
+}
+func (s *Station) guestRequest(w http.ResponseWriter, r *http.Request, action, key string) {
+	o := s.orderForGuest(key)
+	if o == nil {
+		if _, ok := s.counter.invites[key]; !ok {
+			fail(w, 403, "inviteExpired")
+			return
+		}
+	}
+	if action == "add" && o == nil {
+		meta, err := base64.StdEncoding.DecodeString(r.Header.Get("X-PayNPrint-Plan"))
+		var p Plan
+		if err != nil || len(meta) > 300 || json.Unmarshal(meta, &p) != nil || p.ID != "" || !p.valid() || r.ContentLength != int64(p.Pages*pageBytes) || r.Header.Get("Content-Type") != "application/octet-stream" {
+			fail(w, 400, "invalid")
+			return
+		}
+		n, used := 0, 0
+		for _, v := range s.counter.orders {
+			if v.active() {
+				n++
+			}
+			used += len(v.pixels)
+		}
+		if n >= 8 || len(s.counter.orders) >= 100 || used+p.Pages*pageBytes > 20*pageBytes {
+			fail(w, 409, "full")
+			return
+		}
+		data := make([]byte, p.Pages*pageBytes)
+		if _, err := io.ReadFull(r.Body, data); err != nil {
+			clear(data)
+			fail(w, 400, "invalid")
+			return
+		}
+		num, err := rand.Int(rand.Reader, big.NewInt(1000000))
+		if err != nil {
+			clear(data)
+			fail(w, 503, "unavailable")
+			return
+		}
+		s.counter.serial++
+		o = &order{ID: fmt.Sprintf("PN-%04d", s.counter.serial), State: "queued", Pages: p.Pages, Copies: p.Copies, Duplex: p.Duplex, pixels: data, pin: fmt.Sprintf("%06d", num.Int64()), guest: key, expires: s.now().Add(30 * time.Minute)}
+		delete(s.counter.invites, key)
+		s.counter.orders = append(s.counter.orders, o)
+	} else if action == "cancel" {
+		if o == nil || o.State != "queued" {
+			fail(w, 409, "changed")
+			return
+		}
+		o.finish("cancelled", s.now())
+	} else if action != "status" && action != "add" {
+		fail(w, 404, "invalid")
+		return
+	}
+	// Repeated submissions return the original receipt, even after collection.
+	if o == nil {
+		reply(w, 200, map[string]any{"order": nil})
+		return
+	}
+	reply(w, 200, map[string]any{"order": o, "pin": o.pin})
+}
+func (s *Station) counterRequest(w http.ResponseWriter, r *http.Request) {
+	action := strings.TrimPrefix(r.URL.Path, "/counter/")
+	key := r.Header.Get("X-PayNPrint-Key")
+	if !same(s.Key, key) {
+		s.guestRequest(w, r, action, key)
+		return
+	}
+	if action == "invite" {
+		if s.counter.invites == nil {
+			s.counter.invites = make(map[string]time.Time)
+		}
+		if len(s.counter.invites) >= 64 {
+			fail(w, 409, "full")
+			return
+		}
+		key := nonce()
+		s.counter.invites[key] = s.now().Add(15 * time.Minute)
+		reply(w, 200, map[string]string{"guest": key})
+		return
+	}
+	if action == "list" {
+		rows := []*order{}
+		for _, v := range s.counter.orders {
+			if v.active() {
+				rows = append(rows, v)
+			}
+		}
+		reply(w, 200, map[string]any{"orders": rows})
+		return
+	}
+	o := s.findOrder(r.Header.Get("X-PayNPrint-Order"))
+	if o == nil || !o.active() {
+		fail(w, 409, "changed")
+		return
+	}
+	now := s.now()
+	switch {
+	case action == "view" && o.State == "queued":
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Write(o.pixels)
+		return
+	case action == "simulate" && o.State == "queued":
+		o.finish("simulated", now)
+	case action == "verify" && (o.State == "submitted" || o.State == "review"):
+		o.finish("ready", now)
+	case action == "issue" && o.State == "submitted":
+		o.finish("review", now)
+	case action == "void" && (o.State == "queued" || o.State == "review"):
+		o.finish("cancelled", now)
+	case action == "collect" && (o.State == "ready" || o.State == "simulated"):
+		if now.Before(o.lockedUntil) {
+			fail(w, 429, "waitPin")
+			return
+		}
+		if subtle.ConstantTimeCompare([]byte(o.pin), []byte(r.Header.Get("X-PayNPrint-Code"))) != 1 {
+			o.attempts++
+			if o.attempts >= 5 {
+				o.attempts = 0
+				o.lockedUntil = now.Add(time.Minute)
+				fail(w, 429, "waitPin")
+				return
+			}
+			fail(w, 409, "wrongPin")
+			return
+		}
+		o.finish("collected", now)
+	default:
+		fail(w, 409, "changed")
+		return
+	}
+	reply(w, 200, map[string]any{"order": o})
+}
+func (o *order) matches(p Plan, data []byte) bool {
+	return o != nil && o.State == "queued" && o.Pages == p.Pages && o.Copies == p.Copies && o.Duplex == p.Duplex && bytes.Equal(o.pixels, data)
+}

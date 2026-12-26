@@ -2,7 +2,20 @@
 
 [First test in English and Telugu](START-HERE.txt)
 
-A supervised A4 test for an installed Canon MF4150 / MF4100 series Windows driver. Use the sample before trying other test PDFs. The web preview has no printer connection. The desktop process uses the same estimate as the web calculator and has no order, cloud, payment or automatic dispatch integration.
+A supervised A4 test for an installed Canon MF4150 / MF4100 series Windows driver. Use the sample before trying other test PDFs. The web preview has no printer connection. The desktop process uses the same estimate as the web calculator and can accept test orders from a second tab on the same PC. It works independently of the Firebase pilot, cloud orders, payments and automatic dispatch.
+
+## Local customer and operator flow
+
+Open the customer screen from the station tab. It receives an expiring, random invitation scoped to a single order. The new tab has no opener and stores its own session key. The operator controls the printer. Keep both tabs on a trusted, supervised PC.
+
+1. Submit the sample for ₹0. The customer tab displays the order number and a six-digit pickup code. A repeated request using that invitation returns the same receipt.
+2. Select **Review pages** on the matching row. The customer’s settings are locked, and the server compares the grayscale pages, copies and sides with the queued job. A cancelled or changed job cannot use the old ticket.
+3. Select **Simulate print** for a paper-free test. For paper output, explicitly confirm the job in Windows and verify the result on paper. Driver uncertainty puts the order on hold. Inspect the tray and Windows queue before resolving it.
+4. Use **Confirm pickup**. A code is accepted only for its own ready or simulated order. Five wrong attempts trigger a one-minute delay. The code is removed after collection or cancellation.
+
+The station holds up to eight active orders with 20 source pages combined. Unused links last 15 minutes. Active orders expire 30 minutes after creation or their latest state transition. The station clears queued raster data on submission, simulation, cancellation and expiry. It retains the final receipt for five minutes so the customer can see the result. A background task removes expired objects every 15 seconds when the station is idle. Restarting ends all sessions. The station cannot cancel jobs already in the Windows spooler.
+
+The browser-only practice screen is at /station/index.html?demo in previews. Run npm run station:offline to build offline/PayNPrint-Pickup-Demo.html for disconnected use. The standalone version bundles PDF.js, its local rendering support and the sample sheet. It uses an in-page PDF worker fallback and disables network connections. Its simulated pickup code is for practice only.
 
 ## Build on Windows 11 x64
 

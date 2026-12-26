@@ -1,37 +1,68 @@
-PayNPrint  /  Windows 11 x64  /  Print Station 1.0 pilot
+PayNPrint  /  Windows 11 x64  /  Print Station 1.1 pilot
 Canon imageCLASS MF4150  •  English + తెలుగు
 
-ముందుగా ఒక A4 టెస్ట్ పేజీతో పరీక్షించండి
+కాగితం, డబ్బు వాడకుండా ముందుగా ఇలా పరీక్షించండి
 
-1. Windows 11లో ZIP పై కుడి క్లిక్ చేసి Extract All ఎంచుకోండి.
-   ఇది పరీక్ష కోసం తయారు చేసిన సంతకం లేని యాప్. Windows భద్రతా
-   హెచ్చరిక వస్తే రక్షణను ఆపకండి. మీ సాంకేతిక నిపుణుడితో తనిఖీ చేయించండి.
+• PayNPrint-Pickup-Demo.html ఫైల్‌ను Edge లేదా Chromeలో తెరవండి.
+  తెలుగు ఎంచుకోండి. నమూనా పేజీ సిద్ధంగా ఉంటుంది.
+• టెస్ట్ ఆర్డర్ పంపండి · ₹0 నొక్కండి. ఆరు అంకెల డెలివరీ కోడ్ గుర్తుంచుకోండి.
+  ప్రింట్ పరీక్ష → డెలివరీ నిర్ధారించండి నొక్కి అదే కోడ్ నమోదు చేయండి.
+  ఈ ఫైల్‌లో ప్రింటర్‌కు పని వెళ్లదు. పేజీ రీలోడ్ చేస్తే నమూనా ఆర్డర్ పోతుంది.
 
-2. Canon MF4150 ఆన్ చేసి A4 కాగితం పెట్టండి. Windows Settingsలో
-   Bluetooth & devices → Printers & scanners తెరవండి. Canon ప్రింటర్
-   కనిపించాలి. పాత పనులేమీ క్యూలో లేవని చూసుకోండి.
+ఒకే కంప్యూటర్‌లో కస్టమర్, ఆపరేటర్ పరీక్ష
 
-3. PayNPrint-Station.exe తెరవండి. నలుపు విండో మూసివేయకండి.
-   బ్రౌజర్‌లో తెలుగు నొక్కండి. బ్రౌజర్ తెరుచుకోకపోతే నలుపు విండోలో
-   ఉన్న స్థానిక చిరునామాను ఇదే కంప్యూటర్‌లో Edgeలో తెరవండి.
-   ఆ చిరునామాను ఎవరికీ పంపకండి.
+1. ZIP పై కుడి క్లిక్ చేసి Extract All ఎంచుకోండి. PayNPrint-Station.exe
+   సంతకం లేని పరీక్ష యాప్. Windows భద్రతా రక్షణను ఆపకండి.
+   హెచ్చరిక వస్తే మీ సాంకేతిక నిపుణుడితో తనిఖీ చేయించండి.
+2. యాప్ తెరవండి. నలుపు విండో తెరిచే ఉంచండి. బ్రౌజర్‌లో తెలుగు నొక్కండి.
+   కస్టమర్ స్క్రీన్ తెరవండి నొక్కితే మరో ట్యాబ్ తెరుచుకుంటుంది.
+3. కొత్త ట్యాబ్‌లో టెస్ట్ ఆర్డర్ పంపండి · ₹0 నొక్కండి. కోడ్‌ను ఉంచుకోండి.
+   మొదటి ట్యాబ్‌లో ఆర్డర్ నంబర్, కాపీలు, షీట్లు సరిచూడండి.
+4. కాగితం వాడకుండా పరీక్షించడానికి ప్రింట్ పరీక్ష ఎంచుకోండి.
+   డెలివరీ నిర్ధారించండి నొక్కి రెండో ట్యాబ్‌లోని కోడ్ నమోదు చేయండి.
+5. కాగితంపై ప్రింట్ కావాలంటే కొత్త ఆర్డర్ ఇవ్వండి. పేజీలు చూడండి నొక్కండి.
+   Canon ప్రింటర్ ఎంచుకోండి. వివరాలు సరిచూడండి నొక్కండి. ప్రింట్ కోసం
+   విండోస్ సందేశంలో Yes నొక్కండి. పేపర్ బయటకు వచ్చాక మాత్రమే
+   ప్రింట్ సరిగా వచ్చింది నొక్కండి. తర్వాత డెలివరీ కోడ్ నమోదు చేయండి.
+6. పేపర్ రాకపోతే మళ్లీ ప్రయత్నించే ముందు Windows క్యూ, ట్రే చూడండి.
+   ట్యాబ్‌లను మూసి, ప్రింటర్ పని పూర్తయ్యాక నలుపు విండోలో Ctrl+C నొక్కండి.
 
-4. టెస్ట్ పేజీ ముందే కనిపిస్తుంది. కాపీలు 1, ఒక వైపు ఉంచండి.
-   మీ ప్రింటర్ ఎంచుకుని వివరాలు సరిచూడండి నొక్కండి. ఈ దశలో
-   కాగితం వాడదు. ధర నమూనా మాత్రమే. చెల్లింపు అవసరం లేదు.
+English  /  Test an order without a printer
 
-5. కాగితంపై ప్రింట్ కావాలంటే విండోస్‌లో నిర్ధారించి ప్రింట్ చేయండి నొక్కండి.
-   ప్రింటర్ పేరు, షీట్ల సంఖ్య సరిచూడండి. Yes నొక్కితే ప్రింట్ పంపుతుంది.
-   రద్దు చేయడానికి No నొక్కండి.
+Open PayNPrint-Pickup-Demo.html in a current Edge or Chrome browser.
+Choose Send test order · ₹0, note the six digits, then select Simulate print
+and Confirm pickup. Enter the six digits including any leading zero.
+This separate demo uses one tab. Reloading starts over.
 
-6. పేపర్ బయటకు వచ్చిన తర్వాత నాలుగు అంచులు, అక్షరాలు, గీతలు,
-   బూడిద రంగు బ్లాకులు చూడండి. ఫలితం ఎంచుకుని రిపోర్ట్ సేవ్ చేయండి.
-   పేపర్ రాకపోతే మళ్లీ నొక్కకండి. ముందుగా ప్రింట్ క్యూ, పేపర్ ట్రే చూడండి.
+English  /  Test both screens on one Windows PC
 
-7. పని ముగిశాక తొలగించు నొక్కండి. ప్రింటర్ పని పూర్తయ్యాక బ్రౌజర్ ట్యాబ్
-   మూసి, నలుపు విండోలో Ctrl+C నొక్కండి.
+1. Read the unsigned app note below. Open PayNPrint-Station.exe. Keep the
+   console and station tab open. Choose Open customer screen.
+2. In the new tab use the included page and choose Send test order · ₹0.
+   Note the order number and code. A single customer tab submits one order.
+3. Return to the station tab. Match the order number, select Review pages,
+   and check the settings. For a paper-free run choose Simulate print in
+   the order row, then Confirm pickup and enter the customer's six digits.
+4. For paper output, open a new customer screen and create a fresh order.
+   Choose Review pages on its row. Follow the printer steps below, starting
+   with the matching preview. The sample initially shown at the station
+   is a separate manual job until you select an order.
+5. Windows acceptance requires a physical check. Select Output correct only
+   after inspecting the sheet. Choose Confirm pickup and enter the code.
+   A wrong code leaves the order open. Five misses pause checks for a minute.
 
-English  /  First test
+The station and customer screens are for supervised testing on a trusted
+PC. Keep the operator tab and console private. Use sample documents only.
+Keep the customer tab open until collection. A lost code cannot be restored
+from the operator screen. Close each customer tab after the test.
+
+The queue runs in memory. An unused customer link expires in 15 minutes.
+Queued orders expire after 30 minutes. Submission, review or readiness
+starts a fresh 30-minute window. Closing the app clears the queue. Jobs
+already sent to Windows may still print. Check the Windows queue before
+retrying. No money is collected and no order is sent to the public site.
+
+Windows setup and one-sheet printer test
 
 1. Right-click the ZIP and choose Extract All. This is an unsigned pilot.
    Leave Windows security enabled. If your PC blocks the app, ask your
@@ -47,7 +78,7 @@ English  /  First test
    not launch, copy the complete private address from the console into
    a current Edge or Chrome browser on the same computer. Keep it private.
 
-4. The sample opens automatically. Choose the correct physical printer.
+4. Check the sample or the selected order. Choose the physical printer.
    Leave Copies at 1 and select One side. Click Check job. This uses no paper.
    Check the preview and use Enlarge to inspect the details. The amount
    shown is a sample estimate. The app collects no payment.
