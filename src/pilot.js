@@ -141,13 +141,19 @@ function showOrder(row){
     new Date(row.created).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'})+' IST'].join('   ·   '),'meta');
   const track=add(article,'div','','flow');
   for(let i=0;i<steps.length;i++)add(track,'i','',i<=steps.indexOf(row.state)?'on':'');
-  add(article,'p',hint(row.state),'hint');
+  const waiting=row.state==='pending'&&row.checkoutStarted;
+  add(article,'p',waiting?t('చెల్లింపు నిర్ధారణ కోసం వేచి ఉన్నాం. డబ్బు కట్ అయితే మళ్లీ చెల్లించవద్దు. స్థితి చూడండి.',
+    'Waiting for confirmation. If you were charged, check the status and avoid paying again.'):hint(row.state),'hint');
   const buttons=add(article,'div','','jobFoot');
   const next=(kind,label,style='primary')=>action(buttons,label,()=>move(row,kind),style);
   if(!staff()&&row.state==='pending'){
-    next('pay',row.mode==='demo'?t('డెమో చెల్లింపు · ₹0','Simulate payment · ₹0'):t('Razorpay టెస్ట్','Razorpay test'));
-    if(!row.checkoutStarted)next('cancel',t('రద్దు','Cancel'),'');
-    else next('reconcile',t('చెల్లింపు స్థితి','Check payment'),'');
+    if(waiting){
+      next('reconcile',t('చెల్లింపు స్థితి','Check payment'));
+      next('pay',t('టెస్ట్ చెకౌట్ మళ్లీ తెరవండి','Reopen test checkout'),'');
+    }else{
+      next('pay',row.mode==='demo'?t('డెమో చెల్లింపు · ₹0','Simulate payment · ₹0'):t('Razorpay టెస్ట్','Razorpay test'));
+      next('cancel',t('రద్దు','Cancel'),'');
+    }
   }
   if(staff()&&row.state==='paid')next('release',t('క్యూకి పంపండి','Release to queue'));
   if(staff()&&row.state==='queued'&&local)next('simulate',t('ప్రింట్ పరీక్ష','Simulate print'));

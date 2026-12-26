@@ -1,26 +1,11 @@
 import {timingSafeEqual} from 'node:crypto';
-import {initializeApp,cert,getApps} from 'firebase-admin/app';
 import {getFirestore} from 'firebase-admin/firestore';
 import {getAuth} from 'firebase-admin/auth';
 import {config,identity} from '../server/config.mjs';
-import {createRazorpayClient} from '../server/razorpay.mjs';
+import {database,gateway} from '../server/services.mjs';
 import {orders} from '../server/orders.mjs';
 import {ensure,PilotError} from '../src/workflow.mjs';
 
-function database(settings){
-  const {projectId,emulator}=settings;
-  const existing=getApps().find(a=>a.name==='print-pilot');
-  if(existing)return existing;
-  if(emulator)return initializeApp({projectId},'print-pilot');
-  const service=JSON.parse(process.env.PNP_ADMIN_JSON);
-  ensure(service.project_id===projectId,'unconfigured');
-  return initializeApp({projectId,credential:cert(service)},'print-pilot');
-}
-function gateway(mode){
-  if(mode!=='razorpay-test')return null;
-  const key=process.env.RAZORPAY_KEY_ID,secret=process.env.RAZORPAY_KEY_SECRET;
-  return {key,secret,client:createRazorpayClient(key,secret)};
-}
 async function actor(auth,action,headers,settings){
   if(action==='next'||action==='simulate'){
     const a=Buffer.from(process.env.PNP_AGENT_TOKEN||''),b=Buffer.from(headers['x-pnp-agent']||'');

@@ -66,11 +66,23 @@ Use a dedicated, access-controlled Firebase sandbox. Keep all emulator variables
 - The server limits sample files to 512 KiB, 100 pages and 20 copies. It uses separate private Firestore documents for payloads and orders. Cancelled and simulated PDFs are removed immediately. Orders expire from the UI after 24 hours. **Expiry alone does not delete stored data.** Before a hosted test, configure and verify Firestore TTL on expireAt for both collections or arrange an equivalent cleanup process. Check charges before enabling cloud resources.
 - The board shows the latest 100 matching records before expiry and payment-mode filtering. Use one gateway mode per project. For production, review document scanning, rate limits, pickup identity, account lifecycle, retention and recovery, billing, webhook reconciliation, refunds, and device fault handling. A PDF parse is not a malware scan.
 
+## Delayed payment notifications in a private sandbox
+
+The optional receiver at `POST /api/razorpay-test` is off by default and in production. The local emulator test sends signed synthetic requests to the same handler and uses a fixture for the provider API. Run the emulator check above to test missed callbacks, overlapping deliveries and a browser callback arriving at the same time.
+
+For a separate authorized Test Mode integration, use the dedicated preview sandbox described above. Set `PNP_RAZORPAY_TEST_WEBHOOK_SECRET` to a random secret of at least 16 characters distinct from the API secret. Use that value only for the Test Mode webhook. Subscribe to `payment.captured` and `order.paid`. Keep preview protection enabled. If delivery is blocked, continue testing locally until an approved route for signed events exists. No deployed webhook or actual Razorpay delivery is assumed.
+
+The receiver checks the signature over the original request bytes, resolves exactly one server-bound order, and fetches the payment with the test account. It compares order ID, payment ID, paise amount, currency, capture and refund status before recording a payment. The payment ID on the order is the duplicate guard across event IDs. It also protects the manual status check and browser callback. No event body, payment details or event header is added to the public order. The print queue still requires staff release.
+
+A 204 response acknowledges a recorded, duplicate, expired or unrelated event type. Missing or ambiguous bindings, inconsistent payments and provider outages return errors for review or retry. Investigate failed deliveries in the sandbox. This cannot recover an order creation timeout before an external ID was saved. It does not handle subsequent refunds, disputes or settlements.
+
 ## References
 
 - [Firebase ID token verification](https://firebase.google.com/docs/auth/admin/verify-id-tokens)
 - [Firebase Authentication emulator](https://firebase.google.com/docs/emulator-suite/connect_auth)
 - [Firestore transactions](https://firebase.google.com/docs/firestore/manage-data/transactions)
+- [Razorpay webhook validation](https://razorpay.com/docs/webhooks/validate-test/)
+- [Razorpay payment events](https://razorpay.com/docs/webhooks/payments/)
 - [Razorpay Standard Checkout](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/)
 
 ### Runtime compatibility

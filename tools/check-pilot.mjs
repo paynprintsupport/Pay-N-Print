@@ -8,6 +8,7 @@ import {getAuth,connectAuthEmulator,GoogleAuthProvider,signInWithCredential} fro
 import {getFirestore} from 'firebase-admin/firestore';
 import {getApp} from 'firebase-admin/app';
 import handler from '../api/pilot.js';
+import {eventFixture} from '../tests/helpers-events.mjs';
 import {orders} from '../server/orders.mjs';
 import {DEMO_PROJECT} from '../server/config.mjs';
 const env=process.env;
@@ -102,6 +103,55 @@ try{
   const paid=await act('verify',proof);
   assert.equal(paid.state,'paid');assert.equal((await act('reconcile')).history.length,2);
   console.log('PASS cancellation, simulated Razorpay provider, mismatched amounts and duplicate callback prevention');
+  // Simulate closing Checkout before it calls the browser. Exercise real
+  // Firestore queries and transactions with no connections to a merchant.
+  let reads=0;
+  const events=eventFixture(()=>({db,client}));
+  const captured=events.payment;
+  const client={
+    createOrder:async(amount,receipt)=>({id:captured.order_id,amount,receipt,currency:'INR'}),
+    fetchPayment:async pid=>{assert.equal(pid,captured.id);reads++;return {...captured}}
+  };
+  const gateway=orders(db,{mode:'razorpay-test'},{key:'rzp_test_fixture',secret,client});
+  const desk={role:'staff',uid:'desk'};
+  id=randomBytes(16).toString('hex');
+  const requestTest=(action,actor=customer,data={})=>gateway(actor,{id,action,...data});
+  const stored=async()=>(await db.doc('pilotOrders/'+id).get()).data();
+  const notify=(name,tag='evt_initial')=>events.send(events.body(name),{'x-razorpay-event-id':tag});
+  await requestTest('create',customer,body);
+  await requestTest('checkout');
+  assert.equal(await notify('payment.authorized'),204);
+  assert.equal((await stored()).state,'pending');
+  assert.deepEqual(await Promise.all([notify('payment.captured'),notify('payment.captured'),
+    notify('order.paid','evt_order')]),[204,204,204]);
+  assert.equal((await stored()).state,'paid');
+  assert.equal((await stored()).history.length,2);
+  const count=reads;
+  assert.ok(count>0);
+  await requestTest('release',desk);
+  assert.equal(await notify('order.paid','evt_replay'),204);
+  assert.equal(await notify('payment.failed'),204);
+  assert.equal(await events.send(events.body('payment.captured',{id:'pay_different'})),409);
+  assert.equal((await stored()).state,'queued');
+  assert.equal((await stored()).history.length,3);
+  assert.equal(reads,count);
+  await requestTest('simulate',{role:'agent'});
+  await requestTest('collect',desk);
+  assert.equal(await notify('payment.captured'),204);
+  assert.equal((await stored()).state,'collected');
+  // Race the checkout signature against a notification on a separate job.
+  captured.id='pay_simultaneous';captured.order_id='order_simultaneous';
+  id=randomBytes(16).toString('hex');
+  await requestTest('create',customer,body);
+  await requestTest('checkout');
+  const signature=createHmac('sha256',secret).update(captured.order_id+'|'+captured.id).digest('hex');
+  const [response,verified]=await Promise.all([notify('payment.captured'),requestTest('verify',customer,{
+    razorpay_payment_id:captured.id,razorpay_order_id:captured.order_id,razorpay_signature:signature
+  })]);
+  assert.equal(response,204);assert.equal(verified.state,'paid');
+  assert.equal((await stored()).history.length,2);
+  assert.equal((await stored()).payment,captured.id);
+  console.log('PASS dropped callback recovery, concurrent retries, late deliveries, staff release and callback race');
 }finally{
   server.closeAllConnections();server.close();await deleteApp(app);
 }
