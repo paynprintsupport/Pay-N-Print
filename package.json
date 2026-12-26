@@ -11,12 +11,19 @@
     "test": "node --test tests/*.test.mjs",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "verify": "npm test && npm run build"
+    "verify": "npm test && npm run build",
+    "pilot": "node tools/local-pilot.mjs",
+    "agent:once": "node agent/dry-run.mjs",
+    "agent:watch": "node agent/dry-run.mjs --watch",
+    "test:emulator": "node tools/check-pilot.mjs",
+    "build:pilot": "vite build --mode pilot",
+    "offline": "node tools/offline.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-telugu": "^6.0.0",
     "@fontsource-variable/plus-jakarta-sans": "^6.0.0",
     "firebase": "13.5.1",
+    "firebase-admin": "14.7.0",
     "lucide": "1.96.0",
     "pdf-lib": "1.17.1",
     "vite": "8.4.6"

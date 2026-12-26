@@ -12,3 +12,5 @@ dist/
 *.pem
 *.p12
 .DS_Store
+
+offline/

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="te"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayNPrint · Order pilot</title><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/icon.svg"><meta name="theme-color" content="#f7f9fc">
+</head><body class="pilot">
+<header><nav class="shell">
+<a href="/" class="logo"><img src="/icon.svg" width="36" height="36" alt="">Pay<span>N</span>Print</a>
+<a href="/" id="back"></a><button id="lang"></button>
+</nav></header>
+<main class="shell">
+<div id="notice" role="status"></div>
+<div id="gate"></div>
+<div id="workspace" hidden>
+<div class="titleline"><div><div id="eyebrow"></div><h1 id="heading"></h1></div><div id="roles"></div></div>
+<div id="message" role="alert"></div>
+<div class="columns">
+<section class="panel" id="new">
+<div class="row"><h2><i data-lucide="file-plus-2"></i><span id="formTitle"></span></h2>
+<button class="textbtn" id="sample"></button></div>
+<input id="upload" type="file" accept=".pdf,application/pdf" hidden>
+<button id="choose"><span class="doc"><i data-lucide="file-up"></i></span><span class="dropText"><strong id="docTitle"></strong><small id="docHint"></small></span><i data-lucide="chevron-right"></i></button>
+<div class="pair">
+<label><span id="copyLabel"></span><div class="stepper"><button id="minus" type="button" aria-label="−">−</button><input id="qty" type="number" min="1" max="20" inputmode="numeric" value="2"><button id="plus" type="button" aria-label="+">+</button></div></label>
+<label><span id="paperLabel"></span><select id="paper"><option>A4</option><option>Letter</option><option>Legal</option></select></label>
+</div>
+<fieldset><legend id="sidesLabel"></legend><div class="switch">
+<label><input type="radio" name="sides" value="single"><span id="one"></span></label><label><input type="radio" name="sides" value="double" checked><span id="both"></span></label>
+</div></fieldset>
+<div class="estimate"><div><strong id="quoteLabel"></strong><small id="details"></small></div><strong id="price"></strong></div>
+<label id="approval" hidden><input type="checkbox" id="agree"><span id="consentText"></span></label>
+<button class="primary" id="place" disabled></button>
+<p class="fine" id="limits"></p>
+</section>
+<section id="board" class="panel">
+<div class="row"><h2><i data-lucide="layers"></i><span id="boardTitle"></span></h2><button class="textbtn" id="refresh"><i data-lucide="refresh-cw"></i><span id="refreshText"></span></button></div>
+<div id="stats"></div><div id="filters"></div>
+<div id="orders" aria-live="polite"></div>
+</section>
+</div>
+</div>
+</main>
+<footer class="shell"><span id="foot"></span><span id="privacy"></span></footer>
+<script type="module" src="/src/pilot.js"></script>
+</body></html>
