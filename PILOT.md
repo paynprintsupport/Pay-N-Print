@@ -72,3 +72,7 @@ Use a dedicated, access-controlled Firebase sandbox. Keep all emulator variables
 - [Firebase Authentication emulator](https://firebase.google.com/docs/emulator-suite/connect_auth)
 - [Firestore transactions](https://firebase.google.com/docs/firestore/manage-data/transactions)
 - [Razorpay Standard Checkout](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/)
+
+### Runtime compatibility
+
+The preview uses Node 24 with Firebase Admin 13.10.0. Keep the uuid 11.1.1 override for its Google client dependencies. The build runs an API import check with CommonJS loading of ES modules disabled because the hosted function failed to start with the original Firebase Admin 14.7.0 dependency chain. Repeat the emulator and preview API checks after any version change.
