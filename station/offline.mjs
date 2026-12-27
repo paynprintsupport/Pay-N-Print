@@ -19,8 +19,8 @@ const result = await build({
 });
 const modules = (Array.isArray(result) ? result[0] : result).output.filter((x) => x.type === 'chunk');
 if (modules.length !== 1) throw Error('Expected a single module');
-const files = { 'test.pdf': encoded('test.pdf'), 'duplex.pdf': encoded('duplex.pdf') };
-const notices = ['fonts-license.txt', 'pdfjs-license.txt', 'qr-license.txt'];
+const files = { 'office.js': encoded('office.js'), 'test.pdf': encoded('test.pdf'), 'duplex.pdf': encoded('duplex.pdf') };
+const notices = ['fonts-license.txt', 'pdfjs-license.txt', 'qr-license.txt','formats-license.txt'];
 for (const dir of ['standard_fonts', 'cmaps', 'iccs', 'wasm']) {
   for (const name of readdirSync(resolve(base, dir))) {
     const path = dir + '/' + name;
@@ -37,7 +37,7 @@ const runtime = [
 ].join('\n');
 const worker = text('pdf.worker.mjs').replace(/<\/script/gi, '<\\/script');
 const csp =
-  "default-src 'none'; script-src 'unsafe-inline'; worker-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+  "default-src 'none'; script-src 'unsafe-inline'; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
 let css = text('style.css');
 for (const font of ['en', 'te'])
   css = css.replace('./' + font + '.woff2', 'data:font/woff2;base64,' + encoded(font + '.woff2'));

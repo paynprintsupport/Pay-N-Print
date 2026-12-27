@@ -1263,3 +1263,5 @@ html[lang='te'] p {
 #passSave {display:block; padding:10px; border-radius:10px; color:#07553c; background:#d6f4e9; font-weight:750; text-decoration:none}
 #passTicket small:last-child, .orderRow .passMark {display:block; margin-top:10px; color:#894413; font-weight:700}
 #portableStatus,.orderRow b {overflow-wrap:anywhere}
+
+.formatHelp {display:block;font-size:12px;color:var(--muted);line-height:1.6;margin:8px 0 14px}

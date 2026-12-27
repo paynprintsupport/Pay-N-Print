@@ -1,18 +1,50 @@
 # PayNPrint print station
 
+## Documents and photos  /  డాక్యుమెంట్లు, ఫొటోలు
+
+Choose up to 10 files, 10 MB in total. Supported formats are PDF, JPG/JPEG,
+PNG, WebP, BMP, DOC/DOCX, XLS/XLSX, PPT/PPTX and UTF-8 TXT/CSV (128 KB each
+for text). Photos fit on individual A4 pages. The selection is combined in
+file order. Conversions and A4 output also have a 10 MB limit. Check the
+preview, especially tables, fonts and slide layouts. CSV prints as plain text.
+For other formats or a layout mismatch, use Print to PDF in the original app.
+The station prepares at most 10 printed sides at a time. Choose a page range
+for longer files. Use sample documents for the pilot.
+
+ఒకేసారి 10 ఫైళ్ల వరకు ఎంచుకోండి. మొత్తం పరిమాణం 10 MB లోపు ఉండాలి.
+ఒక్కో ఫొటో ఒక్కో A4 పేజీగా వస్తుంది. పట్టికలు, అక్షరాలు ప్రివ్యూలో చూడండి.
+ఇతర ఫైళ్లను వాటి యాప్‌లో Print to PDF ద్వారా సేవ్ చేసి తెరవండి.
+కాపీలతో కలిపి 10 ప్రింట్ వైపుల వరకు ఎంచుకోండి.
+
+## Shop dashboard  /  షాపు డ్యాష్‌బోర్డ్
+
+Open https://www.paynprint.shop/shops and select Register shop. Keep the
+assigned Shop ID and your password safe. There is no recovery in this pilot.
+Each shop has its own sign-in and queue. Sign out on shared computers.
+Use Add order to enter page counts or read a pickup .pnp file locally with its
+long code. Confirm the details to save the reference, settings, estimate and
+status in your shop account. The dashboard does not upload the file or codes.
+Update the status manually. The dashboard is separate from the Windows
+printer queue. Up to 500 entries per shop are retained, oldest closed orders
+are replaced first. Estimates are examples. There is no payment collection.
+
+షాపు నమోదు నొక్కి కొత్త ఖాతా తెరవండి. ఐడీ, పాస్‌వర్డ్ భద్రంగా దాచండి.
+కొత్త ఆర్డర్‌లో వివరాలు ఇవ్వండి లేదా పికప్ పాస్ ఎంచుకోండి. స్థితిని మీరే
+మార్చాలి. డ్యాష్‌బోర్డ్ ద్వారా ప్రింటర్‌కు ఫైల్ వెళ్లదు. నమూనాలతో పరీక్షించండి.
+
 ## Counter pickup pass  /  కౌంటర్ పికప్ పాస్
 
-1. Open https://www.paynprint.shop/demo or the offline HTML. Choose a sample PDF,
+1. Open https://www.paynprint.shop/demo or the offline HTML. Choose sample files,
    check the page selection and copies, then choose Create pickup pass.
 2. Download the .pnp file, copy its long opening code and save the private PNG.
    Give the file and opening code separately to trusted staff. Keep the six-digit
    pickup code to yourself until collection. Close the dialog on a shared device.
-3. In Station 1.9 on the operator PC select Open .pnp file. Enter the long code,
+3. In Station 2.0 on the operator PC select Open .pnp file. Enter the long code,
    check the reference and settings, then choose Add to counter queue.
 4. Select Review pages, then Simulate print for a paperless test. Confirm pickup
    using the six digits on the private pass. Remove the downloaded test files.
 
-The website does not send an order or take payment. A pass cannot confirm
+The print tool does not send an order or take payment. A pass cannot confirm
 payment or identity. Anyone with the file and opening code can read the job.
 Use samples only. Check for earlier output manually after restarting the station.
 The running station rejects a repeated reference until it exits. Jobs expire
@@ -27,7 +59,7 @@ Save for Windows still makes the older preview file without a pickup code.
 
 ## Select pages  /  పేజీలు ఎంచుకోండి
 
-Choose a PDF up to 10 MB and 1,000 pages. Try 2, 4-6 for pages 2, 4, 5 and 6.
+Read the file limits above. PDFs may contain up to 1,000 pages. Try 2, 4-6 for pages 2, 4, 5 and 6.
 Review the preview. Use up to 3 copies and 10 printed sides including copies.
 Download A4 PDF saves a black-and-white image PDF without a password.
 Print it once. For both sides use long-edge flip and keep the blank pages between copies.
@@ -55,7 +87,7 @@ Orders in this inbox have no native print or export action. Completion updates t
 ## Take a sample from the website to Windows
 
 1. In the [Print ATM demo](https://www.paynprint.shop/demo), choose the three-page sample, two copies and both sides. Choose **Save for Windows**. Copy the file opening code before closing the dialog, then download the .pnp file.
-2. Open **PayNPrint Station 1.9** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
+2. Open **PayNPrint Station 2.0** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
 3. For a paperless pickup test, open the file in the offline demo or the station's customer tab and submit the test order. The six-digit pickup code is separate from the file opening code.
 
 Use sample documents. Keep the file and code separate. Anyone with both can read the page images. The browser does not save the opening code for recovery. Clear the clipboard and remove downloaded copies after testing. The same file can be reopened. Check the queue before submitting again.
@@ -115,7 +147,7 @@ Open the customer screen from the station tab. It receives an expiring, random i
 
 The station holds up to eight active orders with 20 source pages combined. Unused links last 15 minutes. Active orders expire 30 minutes after creation or their latest state transition. The station clears queued raster data on submission, simulation, cancellation and expiry. It retains the final receipt for five minutes so the customer can see the result. A background task removes expired objects every 15 seconds when the station is idle. Restarting ends all sessions. The station cannot cancel jobs already in the Windows spooler.
 
-The browser-only practice screen is at /station/index.html?demo in previews. Run npm run station:offline to build offline/PayNPrint-Pickup-Demo.html for disconnected use. The v1.9 ZIP names the same file PayNPrint-Counter-Pass-v1.9.html. The standalone version bundles PDF.js, its local rendering support and the sample sheet. It uses an in-page PDF worker fallback and disables network connections. Its simulated pickup code is for practice only.
+The browser-only practice screen is at /station/index.html?demo in previews. Run npm run station:offline to build offline/PayNPrint-Pickup-Demo.html for disconnected use. The v2.0 ZIP names the same file PayNPrint-Print-Tool-v2.0.html. The standalone version bundles PDF.js, its local rendering support and the sample sheet. It uses an in-page PDF worker fallback and disables network connections. Its simulated pickup code is for practice only.
 
 ## Build on Windows 11 x64
 
