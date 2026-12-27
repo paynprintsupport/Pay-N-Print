@@ -44,6 +44,10 @@ function update(){
  put('rate',paper+' · '+money(RATES[paper]));put('printed',q?q.impressions:'—');put('sheets',q?q.sheets+' · '+t(sides):'—');
  put('warn',!q&&!reading?t('invalid'):warn?t(warn):'');
  el('print').disabled=el('save').disabled=!q;
+ const canPrepare=pdf&&q&&paper==='A4'&&copies<=3;
+ el('prepare').hidden=!canPrepare;
+ el('prepareHint').hidden=!pdf;
+ put('prepareHint',t(canPrepare?'prepareHint':'prepareLimit'));
  put('count',saved.length);el('count').hidden=!saved.length;
 }
 all('[data-step]').forEach(n=>n.onclick=()=>{
@@ -52,7 +56,29 @@ all('[data-step]').forEach(n=>n.onclick=()=>{
  warn='';update();
 });
 all('.inputs input').forEach(i=>i.oninput=()=>{warn='';update()});
-function detach(){token++;pdf=null;reading=false;el('file').value='';warn=''}
+// Only send to a same-origin tab which knows this one-use random channel.
+// The fragment is stripped by the recipient and is never sent to the web server.
+let stopHandoff=()=>{};
+window.addEventListener('pagehide',()=>stopHandoff());
+el('prepare').onclick=()=>{
+ if(!pdf||!q||q.paper!=='A4'||q.copies>3)return;
+ stopHandoff();
+ try {
+  const name='prepare-'+crypto.randomUUID();
+  const channel=new BroadcastChannel(name);
+  const job={file:pdf,copies:q.copies,duplex:q.sides==='double'};
+  const timer=setTimeout(()=>{stopHandoff();toast(t('prepareRetry'))},25000);
+  stopHandoff=()=>{clearTimeout(timer);channel.close();stopHandoff=()=>{}};
+  channel.onmessage=event=>{
+   if(event.origin!==location.origin||event.data!=='ready')return;
+   try { channel.postMessage(job); } catch { toast(t('prepareRetry')); }
+   stopHandoff();
+  };
+  window.open('/demo?lang='+(en?'en':'te')+'#'+name,'_blank','noopener');
+  toast(t('prepareWait'));
+ }catch{stopHandoff();toast(t('prepareRetry'))}
+};
+function detach(){stopHandoff();token++;pdf=null;reading=false;el('file').value='';warn=''}
 function restore(item){
  detach();el('pages').value=item.pages;el('copies').value=item.copies;
  for(const name of ['paper','sides'])for(const radio of all('[name='+name+']'))radio.checked=radio.value===item[name];

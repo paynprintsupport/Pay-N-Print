@@ -1,4 +1,9 @@
 export const words={
+ prepare:['A4 PDF సిద్ధం చేయండి','Prepare A4 PDF'],
+ prepareHint:['పేజీలు ఎంచుకుని నలుపు తెలుపు PDF డౌన్‌లోడ్ చేయండి. కాపీలతో కలిపి 10 పేజీల వరకు.','Select pages and download a black-and-white PDF. Up to 10 printed sides including copies.'],
+ prepareLimit:['PDF సిద్ధం చేయడానికి A4, 1–3 కాపీలు ఎంచుకోండి.','Choose A4 and 1–3 copies to prepare a PDF.'],
+ prepareWait:['PDF తెరుచుకునే వరకు ఈ ట్యాబ్ తెరిచి ఉంచండి.','Keep this tab open until your PDF appears.'],
+ prepareRetry:['కొత్త ట్యాబ్‌కు అనుమతించండి లేదా ప్రింట్ డెమోలో PDF ఎంచుకోండి.','Allow a new tab or select your PDF in Try print demo.'],
  demo:['ప్రింట్ డెమో','Try print demo'],
  demoTitle:['ప్రింటర్ ATM ఎలా పనిచేస్తుంది?','How does a Print ATM work?'],
  demoBody:['నమూనా PDFతో ఆర్డర్ నుంచి పికప్ కోడ్ వరకు ప్రయత్నించండి. డబ్బు, కాగితం అవసరం లేదు.','Try a sample PDF, check the sheets and enter a pickup code. No payment or printer needed.'],

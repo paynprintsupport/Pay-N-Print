@@ -1,3 +1,4 @@
+import { pageLabels } from '../station/ui/page-tools.mjs';
 import { inboxLabels } from '../station/ui/inbox.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -29,7 +30,7 @@ test('calculator links to the public demo with a return link', () => {
 
 test('both calculator and demo have English and Telugu copy', () => {
   for (const [, key] of home.matchAll(/data-t="([^"]+)"/g)) assert.ok(words[key]?.length === 2, key);
-  const all = { ...labels, ...counterLabels, ...releaseLabels, ...monitorLabels, ...paymentLabels, ...transferLabels, ...inboxLabels };
+  const all = { ...pageLabels, ...labels, ...counterLabels, ...releaseLabels, ...monitorLabels, ...paymentLabels, ...transferLabels, ...inboxLabels };
   for (const [, key] of page.matchAll(/data-i="([^"]+)"/g)) {
     if (key === 'backHome' || key === 'duplexSample') assert.ok(app.includes(key + ':'));
     else assert.ok(all[key]?.length === 2, key);
@@ -38,7 +39,7 @@ test('both calculator and demo have English and Telugu copy', () => {
 
 test('public demo has no device, order or payment connection', () => {
   assert.doesNotMatch(
-    app + page + home + read('src/main.js') + read('station/ui/inbox.mjs') + read('station/ui/transfer.mjs') + read('station/ui/portable.mjs') + read('station/ui/payment-demo.mjs'),
+    app + page + home + read('station/ui/page-tools.mjs') + read('station/ui/print-file.mjs') + read('src/main.js') + read('station/ui/inbox.mjs') + read('station/ui/transfer.mjs') + read('station/ui/portable.mjs') + read('station/ui/payment-demo.mjs'),
     /\/(?:device|counter|phone|api)\/|window\.print\(.*receipt|XMLHttpRequest|sendBeacon|paymentRequest|cloud\.js|razorpay/i,
   );
   assert.doesNotMatch(app, /window\.print|\bPOST\b|\bPUT\b|new WebSocket/);

@@ -1,3 +1,4 @@
+import { pagePanel, pageLabels } from './page-tools.mjs';
 import { inboxPanel, inboxLabels } from './inbox.mjs';
 import { transferPanel, transferLabels } from './transfer.mjs';
 import { paymentLabels, beforeQueue, paymentStep, key, snapshot, restore } from './payment-demo.mjs';
@@ -9,10 +10,10 @@ import { lineQuote } from './pricing.mjs';
 import * as pdfjs from './pdf.mjs';
 const $ = (id) => document.getElementById(id);
 
-// Public, browser-only version of the v1.7 exercise. No station connection.
+// Public, browser-only version of the v1.8 exercise. No station connection.
 const asset = (path) => new URL(path, import.meta.url).href;
 pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
-Object.assign(labels, inboxLabels, transferLabels, counterLabels, releaseLabels, monitorLabels, paymentLabels, {
+Object.assign(labels, pageLabels, inboxLabels, transferLabels, counterLabels, releaseLabels, monitorLabels, paymentLabels, {
   title: ['Print ATM demo', 'ప్రింటర్ ATM డెమో'],
   intro: [
     'Try a sample order through pickup. Your PDF stays on this device. No payment or printing.',
@@ -63,11 +64,15 @@ const ctx = $('preview').getContext('2d', { alpha: false });
 const zoom = $('big').getContext('2d', { alpha: false });
 const t = (k) => labels[k][Number(telugu)];
 const quote = () => lineQuote(pages, copies, 'A4', duplex ? 'double' : 'single');
-const updateTransfer = transferPanel({
+const editorTools = {
   t,
   hidden: false,
   canUse: () => !busy && !receipt,
   read: () => ({ pages, copies, duplex, pixels }),
+};
+const pageTools = pagePanel({ ...editorTools, load: loadDocument, phone: editorTools.hidden });
+const updateTransfer = transferPanel({
+  ...editorTools,
   apply(job) {
     clearJob();
     ({ pages, copies, duplex, pixels } = job);
@@ -102,6 +107,7 @@ function language() {
 }
 function update() {
   updateTransfer();
+  pageTools.update();
   for (const id of ['choose', 'sample', 'duplexFixture', 'single', 'double', 'clear'])
     $(id).disabled = busy;
   $('minus').disabled = busy || copies === 1 || !pages;
@@ -127,6 +133,7 @@ function invalidate() {
   status = pages ? 'demo' : 'empty';
 }
 function clearJob() {
+  pageTools.reset();
   if (pixels) pixels.fill(0);
   pixels = null;
   pages = 0;
@@ -152,7 +159,7 @@ function showPage(i) {
   ctx.putImageData(a, 0, 0);
   update();
 }
-async function loadDocument(file, fixture = false) {
+async function loadDocument(file, fixture = false, settings = {}) {
   if (busy || receipt) return;
   clearJob();
   busy = true;
@@ -183,13 +190,22 @@ async function loadDocument(file, fixture = false) {
       useWorkerFetch: true,
     });
     const doc = await task.promise;
-    if (!doc.numPages || doc.numPages > 10) throw Error('tooLarge');
-    pixels = new Uint8Array(doc.numPages * N);
+    if (!doc.numPages || doc.numPages > 1000) throw Error('tooLarge');
+    copies = settings.copies ?? (fixture ? 2 : 1);
+    duplex = settings.duplex ?? fixture;
+    const selection = pageTools.prepare(file, fixture, doc.numPages, settings.value);
+    $('filename').textContent =
+      file?.name || (fixture ? 'PayNPrint-Duplex.pdf' : 'PayNPrint-Test-A4.pdf');
+    if (!selection) {
+      status = 'chooseRange';
+      return;
+    }
+    pixels = new Uint8Array(selection.length * N);
     scratch.width = W;
     scratch.height = H;
     const c = scratch.getContext('2d', { alpha: false, willReadFrequently: true });
-    for (let i = 0; i < doc.numPages; i++) {
-      const page = await doc.getPage(i + 1);
+    for (let i = 0; i < selection.length; i++) {
+      const page = await doc.getPage(selection[i]);
       const initial = page.getViewport({ scale: 1 });
       const scale = Math.min(W / initial.width, H / initial.height);
       if (!Number.isFinite(scale) || scale <= 0) throw Error('badPdf');
@@ -207,13 +223,7 @@ async function loadDocument(file, fixture = false) {
       }
       page.cleanup();
     }
-    pages = doc.numPages;
-    $('filename').textContent =
-      file?.name || (fixture ? 'PayNPrint-Duplex.pdf' : 'PayNPrint-Test-A4.pdf');
-    if (fixture) {
-      copies = 2;
-      duplex = true;
-    }
+    pages = selection.length;
     invalidate();
     showPage(0);
   } catch (e) {
@@ -526,13 +536,46 @@ $('another').onclick = () => {
   window.scrollTo(0, 0);
   loadDocument();
 };
-try {
+const handoff = /^#prepare-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(location.hash)
+  ? location.hash.slice(1) : '';
+if (handoff) history.replaceState(null, '', location.pathname + location.search);
+
+async function openFromCalculator(name) {
+  busy = true;
+  status = 'loading';
+  update();
+  let channel, timer;
+  try {
+    channel = new BroadcastChannel(name);
+    const job = await new Promise((resolve, reject) => {
+      timer = setTimeout(reject, 8000);
+      channel.onmessage = e => {
+        if (e.origin === location.origin) resolve(e.data);
+      };
+      channel.postMessage('ready');
+    });
+    if (!(job?.file instanceof File) || !Number.isInteger(job.copies) ||
+        job.copies < 1 || job.copies > 3 || typeof job.duplex !== 'boolean') throw Error();
+    busy = false;
+    await loadDocument(job.file, false, {copies:job.copies, duplex:job.duplex});
+  } catch {
+    busy = false;
+    status = 'handoffFailed';
+    update();
+  } finally {
+    clearTimeout(timer);
+    channel?.close();
+  }
+}
+
+if (!handoff) try {
   const saved = restore(sessionStorage.getItem(key));
   if (saved) receipt = { order: saved, pin: '' };
   else sessionStorage.removeItem(key);
 } catch {}
 language();
-if (!receipt) await loadDocument();
+if (handoff) await openFromCalculator(handoff);
+else if (!receipt) await loadDocument();
 setInterval(tickRelease, 500);
 
 const openInbox = inboxPanel({t,pdfjs,asset});

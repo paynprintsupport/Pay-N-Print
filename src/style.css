@@ -128,3 +128,9 @@ dialog::backdrop{background:#08193577;backdrop-filter:blur(4px)}
 @media(max-width:395px){.heroActions{display:grid;grid-template-columns:auto auto}.heroActions a{padding:11px 5px;font-size:13px}.heroActions .primary svg{display:none}}
 @media(max-width:342px){.heroActions{grid-template-columns:1fr}.heroActions .primary svg{display:block}}
 @media print{.tryDemo{display:none!important}}
+
+#prepare{background:#e9f1ff;border:1px solid #acc6fc;color:#1643ab;display:flex;justify-content:center;align-items:center;gap:9px;border-radius:12px;padding:14px;font-size:15px;font-weight:750}
+#prepare:hover{background:#dae8ff}
+#prepare[hidden],#prepareHint[hidden]{display:none}
+#prepareHint{font-size:13px;text-align:center;line-height:1.6;color:#49627b;padding-bottom:6px}
+@media print{#prepare,#prepareHint{display:none}}

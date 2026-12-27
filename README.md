@@ -1,5 +1,22 @@
 # PayNPrint Web · Calculator and Print ATM demo
 
+## Select pages  /  పేజీలు ఎంచుకోండి
+
+On the calculator, choose an A4 PDF and **Prepare A4 PDF**. Keep the tab open until the file appears in the new tab. The transfer uses a one-time same-origin browser channel. No file is uploaded.
+
+Choose a PDF up to 10 MB and 1,000 pages. Try 2, 4-6 for pages 2, 4, 5 and 6.
+Review the preview. Use up to 3 copies and 10 printed sides including copies.
+Download A4 PDF saves a black-and-white image PDF without a password.
+Print it once. For both sides use long-edge flip and keep the blank pages between copies.
+Use the original for future edits. Delete downloaded files from shared devices.
+
+10 MB, 1,000 పేజీల వరకు ఉన్న PDF తెరవండి. 2, 4-6 ఇస్తే 2, 4, 5, 6 పేజీలు వస్తాయి.
+మూడు కాపీల వరకు ఎంచుకోవచ్చు. కాపీలతో కలిపి 10 పేజీలకు మించకూడదు.
+A4 PDF డౌన్‌లోడ్ చేస్తే పాస్‌వర్డ్ లేని నలుపు తెలుపు PDF వస్తుంది.
+అన్ని కాపీలు అందులోనే ఉంటాయి. ప్రింట్ చేసేటప్పుడు 1 కాపీ ఎంచుకోండి.
+రెండు వైపులా అయితే పొడవాటి అంచున తిప్పండి. మధ్యలో ఖాళీ పేజీలను ఉంచండి.
+
+
 [Open PayNPrint](https://www.paynprint.shop/) · [Source](https://github.com/paynprintsupport/Pay-N-Print)
 
 PDF పేజీల సంఖ్య, కాపీలు, పేపర్ సైజు ఆధారంగా ప్రింట్ ఖర్చు లెక్కించవచ్చు. ఫైల్ మీ పరికరంలోనే ఉంటుంది. ధరలు నమూనా కోసం మాత్రమే. ఆర్డర్లు, చెల్లింపులు, ఆటోమేటిక్ ప్రింటింగ్ అందుబాటులో లేవు.
@@ -23,7 +40,7 @@ Open the [English sample](https://www.paynprint.shop/demo?lang=en&inbox=1) or [�
 ## Take a sample from the website to Windows
 
 1. In the [Print ATM demo](https://www.paynprint.shop/demo), choose the three-page sample, two copies and both sides. Choose **Save for Windows**. Copy the file opening code before closing the dialog, then download the .pnp file.
-2. Open **PayNPrint Station 1.7** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
+2. Open **PayNPrint Station 1.8** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
 3. For a paperless pickup test, open the file in the offline demo or the station's customer tab and submit the test order. The six-digit pickup code is separate from the file opening code.
 
 Use sample documents. Keep the file and code separate. Anyone with both can read the page images. The browser does not save the opening code for recovery. Clear the clipboard and remove downloaded copies after testing. The same file can be reopened. Check the queue before submitting again.

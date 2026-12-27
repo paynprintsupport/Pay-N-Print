@@ -141,7 +141,7 @@ export const labels = {
     'Unable to preview. Use a valid PDF without a password.',
     'PDF తెరవలేదు. పాస్‌వర్డ్ లేని సరైన PDF ఎంచుకోండి.',
   ],
-  tooLarge: ['Select a PDF up to 10 MB and 10 pages.', '10 MB, 10 పేజీల లోపు PDF ఎంచుకోండి.'],
+  tooLarge: ['Choose a PDF up to 10 MB and 1,000 pages.', '10 MB, 1,000 పేజీలకు మించని PDF ఎంచుకోండి.'],
   prev: ['Previous page', 'మునుపటి పేజీ'],
   next: ['Next page', 'తర్వాతి పేజీ'],
   more: ['Increase copies', 'కాపీలు పెంచండి'],

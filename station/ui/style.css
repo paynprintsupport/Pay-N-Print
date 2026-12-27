@@ -1292,3 +1292,28 @@ html[lang='te'] p {
   #inboxStatus {margin-top:10px}
   .heading {flex-wrap:wrap}
 }
+
+#rangeTools {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  background:var(--tint); padding:9px 12px; border-radius:12px; margin-top:10px;
+}
+#selection { overflow-wrap:anywhere; color:#244082; }
+#selectPages { flex-shrink:0; padding:7px 12px; min-height:38px; color:var(--blue); font-size:13px; }
+#downloadA4 { width:100%; margin-top:14px; color:var(--blue); border-color:#abc3fe; }
+.pdfTool { background:white; color:var(--ink); width:min(435px,94vw); padding:22px; }
+.pdfTool h2 { font-size:21px; margin:0 0 12px; }
+.pdfTool strong { color:var(--blue); }
+.pdfTool p, .pdfTool label { font-size:14px; line-height:1.65; color:var(--muted); }
+.pdfTool button, #rangeEntry, #pdfSave { width:100%; }
+#rangeEntry {
+  padding:12px; margin:12px 0; border-radius:10px; border:1px solid #b2c2da;
+  font:inherit; font-size:17px; color:var(--ink);
+}
+#rangeEntry:focus-visible { outline:2px solid var(--blue); }
+#rangeError { color:#a12816; margin-bottom:12px; }
+#fileBlank { color:#734209; background:#fff4df; border-radius:10px; padding:10px; }
+#pdfSave {
+  display:block; text-align:center; background:var(--blue); color:white; font-weight:700;
+  border-radius:12px; padding:13px; text-decoration:none;
+}
+#pdfSave:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
