@@ -1,5 +1,26 @@
 # PayNPrint Web · Order pilot
 
+## Shop controls  /  షాపు నిర్వహణ
+
+In /shops, open Team & staff access to create a unique login. Give the staff
+member the complete ID including its suffix and the password privately. Staff
+can process active orders and record cash or UPI after verifying payment.
+Removing a login revokes its sessions on the next request. Owners alone can
+publish a price, connect the agent, see historical orders and reports, or
+record a refund. Never reuse a staff password or share the owner's login.
+
+Reports use the IST creation date for the retained orders. Choose today, 7,
+30 or 90 days. A receipt recorded later is included under the order's original
+date. The CSV includes the operator who recorded payment. This is an order
+report, not a bank settlement statement.
+
+యజమాని షాపు లాగిన్‌లో సిబ్బందికి విడిగా ఖాతాలు ఇవ్వవచ్చు. వారి పూర్తి
+ఐడీ, పాస్‌వర్డ్ వ్యక్తిగతంగా ఇవ్వండి. ధరలు, ఆర్డర్ పరిమితులు, షాపు రంగు,
+కొత్త ఆర్డర్ల స్వీకరణ సెట్టింగులను షాపు యజమాని మార్చవచ్చు. రెండు వైపుల
+ప్రింట్‌లో చివరి పేజీకి ఒక వైపు ధర తీసుకోవాలా, పూర్తి షీట్ ధర తీసుకోవాలా
+ఎంచుకోవచ్చు. ధర మారినా పాత ఆర్డర్ మొత్తం మారదు. సిబ్బందికి వసూళ్లు
+నమోదు చేసే ముందు నిజమైన చెల్లింపు సరిచూడాలని సూచించండి.
+
 ### Printer Agent 2.3  /  ప్రింటర్ ఏజెంట్
 
 1. ZIP ను ప్రత్యేక ఫోల్డర్‌లో Extract All చేయండి. పాత స్టేషన్‌లో పెండింగ్
@@ -36,7 +57,9 @@ Disconnect and revoke the key in /shops when finished.
 Shop settings include a short tagline, a colour theme, a manual order pause,
 and a duplex price per sheet. A blank duplex price retains per-side billing.
 With a sheet tariff, three pages printed twice on both sides count as four
-sheets. A final odd page uses a whole sheet for each copy. Printing is A4
+sheets. Each copy’s unpaired page can use the single-side price or the sheet price.
+Existing sheet tariffs keep their earlier rule. For new tariffs, the initial
+choice is the single-side price. Printing is A4
 black and white. The theme changes the page appearance only.
 
 ## PayNPrint 2.3  /  Shop network  /  షాపుల నిర్వహణ
