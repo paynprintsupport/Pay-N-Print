@@ -1,9 +1,19 @@
+import {previewUpdate,visibleWatch,localTime} from '/demo/order-updates.mjs';
 import {unpackJob} from '/demo/portable.mjs';
 
 import qrcode from '/demo/qrcode.mjs';
 import {save,ordersCSV} from './report.js';
 import {shopQuote} from '/demo/pricing.mjs';
 const messages = {
+  makeUpdate:['WhatsApp preview','WhatsApp ప్రివ్యూ'],
+  watchOn:['Auto-refresh on','ఆటో రిఫ్రెష్ ఆన్'],watchOff:['Auto-refresh off','ఆటో రిఫ్రెష్ ఆఫ్'],
+  watchHelp:['Check for orders every 30 seconds while this tab is visible.','ఈ ట్యాబ్ కనిపిస్తున్నప్పుడు ప్రతి 30 సెకన్లకు ఆర్డర్లు చూడవచ్చు.'],
+  watchWait:['Checking orders…','ఆర్డర్లు చూస్తున్నాం…'],
+  watchKey:['Close the station key panel to resume updates.','అప్‌డేట్ల కోసం స్టేషన్ కీ విభాగం మూసివేయండి.'],
+  watchHold:['Paused while editing. Save or refresh to resume.','మార్పులు చేస్తున్నప్పుడు ఆగుతుంది. సేవ్ లేదా రిఫ్రెష్ చేయండి.'],
+  watchFailed:['Unable to refresh. Showing the last queue. Retrying shortly.','ప్రస్తుత స్థితి అందలేదు. పాత క్యూ కనిపిస్తోంది. మళ్లీ తనిఖీ చేస్తాం.'],
+  watchNew:['New orders','కొత్త ఆర్డర్లు'],watchTime:['Checked','తనిఖీ సమయం'],
+  staleUpdate:['Order changed. Refresh the queue before sharing the status.','ఆర్డర్ మారింది. మెసేజ్ పంపే ముందు క్యూ రిఫ్రెష్ చేయండి.'],
   colorRate:['A4 colour per side ₹ (optional)','A4 కలర్ ఒక్కో వైపు ₹ (ఐచ్ఛికం)'],
   modeLabel:['Print mode','ప్రింట్ రకం'],color:['Colour','కలర్'],mono:['Black & white','నలుపు తెలుపు'],
   noInk:['Enter a colour rate in shop settings before adding a colour pass.','కలర్ పాస్ చేర్చడానికి ముందు షాపు సెట్టింగుల్లో కలర్ ధర ఇవ్వండి.'],
@@ -149,7 +159,20 @@ function testView(){
   if(state==='pending'&&diagnostic.url){link.href=diagnostic.url;link.hidden=false;}
   write('testResult',state?t('test_'+state):'');
 }
+let watching=false,watchError=false,checked=0,added=0,watchEpoch=0,editing=false;
+function paintAgent(orderMode){
+  write('agentInfo',t('availability')+' · '+t(orderMode)+'   /   '+t('signal')+' · '+
+    (shop.agent?t(shop.agent.state)+(shop.agent.seen?' · '+stamp.format(shop.agent.seen)+' IST':''):t('refresh')));
+  if(shop.colorRate)$('agentInfo').textContent+=' · '+t(shop.agent?.color?'inkReady':'inkIdle')+' · '+money(shop.colorRate);
+}
+function watchLabel(){
+  write('watchQueue',t(watching?'watchOn':'watchOff'));
+  press('watchQueue',watching);
+  write('watchStatus',!watching?t('watchHelp'):showingKey()?t('watchKey'):editing?t('watchHold'):watchError?t('watchFailed'):
+    !checked?t('watchWait'):(added?t('watchNew')+' '+added+' · ':'')+t('watchTime')+' '+localTime(checked));
+}
 function render(){
+  watchLabel();
   document.documentElement.lang=en?'en':'te';
   $('admin').href='/admin?lang='+(en?'en':'te');
   $('tool').href='/demo?lang='+(en?'en':'te');
@@ -185,9 +208,7 @@ function render(){
   $('tagline').value=shop.tagline||'';$('theme').value=shop.theme||'blue';
   const orderMode=shop.accepting===false?'stop':shop.requireAgent?'auto':'open';
   $('availability').value=orderMode;
-  write('agentInfo',t('availability')+' · '+t(orderMode)+'   /   '+t('signal')+' · '+
-    (shop.agent?t(shop.agent.state)+(shop.agent.seen?' · '+stamp.format(shop.agent.seen)+' IST':''):t('refresh')));
-  if(shop.colorRate)$('agentInfo').textContent+=' · '+t(shop.agent?.color?'inkReady':'inkIdle')+' · '+money(shop.colorRate);
+  paintAgent(orderMode);
   $('publicLink').hidden=!shop.slug;
   if(shop.slug){
     const url=location.origin+'/'+shop.slug;
@@ -241,6 +262,9 @@ function render(){
       if(j.status!=='ready'&&!(shop.member&&['cash','upi'].includes(j.receipt)))buttons.append(action('cancelled','link'));
       if(!j.strict||j.status!=='waiting')buttons.append(action(next[j.status],'primary'));
     }
+    const share=node('button',t('makeUpdate'),'shareUpdate');
+    share.onclick=()=>request('statusPreview',{ref:j.ref,status:j.status,created:j.created,asMember:shop.member||''});
+    buttons.append(share);
     row.append(code,details,node('em',t(j.status),j.status),buttons);
     return row;
   });
@@ -252,6 +276,9 @@ function lock(value){
   document.body.setAttribute('aria-busy',String(value));
 }
 function clear(){
+  ++watchEpoch;watching=editing=watchError=false;checked=added=0;
+  queueWatch.cancel();
+  $('orderMessage')?.close();
   shop=null;historyView=false;creating=false;
   $('save').hidden=true;
   $('access').reset();$('sheet').close();
@@ -271,9 +298,60 @@ window.addEventListener('storage',event=>{
   render();
   notify('expired');
 });
+// Background updates never replace an unsaved form, a displayed key or an open dialog.
+function showingKey(){return !!(shop?.link&&$('account').querySelector('details[open] input#link'));}
+$('link').closest('details').addEventListener('toggle',()=>{
+  watchLabel();
+  if(watching&&!showingKey())queueWatch.reset(true);
+});
+function allowWatch(){
+  return watching&&shop&&!busy&&!editing&&!document.querySelector('dialog[open]')&&
+    !showingKey();
+}
+const queueWatch=visibleWatch({enabled:()=>!!(watching&&shop),run:refreshQueue});
+async function refreshQueue(){
+  if(!allowWatch())return true;
+  const epoch=watchEpoch,current=shop;
+  try{
+    const res=await fetch('/api/shops',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-PnP-Shop':'1'},
+      body:JSON.stringify({action:'list',watch:true,id:current.id,asMember:current.member||'',revision:current.revision}),
+      signal:AbortSignal.timeout(12000)});
+    const data=await res.json();
+    if(epoch!==watchEpoch||shop!==current||!watching)return true;
+    if(!res.ok&&['expired','changed'].includes(data.error)){
+      clear();render();notify('expired');return true;
+    }
+    if(!allowWatch()||document.hidden)return true;
+    if(!res.ok)throw Error();
+    if(data.same!==true){
+      if(!Array.isArray(data.jobs)||data.id!==current.id||data.member!==current.member||data.revision<current.revision)throw Error();
+      const known=new Set(current.jobs.map(j=>j.ref));
+      added=data.jobs.filter(j=>!known.has(j.ref)&&j.status==='waiting').length;
+      shop=data;
+    }else{
+      added=0;
+      if(!current.member&&data.agent){
+        current.agent=data.agent;
+        paintAgent(current.accepting===false?'stop':current.requireAgent?'auto':'open');
+      }
+    }
+    checked=Date.now();watchError=false;
+    if(data.same!==true)render();
+    else watchLabel();
+    return true;
+  }catch{
+    if(epoch===watchEpoch&&watching){watchError=true;watchLabel();}
+    return false;
+  }
+}
+$('watchQueue').onclick=()=>{
+  ++watchEpoch;watching=!watching;watchError=false;added=checked=0;
+  watchLabel();queueWatch.reset(true);
+};
+for(const id of ['settings','invite','strict'])$(id).addEventListener('input',()=>{editing=true;watchLabel();});
 async function request(action,fields={}){
   if(busy)return;
-  lock(true);notify();
+  ++watchEpoch;lock(true);notify();
   const initial=loading,epoch=accountEpoch;
   const body={action,...fields};
   if(shop)Object.assign(body,{id:shop.id,revision:shop.revision});
@@ -287,23 +365,30 @@ async function request(action,fields={}){
         if(data.error==='expired'||action==='list')clear();
         else $('sheet').close();
       }
-      if(!(initial&&data.error==='expired'))notify(data.error==='login'?'badLogin':data.error||'unavailable');
+      if(!(initial&&data.error==='expired'))notify(action==='statusPreview'&&data.error==='changed'?'staleUpdate':data.error==='login'?'badLogin':data.error||'unavailable');
       return;
     }
+    if(action==='statusPreview'){previewUpdate(data,!en);return;}
     if(action==='logout'){clear();changedAccount();return;}
     if(action.startsWith('test')){diagnostic=data;return;}
     if(action==='download'){
       const file=new Blob([Uint8Array.from(atob(data.file),x=>x.charCodeAt(0))],{type:'application/octet-stream'});
       save(URL.createObjectURL(file),fields.ref+'.pnp');return;
     }
-    shop=data;
+    shop=data;checked=Date.now();added=0;watchError=false;
+    if(['list','publish','paymentRule','teamAdd'].includes(action))editing=false;
     if(action==='register'||action==='login'){
       changedAccount();$('access').reset();$('save').hidden=action!=='register';
     }
     if(action==='teamAdd')$('invite').reset();
     if(action==='add'){historyView=false;$('sheet').close();}
   }catch{notify('unavailable');}
-  finally{loading=false;render();lock(false);}
+  finally{
+    loading=false;
+    if(action!=='statusPreview'||!shop)render();
+    lock(false);
+    if(watching)queueWatch.reset();
+  }
 }
 $('lang').onclick=()=>{
   en=!en;

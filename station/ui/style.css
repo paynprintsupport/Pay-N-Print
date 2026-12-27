@@ -1376,3 +1376,11 @@ html[lang='te'] p {
 #colour::before{content:"";display:inline-block;border-radius:50%;width:.85em;height:.85em;margin-inline-end:.38em;vertical-align:-.04em;background:conic-gradient(#ff3861,#ffca26,#26aa69,#20b4ea,#5344d8,#ff3861)}
 #inkInfo{display:block;color:var(--muted);line-height:1.55;margin-top:.6rem}
 #colour:disabled::before{filter:grayscale(1)}
+.trackSteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;gap:5px;margin:14px 0 7px;list-style:none}
+.trackSteps li{position:relative;border-top:5px solid #c3d7e9;padding-top:6px;font-size:clamp(11px,3.3vw,14px);font-weight:650;text-align:center;color:#4b627d;overflow-wrap:anywhere;text-transform:capitalize}
+.trackSteps li.passed{border-color:#047656;color:#065b45}
+.trackSteps li[aria-current]{font-weight:850}
+.trackSteps[hidden]{display:none}
+#tracking .trackTime,#sendPanel .trackTime{display:block;color:#415d77;line-height:1.65;font-size:12px}
+#tracking .askShop,#sendPanel .askShop{color:#07664a;border:1px solid #92cdba;background:#f1fff9}
+#tracking .trackToggle[aria-pressed=true],#sendPanel .trackToggle[aria-pressed=true]{color:#1744a6;background:#f6faff}

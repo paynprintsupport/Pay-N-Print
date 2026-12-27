@@ -7,6 +7,7 @@
   <title>PayNPrint | Shop dashboard</title>
   <link rel="icon" href="/icon.svg">
   <link rel="stylesheet" href="/shops/desk.css">
+  <link rel="stylesheet" href="/demo/updates.css">
   <script type="module" src="/shops/desk.js"></script>
 </head>
 <body>
@@ -132,6 +133,10 @@
       <div class="row">
         <h2 data-i="orders"></h2>
         <div class="switch"><button id="active" data-i="active"></button><button id="closed" data-i="closed"></button></div>
+      </div>
+      <div class="watchRow">
+        <button id="watchQueue" aria-pressed="false"></button>
+        <span role="status" id="watchStatus"></span>
       </div>
       <div id="jobs" aria-live="polite"></div>
     </div>

@@ -1,5 +1,29 @@
 # PayNPrint Web · Calculator and Print ATM demo
 
+## Order updates  /  ఆర్డర్ స్థితి
+
+* In Print orders at https://www.paynprint.shop/shops, select Auto-refresh off
+  to turn on queue updates for this session. The visible tab checks every 30
+  seconds and waits longer after a network error. The owner's printer status
+  also updates. Save edits and close the station key panel to resume checks.
+* After a QR order, save the private tracking link. While the page is visible
+  it checks every 30 seconds for up to 30 minutes. Pause or resume at any time
+  until collection or cancellation. Refresh status also works on demand.
+* Choose WhatsApp preview for an order or Ask via WhatsApp on the tracking
+  page. Pick English or Telugu. The shop preview checks the current order
+  before opening and expires after one minute. Select the correct contact
+  and press Send yourself in WhatsApp. Only contact customers who opted in.
+  The draft includes the order reference and a status or question. Keep
+  the file, opening code, pickup PIN and private tracking link separate.
+
+[షాపు డ్యాష్‌బోర్డ్‌లో](https://www.paynprint.shop/shops?lang=te)
+ప్రింట్ ఆర్డర్లు విభాగంలో **ఆటో రిఫ్రెష్ ఆఫ్** నొక్కితే ఆన్ అవుతుంది.
+కస్టమర్ ఆర్డర్ పంపాక ట్రాకింగ్ లింకును దాచుకోవాలి. పేజీ కనిపిస్తున్నప్పుడు
+ప్రతి 30 సెకన్లకు స్థితి తనిఖీ అవుతుంది. 30 నిమిషాల తర్వాత మళ్లీ ప్రారంభించవచ్చు.
+**WhatsApp ప్రివ్యూ**లో భాష ఎంచుకోండి. మెసేజ్ స్వయంగా వెళ్లదు.
+WhatsAppలో సరైన వ్యక్తిని ఎంచుకుని, వివరాలు సరిచూసి Send నొక్కండి.
+ట్రాకింగ్ లింక్, పికప్ పిన్ ఇతరులకు పంపకండి.
+
 ## Colour printing  /  కలర్ ప్రింటింగ్
 
 1. Extract the ZIP into a separate folder. Finish pending orders before

@@ -276,8 +276,8 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
     const staff=shop.team?.find(t=>t.id===member);
     if(member&&!staff)fail('expired',401);
     if(member){
-      if(!['list','logout','add','move','receipt','download'].includes(action))fail('restricted',403);
-      if(['move','receipt','download'].includes(action)){
+      if(!['list','logout','add','move','receipt','download','statusPreview'].includes(action))fail('restricted',403);
+      if(['move','receipt','download','statusPreview'].includes(action)){
         const j=shop.jobs.find(j=>j.ref===body.ref);
         if(!j||!active(j)||body.method==='refunded'||(body.next==='cancelled'&&paid(j)))fail('restricted',403);
       }
@@ -285,7 +285,21 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
     const view=async()=>member?visible(shop,member):{...visible(shop),agent:await availability(store,shop,now)};
     if(closed(shop,now))fail('expired',401);
     if(body.id!==undefined&&body.id!==id)fail('changed',409);
-    if(action==='list')return {data:await view()};
+    if(action==='list'){
+      // Authorize before comparing revisions, including revoked staff accounts.
+      if(body.watch===true){
+        if(body.id!==id||body.asMember!==member)fail('expired',401);
+        // Printer signals have a separate timestamp and do not change the queue.
+        if(body.revision===shop.revision)return {data:member?{same:true}:{same:true,agent:await availability(store,shop,now)}};
+      }
+      return {data:await view()};
+    }
+    if(action==='statusPreview'){
+      if(body.id!==id||body.asMember!==member)fail('expired',401);
+      const job=shop.jobs.find(j=>j.ref===body.ref);
+      if(!job||job.status!==body.status||job.created!==body.created)fail('changed',409);
+      return {data:{ref:job.ref,status:job.status}};
+    }
     if(body.id!==id)fail('changed',409);
     if(action==='logout'){
       shop.sessions=shop.sessions.filter(s=>s.key!==digest&&s.until>now);

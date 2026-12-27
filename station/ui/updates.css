@@ -1,0 +1,16 @@
+#orderMessage{box-sizing:border-box;width:min(94vw,460px);max-height:92dvh;padding:22px;border:1px solid #d7e3e5;box-shadow:0 18px 72px #10253d26;border-radius:20px;color:#102648;background:white;text-align:left;overflow:auto}
+#orderMessage::backdrop{background:#06193280}
+#orderMessage .messageHead,#orderMessage .messageActions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+#orderMessage h2{margin:0;font-size:19px;line-height:1.4;letter-spacing:-.4px}
+#orderMessage button{width:auto;min-width:0;border-radius:11px;padding:10px 14px;font:inherit;font-size:14px;font-weight:750;background:#fff;border:1px solid #cad6e6;cursor:pointer;color:#163c79}
+#orderMessage button.messageClose{padding:0;width:36px;height:36px;font-size:23px}
+#orderMessage .messageBody{padding:18px;background:#ebf8f2;white-space:pre-line;line-height:1.65;border-radius:14px 14px 14px 2px;font-size:16px;color:#113d32;overflow-wrap:anywhere;margin:18px 0 6px;user-select:text}
+#orderMessage .messageBody::first-line{font-weight:750}
+#orderMessage .messageLanguage{padding:5px 0;border:none;font-size:14px}
+#orderMessage .messageTip,#orderMessage .messageFeedback{font-size:14px;line-height:1.6;color:#465d73;margin:10px 0 17px}
+#orderMessage .messageFeedback:empty{display:none}
+#orderMessage .messageActions button{flex:1 0 auto}
+#orderMessage button.messageOpen{background:#067354;border-color:#067354;color:#fff}
+#orderMessage button:disabled{opacity:.6;cursor:default}
+#orderMessage button:focus-visible{outline:3px solid #5fa0ff;outline-offset:2px}
+@media print{#orderMessage{display:none!important}}
