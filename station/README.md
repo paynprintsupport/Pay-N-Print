@@ -1,6 +1,45 @@
 # PayNPrint print station
 
-## PayNPrint 2.2  /  Shop network  /  షాపుల నిర్వహణ
+### Printer Agent 2.3  /  ప్రింటర్ ఏజెంట్
+
+1. ZIP ను ప్రత్యేక ఫోల్డర్‌లో Extract All చేయండి. పాత స్టేషన్‌లో పెండింగ్
+   ఆర్డర్లు పూర్తయ్యాక దాన్ని మూసి PayNPrint-Station.exe తెరవండి.
+2. https://www.paynprint.shop/shops → Windows స్టేషన్ కనెక్ట్ చేయండి →
+   ఏజెంట్ కీ తయారు చేయండి. స్టేషన్‌లో ప్రింటర్ ఎంచుకోండి. ఆన్‌లైన్ షాపు
+   డ్యాష్‌బోర్డ్ తెరిచి కీ ఇచ్చి ఏజెంట్ ప్రారంభించండి. ఈ ట్యాబ్ తెరిచి ఉంచండి.
+3. షాపు పేజీలో రిఫ్రెష్ చేసి ప్రింటర్ సిద్ధంగా ఉందని చూడండి. షాపు లింక్,
+   QR, ధరల సెట్టింగుల్లో అవసరమైతే ‘ప్రింటర్ సిద్ధంగా ఉన్నప్పుడే’ ఎంచుకుని
+   సేవ్ చేయండి. పాత షాపులకు ఈ సెట్టింగ్ ఆటోమేటిక్‌గా మారదు.
+4. ప్రింటర్ సిద్ధంగా లేకుంటే లేదా 150 సెకన్లపాటు సమాచారం రాకుంటే ఆ మోడ్‌లో
+   కొత్త ఆర్డర్లు ఆగుతాయి. ప్రింటర్ మార్చాలంటే ఏజెంట్ ఆపి మళ్లీ ప్రారంభించండి.
+5. వేచి ఉన్న ఆర్డర్‌లో ఫైల్ తెరవడానికి కస్టమర్ ఇచ్చే పొడవైన కోడ్ వాడండి.
+   ప్రింట్‌కు ముందు ధర, చెల్లింపు, కాపీలు, పేజీలు, ఎంచుకున్న ప్రింటర్ తనిఖీ చేయండి.
+
+Extract into a new folder. Finish existing jobs before closing the old station.
+Run PayNPrint-Station.exe. Select an installed printer. In /shops open Connect
+Windows Station and create an agent key. Paste it in Online shop dashboard
+and choose Start agent. Keep the tab open. Keys expire after 8 hours and a
+new key revokes the previous key. The view-only key still supports manual refresh.
+
+Agent mode sends the private station key and readiness and duplex flags to
+www.paynprint.shop about once a minute. No printer name, port or file password
+is sent. It refreshes the queue and can retrieve an encrypted waiting file when
+you press Open encrypted file. Check the long code, reference and preview.
+Confirm the payment and authorize printing yourself. Update status in /shops.
+
+Optional printer-ready mode stops new orders during a reported fault, a busy
+queue, or after 150 seconds without a signal. A sleeping PC or suspended tab
+can cause this. Driver signals cannot guarantee successful paper output.
+To switch printers, stop the agent, select the new printer and reconnect.
+Disconnect and revoke the key in /shops when finished.
+
+Shop settings include a short tagline, a colour theme, a manual order pause,
+and a duplex price per sheet. A blank duplex price retains per-side billing.
+With a sheet tariff, three pages printed twice on both sides count as four
+sheets. A final odd page uses a whole sheet for each copy. Printing is A4
+black and white. The theme changes the page appearance only.
+
+## PayNPrint 2.3  /  Shop network  /  షాపుల నిర్వహణ
 
 యజమాని కోసం https://www.paynprint.shop/admin
 మొదటిసారి మీ ప్రైవేట్ సెటప్ కోడ్‌తో పాస్‌వర్డ్ పెట్టండి.
@@ -33,7 +72,7 @@ only to a trusted operator. Neither the PIN nor the opening code is uploaded.
 
 On the operator PC, use Online shop dashboard to load open orders with the
 8-hour read-only station key created under Connect Windows Station in /shops.
-Only the key goes to www.paynprint.shop when you press Load. The screen clears
+For manual viewing, only the key goes to the site on Load. The screen clears
 after 15 minutes without refreshing. Disconnect and revoke the key after use.
 Download the .pnp in /shops, open it in the Station and match the reference,
 page count and copies before printing. Confirm the price in the shop dashboard.
@@ -108,7 +147,7 @@ are replaced first. Estimates are examples. There is no payment collection.
 2. Download the .pnp file, copy its long opening code and save the private PNG.
    Give the file and opening code separately to trusted staff. Keep the six-digit
    pickup code to yourself until collection. Close the dialog on a shared device.
-3. In Station 2.2 on the operator PC select Open .pnp file. Enter the long code,
+3. In Station 2.3 on the operator PC select Open .pnp file. Enter the long code,
    check the reference and settings, then choose Add to counter queue.
 4. Select Review pages, then Simulate print for a paperless test. Confirm pickup
    using the six digits on the private pass. Remove the downloaded test files.
@@ -156,7 +195,7 @@ Orders in this inbox have no native print or export action. Completion updates t
 ## Take a sample from the website to Windows
 
 1. In the [Print ATM demo](https://www.paynprint.shop/demo), choose the three-page sample, two copies and both sides. Choose **Save for Windows**. Copy the file opening code before closing the dialog, then download the .pnp file.
-2. Open **PayNPrint Station 2.2** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
+2. Open **PayNPrint Station 2.3** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
 3. For a paperless pickup test, open the file in the offline demo or the station's customer tab and submit the test order. The six-digit pickup code is separate from the file opening code.
 
 Use sample documents. Keep the file and code separate. Anyone with both can read the page images. The browser does not save the opening code for recovery. Clear the clipboard and remove downloaded copies after testing. The same file can be reopened. Check the queue before submitting again.
@@ -216,7 +255,7 @@ Open the customer screen from the station tab. It receives an expiring, random i
 
 The station holds up to eight active orders with 20 source pages combined. Unused links last 15 minutes. Active orders expire 30 minutes after creation or their latest state transition. The station clears queued raster data on submission, simulation, cancellation and expiry. It retains the final receipt for five minutes so the customer can see the result. A background task removes expired objects every 15 seconds when the station is idle. Restarting ends all sessions. The station cannot cancel jobs already in the Windows spooler.
 
-The browser-only practice screen is at /station/index.html?demo in previews. Run npm run station:offline to build offline/PayNPrint-Pickup-Demo.html for disconnected use. The v2.2 ZIP names the same file PayNPrint-Print-Tool-v2.2.html. The standalone version bundles PDF.js, its local rendering support and the sample sheet. It uses an in-page PDF worker fallback and disables network connections. Its simulated pickup code is for practice only.
+The browser-only practice screen is at /station/index.html?demo in previews. Run npm run station:offline to build offline/PayNPrint-Pickup-Demo.html for disconnected use. The v2.3 ZIP names the same file PayNPrint-Print-Tool-v2.3.html. The standalone version bundles PDF.js, its local rendering support and the sample sheet. It uses an in-page PDF worker fallback and disables network connections. Its simulated pickup code is for practice only.
 
 ## Build on Windows 11 x64
 

@@ -9,8 +9,8 @@ export const transferLabels = {
   transferTitle: ['Take this job to Windows', 'Windowsలో ఈ పనిని తెరవండి'],
   transferWait: ['Preparing the file…', 'ఫైల్ సిద్ధమవుతోంది…'],
   transferSteps: [
-    'Keep the code separately. On the PC, choose Open .pnp file in PayNPrint Station 2.2 and enter this code.',
-    'కోడ్‌ను వేరుగా ఉంచండి. PCలో PayNPrint Station 2.2 తెరిచి .pnp ఫైల్ ఎంచుకుని ఈ కోడ్ ఇవ్వండి.',
+    'Keep the code separately. On the PC, choose Open .pnp file in PayNPrint Station 2.3 and enter this code.',
+    'కోడ్‌ను వేరుగా ఉంచండి. PCలో PayNPrint Station 2.3 తెరిచి .pnp ఫైల్ ఎంచుకుని ఈ కోడ్ ఇవ్వండి.',
   ],
   transferPrivacy: [
     'Anyone with both can view the pages. Closing this window clears the code. No payment or print is authorized.',
@@ -58,7 +58,9 @@ export function transferPanel({ t, canUse, read, apply, hidden, admit }) {
   }
   let pending = null, url = '', revision = 0;
 
+  let expectedOrder=null;
   function reset() {
+    expectedOrder=null;
     revision++;
     if (prepared) prepared.pixels.fill(0);
     prepared = null;
@@ -164,6 +166,10 @@ export function transferPanel({ t, canUse, read, apply, hidden, admit }) {
     note.textContent = t('transferWait');
     try {
       const job = await unpackJob(pending, field.value);
+      if(expectedOrder&&(!job.verifier||expectedOrder.ref!==job.ref||job.pages!==expectedOrder.pages||
+        job.copies!==expectedOrder.copies||job.duplex!==(expectedOrder.sides==='double'))){
+        job.pixels.fill(0);throw Error('settings');
+      }
       if (current !== revision || !dialog.open || !canUse()) {
         job.pixels.fill(0);
         return;
@@ -176,7 +182,7 @@ export function transferPanel({ t, canUse, read, apply, hidden, admit }) {
         const {plan, price} = details(job);
         $('portableTitle').textContent = t('passUnpaid');
         $('portableNote').textContent = t('passCheck');
-        note.textContent = job.ref + ' · ' + plan + ' · ' + price;
+        note.textContent = job.ref + ' · ' + plan + ' · ' + (expectedOrder?'₹'+expectedOrder.amount/100:price);
         $('passConfirm').hidden = false;
         confirm.focus();
         return;
@@ -216,8 +222,15 @@ export function transferPanel({ t, canUse, read, apply, hidden, admit }) {
     if (dialog.open) dialog.close();
     reset();
   });
-  return () => {
+  const update = () => {
     open.disabled = !canUse();
     passButton.disabled = save.disabled = open.disabled || !read().pixels;
   };
+  update.fromAgent=(blob,order)=>{
+    if(!supported||!canUse()||dialog.open)throw Error('occupied');
+    begin(new File([blob],order.ref+'.pnp'));
+    expectedOrder=order;
+    note.textContent=order.ref+' · ₹'+order.amount/100;
+  };
+  return update;
 }

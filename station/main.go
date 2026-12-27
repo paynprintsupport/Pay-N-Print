@@ -166,8 +166,8 @@ func (s *Station) api(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// External I/O never holds the printer lock. The immutable receiver accepts operator calls only.
-	if r.URL.Path == "/device/network" {
-		portalRequest(w, r, nil)
+	if r.URL.Path == "/device/network" || r.URL.Path == "/device/signal" || r.URL.Path == "/device/document" {
+		s.portalRequest(w, r, nil)
 		return
 	}
 	if strings.HasPrefix(r.URL.Path, "/device/inbox-") {
@@ -347,7 +347,7 @@ func main() {
 	os.Unsetenv("PNP_STATION_TOKEN")
 	url := "http://" + s.Host + "/#" + s.Key
 	server := http.Server{Handler: s.handler(), ReadHeaderTimeout: 6 * time.Second, ReadTimeout: 45 * time.Second, IdleTimeout: 45 * time.Second, MaxHeaderBytes: 16384}
-	fmt.Println("PayNPrint  |  Windows print station  |  2.2 pilot")
+	fmt.Println("PayNPrint  |  Windows print station  |  2.3 pilot")
 	fmt.Println("Phone access starts off. Keep this window open. Press Ctrl+C to exit when the printer is idle.")
 	fmt.Println("If the browser does not open, paste this private address into Edge on this computer:")
 	fmt.Println(url)

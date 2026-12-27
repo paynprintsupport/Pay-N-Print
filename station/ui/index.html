@@ -63,6 +63,12 @@
           <p id="networkInfo"></p>
           <input id="networkKey" aria-label="Windows Station key" type="password" maxlength="77" autocomplete="off" spellcheck="false">
           <div class="row"><button id="networkLoad"></button><button id="networkClear"></button></div>
+          <div class="agentBox">
+            <strong id="agentTitle"></strong>
+            <p id="agentHint"></p>
+            <div class="row"><button id="agentStart" class="primary"></button><button id="agentStop" hidden></button></div>
+            <p id="agentState" role="status"></p>
+          </div>
           <div id="networkList" role="status"></div>
         </details>
         <p id="counterNotice" role="status"></p>
@@ -207,7 +213,7 @@
           </div>
         </section>
       </div>
-      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 2.2</span></footer>
+      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 2.3</span></footer>
     </main>
     <dialog id="phoneDialog" aria-labelledby="wifiTitle">
       <div class="row">

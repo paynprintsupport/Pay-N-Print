@@ -105,7 +105,7 @@ const updateTransfer = transferPanel({
     showPage(0);
   },
 });
-const paintPortal=local?createPortal(secret,()=>telugu):null;
+const paintPortal=local?createPortal(secret,()=>telugu,()=>queues.find(q=>q.id===selected),(...args)=>updateTransfer.fromAgent(...args)):null;
 function language() {
   paintPortal?.();
   document.documentElement.lang = telugu ? 'te' : 'en';
@@ -405,7 +405,7 @@ async function refresh() {
 }
 function record() {
   report = {
-    station: 'PayNPrint 2.2',
+    station: 'PayNPrint 2.3',
     queueState: editorQueue?.state,
     checkedSheets: counted,
     order: active?.id,

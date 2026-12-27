@@ -1300,3 +1300,6 @@ html[lang='te'] p {
 #networkList{max-height:300px;overflow:auto;overflow-wrap:anywhere}
 #networkList p{border-top:1px solid #d5e0ef;padding-top:10px}
 @media print{#networkPanel{display:none!important}}
+.agentBox{padding:16px 0 4px;border-top:1px solid #ccd6ee;margin-top:16px}
+#agentState{font-weight:700;color:#0b6045}
+#networkList p button{margin-left:14px;padding:6px 12px;font-size:13px}

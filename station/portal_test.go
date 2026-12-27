@@ -25,7 +25,7 @@ func TestReadOnlyPortal(t *testing.T) {
 		t.Fatal("operator access required")
 	}
 	w = httptest.NewRecorder()
-	portalRequest(w, request(), portalTransport(func(r *http.Request) (*http.Response, error) {
+	f.portalRequest(w, request(), portalTransport(func(r *http.Request) (*http.Response, error) {
 		raw, _ := io.ReadAll(r.Body)
 		if r.URL.String() != portalOrigin+"/api/shops" || r.Header.Get("Origin") != portalOrigin || r.Header.Get("X-PnP-Shop") != "1" || r.Header.Get("X-PayNPrint-Key") != "" || !strings.Contains(string(raw), "stationJobs") {
 			t.Fatal("wrong service request")
@@ -34,5 +34,37 @@ func TestReadOnlyPortal(t *testing.T) {
 	}))
 	if w.Code != 200 || strings.Contains(w.Body.String(), "hidden") || !strings.Contains(w.Body.String(), "PN-123456789ABC") {
 		t.Fatal("wrong data projection")
+	}
+}
+
+func TestAgentStatus(t *testing.T) {
+	f := setup()
+	id := displayID("Local", "Device", "USB0")
+	f.device.printer.ID = id
+	for _, test := range []struct {
+		driver, expected string
+		two              bool
+	}{
+		{"ready", "ready", true}, {"paper", "attention", false}, {"offline", "offline", false}, {"busy", "busy", false},
+	} {
+		f.device.printer.Status = test.driver
+		state, two := f.reportStatus(id)
+		if state != test.expected || two != test.two {
+			t.Fatal("unexpected status", state, two)
+		}
+	}
+	f.device.printer.Status = "ready"
+	r := httptest.NewRequest("POST", "http://"+f.Host+"/device/signal", strings.NewReader(strings.Repeat("A", 12)+"."+strings.Repeat("B", 64)))
+	r.Header.Set("X-PayNPrint-Printer", id)
+	w := httptest.NewRecorder()
+	f.portalRequest(w, r, portalTransport(func(r *http.Request) (*http.Response, error) {
+		body, _ := io.ReadAll(r.Body)
+		if !strings.Contains(string(body), "stationPulse") || strings.Contains(string(body), id) || strings.Contains(string(body), "Canon") || !strings.Contains(string(body), "ready") {
+			t.Fatal("invalid signal")
+		}
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader("{\"name\":\"Test\",\"jobs\":[]}"))}, nil
+	}))
+	if w.Code != 200 || f.device.sent != 0 || f.device.prompts != 0 {
+		t.Fatal("no print during readiness checks")
 	}
 }
