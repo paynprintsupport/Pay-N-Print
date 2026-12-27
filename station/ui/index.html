@@ -107,6 +107,17 @@
             <div><small data-i="sheets">A4 sheets</small><b id="sheets">–</b></div>
             <div><small data-i="estimate">Estimate</small><b id="estimate">–</b></div>
           </div>
+          <div id="transferTools" hidden>
+            <input id="portableInput" type="file" accept=".pnp" hidden />
+            <button id="pack" disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5"/></svg>
+              <span data-i="savePortable"></span>
+            </button>
+            <button id="unpack" disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 15V3m-5 5 5-5 5 5"/></svg>
+              <span data-i="openPortable"></span>
+            </button>
+          </div>
           <p id="message" role="status" aria-live="polite">Loading…</p>
           <button class="primary" id="run" disabled data-i="sendOrder">Start demo</button>
           <button id="delay" disabled data-i="delayDemo">Try a payment delay · ₹0</button>
@@ -130,8 +141,23 @@
           </div>
         </section>
       </div>
-      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.5</span></footer>
+      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.6</span></footer>
     </main>
+    <dialog id="portableDialog" aria-labelledby="portableTitle">
+      <h2 id="portableTitle"></h2>
+      <p id="portableNote"></p>
+      <p id="portableStatus" role="status"></p>
+      <div id="portableSecret" hidden>
+        <label for="portableCode" data-i="transferCode"></label>
+        <input id="portableCode" type="text" maxlength="64" autocomplete="off" autocorrect="off"
+               spellcheck="false" dir="ltr" />
+        <button id="portableCopy" type="button"></button>
+        <p id="portableWarning" data-i="transferPrivacy"></p>
+        <a id="portableDownload" data-i="downloadPortable" download></a>
+        <button id="portableUnlock" type="button" class="primary" data-i="openPreview"></button>
+      </div>
+      <button id="portableClose" class="link" type="button" data-i="transferClose"></button>
+    </dialog>
     <dialog id="full">
       <div class="row"><b id="fullpage"></b><button id="close" data-i="close">Close</button></div>
       <canvas width="1600" height="2264" id="big"></canvas>

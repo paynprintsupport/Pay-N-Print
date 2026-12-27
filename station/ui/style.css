@@ -1195,3 +1195,65 @@ html[lang='te'] p {
   line-height: 1.6;
   max-width: 370px;
 }
+
+#transferTools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 10px;
+  gap: 5px;
+}
+#transferTools button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  min-height: 40px;
+  padding: 5px;
+  color: #1744bc;
+  border: 0;
+}
+#portableDialog {
+  background: #fff;
+  color: var(--ink);
+  width: min(460px, 94vw);
+  padding: clamp(16px, 4vw, 26px);
+  text-align: left;
+}
+#portableDialog h2 { font-size: 20px; margin: 0; }
+#portableDialog p { margin: 12px 0; color: var(--muted); line-height: 1.6; font-size: 14px; }
+#portableDialog #portableStatus { color: #1744bc; font-size: 13px; font-weight: 700; }
+#portableSecret label { font-weight: 700; font-size: 14px; }
+#portableCode {
+  width: 100%;
+  display: block;
+  margin: 6px 0 10px;
+  font: 600 clamp(11px, 3.55vw, 16px)/1.6 monospace;
+  padding: 11px 6px;
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--tint);
+  border: 1px solid #bfd0f4;
+  text-align: center;
+}
+#portableDialog button, #portableDownload { width: 100%; }
+#portableDialog #portableWarning { font-size: 13px; }
+#portableDownload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  min-height: 46px;
+  font-size: 15px;
+  font-weight: 700;
+  background: var(--blue);
+  color: white;
+  text-decoration: none;
+}
+#portableClose { margin-top: 12px; }
+@media(max-width: 360px) {
+  #transferTools button svg { display: none; }
+  #transferTools button { font-size: 12px; }
+}

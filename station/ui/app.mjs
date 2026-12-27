@@ -1,3 +1,4 @@
+import { transferPanel, transferLabels } from './transfer.mjs';
 import { paymentLabels, beforeQueue, paymentStep, key, snapshot, restore } from './payment-demo.mjs';
 import { monitorLabels, canInspect, paintMonitor, checkSheets } from './monitor.mjs';
 import { releaseLabels } from './release-labels.mjs';
@@ -7,10 +8,10 @@ import { lineQuote } from './pricing.mjs';
 import * as pdfjs from './pdf.mjs';
 const $ = (id) => document.getElementById(id);
 
-// Public, browser-only version of the v1.5 exercise. No station connection.
+// Public, browser-only version of the v1.6 exercise. No station connection.
 const asset = (path) => new URL(path, import.meta.url).href;
 pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
-Object.assign(labels, counterLabels, releaseLabels, monitorLabels, paymentLabels, {
+Object.assign(labels, transferLabels, counterLabels, releaseLabels, monitorLabels, paymentLabels, {
   title: ['Print ATM demo', 'ప్రింటర్ ATM డెమో'],
   intro: [
     'Try a sample order through pickup. Your PDF stays on this device. No payment or printing.',
@@ -61,6 +62,20 @@ const ctx = $('preview').getContext('2d', { alpha: false });
 const zoom = $('big').getContext('2d', { alpha: false });
 const t = (k) => labels[k][Number(telugu)];
 const quote = () => lineQuote(pages, copies, 'A4', duplex ? 'double' : 'single');
+const updateTransfer = transferPanel({
+  t,
+  hidden: false,
+  canUse: () => !busy && !receipt,
+  read: () => ({ pages, copies, duplex, pixels }),
+  apply(job) {
+    clearJob();
+    ({ pages, copies, duplex, pixels } = job);
+    $('filename').textContent = job.ref + '.pnp';
+    invalidate();
+    status = 'importedJob';
+    showPage(0);
+  },
+});
 function language() {
   document.documentElement.lang = telugu ? 'te' : 'en';
   document.title = 'PayNPrint · ' + t('title');
@@ -85,6 +100,7 @@ function language() {
   update();
 }
 function update() {
+  updateTransfer();
   for (const id of ['choose', 'sample', 'duplexFixture', 'single', 'double', 'clear'])
     $(id).disabled = busy;
   $('minus').disabled = busy || copies === 1 || !pages;
