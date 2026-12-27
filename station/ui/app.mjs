@@ -10,14 +10,14 @@ import { lineQuote } from './pricing.mjs';
 import * as pdfjs from './pdf.mjs';
 const $ = (id) => document.getElementById(id);
 
-// Public, browser-only version of the v1.8 exercise. No station connection.
+// Public, browser-only version of the v1.9 exercise. No station connection.
 const asset = (path) => new URL(path, import.meta.url).href;
 pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
 Object.assign(labels, pageLabels, inboxLabels, transferLabels, counterLabels, releaseLabels, monitorLabels, paymentLabels, {
   title: ['Print ATM demo', 'ప్రింటర్ ATM డెమో'],
   intro: [
-    'Try a sample order through pickup. Your PDF stays on this device. No payment or printing.',
-    'నమూనా ఆర్డర్ నుంచి పికప్ వరకు ప్రయత్నించండి. PDF మీ పరికరంలోనే ఉంటుంది. చెల్లింపు, ప్రింటింగ్ ఉండవు.',
+    'Prepare an A4 PDF, create a pickup pass or try a sample order. No uploads, charges or printing.',
+    'A4 PDF లేదా పికప్ పాస్ తయారు చేయండి. నమూనా ఆర్డర్ కూడా ప్రయత్నించవచ్చు. అప్‌లోడ్, చెల్లింపు, ప్రింటింగ్ ఉండవు.',
   ],
   backHome: ['Calculator', 'కాలిక్యులేటర్'],
   duplexSample: ['Try 3 pages · 2 copies · both sides', '3 పేజీల పరీక్ష · 2 కాపీలు · రెండు వైపులా'],

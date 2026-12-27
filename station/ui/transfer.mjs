@@ -1,13 +1,16 @@
+import { passLabels, passImage } from './pass.mjs';
+import { lineQuote } from './pricing.mjs';
 import { packJob, unpackJob } from './portable.mjs';
 
 export const transferLabels = {
+  ...passLabels,
   savePortable: ['Save for Windows', 'Windows కోసం సేవ్'],
   openPortable: ['Open .pnp file', '.pnp ఫైల్ తెరవండి'],
   transferTitle: ['Take this job to Windows', 'Windowsలో ఈ పనిని తెరవండి'],
   transferWait: ['Preparing the file…', 'ఫైల్ సిద్ధమవుతోంది…'],
   transferSteps: [
-    'Keep the code separately. On the PC, choose Open .pnp file in PayNPrint Station 1.8 and enter this code.',
-    'కోడ్‌ను వేరుగా ఉంచండి. PCలో PayNPrint Station 1.8 తెరిచి .pnp ఫైల్ ఎంచుకుని ఈ కోడ్ ఇవ్వండి.',
+    'Keep the code separately. On the PC, choose Open .pnp file in PayNPrint Station 1.9 and enter this code.',
+    'కోడ్‌ను వేరుగా ఉంచండి. PCలో PayNPrint Station 1.9 తెరిచి .pnp ఫైల్ ఎంచుకుని ఈ కోడ్ ఇవ్వండి.',
   ],
   transferPrivacy: [
     'Anyone with both can view the pages. Closing this window clears the code. No payment or print is authorized.',
@@ -37,7 +40,7 @@ export const transferLabels = {
   ],
 };
 
-export function transferPanel({ t, canUse, read, apply, hidden }) {
+export function transferPanel({ t, canUse, read, apply, hidden, admit }) {
   const $ = id => document.getElementById(id);
   const save = $('pack'), open = $('unpack'), file = $('portableInput');
   const dialog = $('portableDialog'), field = $('portableCode'), download = $('portableDownload');
@@ -45,10 +48,27 @@ export function transferPanel({ t, canUse, read, apply, hidden }) {
   const supported = !hidden && !!globalThis.crypto?.subtle && typeof CompressionStream === 'function' &&
     typeof DecompressionStream === 'function';
   $('transferTools').hidden = !supported;
+  const passButton = $('makePass'), card = $('passSave'), confirm = $('passImport');
+  let prepared = null, cardURL = '';
+  function details(job) {
+    const q = lineQuote(job.pages, job.copies, 'A4', job.duplex ? 'double' : 'single');
+    const plan = 'A4 · ' + job.pages + ' × ' + job.copies + ' · ' + t(job.duplex ? 'two' : 'one');
+    const price = t('sheets') + ' · ' + q.sheets + '   /   ' + t('estimate') + ' ₹' + q.amount / 100;
+    return {plan, price};
+  }
   let pending = null, url = '', revision = 0;
 
   function reset() {
     revision++;
+    if (prepared) prepared.pixels.fill(0);
+    prepared = null;
+    if (cardURL) URL.revokeObjectURL(cardURL);
+    cardURL = '';
+    card.removeAttribute('href');
+    card.removeAttribute('download');
+    $('passPin').textContent = $('passPlan').textContent = '';
+    $('passTicket').hidden = $('passConfirm').hidden = true;
+    confirm.disabled = false;
     if (url) URL.revokeObjectURL(url);
     url = '';
     pending = null;
@@ -78,11 +98,30 @@ export function transferPanel({ t, canUse, read, apply, hidden }) {
     return revision;
   }
 
-  save.onclick = async () => {
+  save.onclick = () => create(false);
+  passButton.onclick = () => create(true);
+  async function create(withPass) {
     if (!supported || !canUse() || !read().pixels || dialog.open) return;
     const current = begin(null);
+    if (withPass) {
+      $('portableTitle').textContent = t('passTitle');
+      $('portableNote').textContent = t('passSend');
+      $('portableWarning').hidden = true;
+    }
     try {
-      const result = await packJob(read());
+      const job = read();
+      const result = await packJob(job, withPass);
+      if (revision !== current || !dialog.open) return;
+      if (withPass) {
+        const {plan, price} = details(job);
+        const img = await passImage(t, result, plan, price);
+        if (revision !== current || !dialog.open) return;
+        card.href = cardURL = URL.createObjectURL(img);
+        card.download = result.ref + '-pickup.png';
+        $('passPin').textContent = result.pin;
+        $('passPlan').textContent = plan + ' · ' + price;
+        $('passTicket').hidden = false;
+      }
       if (revision !== current || !dialog.open) return;
       url = URL.createObjectURL(result.file);
       download.href = url;
@@ -129,6 +168,19 @@ export function transferPanel({ t, canUse, read, apply, hidden }) {
         job.pixels.fill(0);
         return;
       }
+      if (job.verifier && admit) {
+        prepared = job;
+        pending = null;
+        field.value = '';
+        $('portableSecret').hidden = true;
+        const {plan, price} = details(job);
+        $('portableTitle').textContent = t('passUnpaid');
+        $('portableNote').textContent = t('passCheck');
+        note.textContent = job.ref + ' · ' + plan + ' · ' + price;
+        $('passConfirm').hidden = false;
+        confirm.focus();
+        return;
+      }
       apply(job);
       dialog.close();
     } catch {
@@ -141,12 +193,31 @@ export function transferPanel({ t, canUse, read, apply, hidden }) {
       unlock.disabled = false;
     }
   };
+  confirm.onclick = async () => {
+    if (!prepared || !admit || !canUse() || confirm.disabled) return;
+    const current = revision;
+    confirm.disabled = true;
+    try {
+      await admit(prepared);
+      if (current !== revision || !dialog.open) return;
+      note.textContent = prepared.ref + ' · ' + t('passAdded');
+      prepared.pixels.fill(0);
+      prepared = null;
+      $('passConfirm').hidden = true;
+      $('portableNote').textContent = '';
+    } catch (e) {
+      if (current !== revision || !dialog.open) return;
+      note.textContent = prepared.ref + ' · ' + t(['duplicatePass','full','occupied'].includes(e.message)
+        ? e.message : 'passError');
+      confirm.disabled = e.message === 'duplicatePass';
+    }
+  };
   window.addEventListener('pagehide', () => {
     if (dialog.open) dialog.close();
     reset();
   });
   return () => {
     open.disabled = !canUse();
-    save.disabled = open.disabled || !read().pixels;
+    passButton.disabled = save.disabled = open.disabled || !read().pixels;
   };
 }

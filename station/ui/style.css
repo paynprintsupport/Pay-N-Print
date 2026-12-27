@@ -1317,3 +1317,13 @@ html[lang='te'] p {
   border-radius:12px; padding:13px; text-decoration:none;
 }
 #pdfSave:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+
+#transferTools #makePass {grid-column:1/-1; background:#e8f6f1; color:#00674c; font-size:14px; padding:10px}
+#transferTools #makePass:hover:enabled {background:#d5f0e6}
+#passTicket {background:#f1f6ff; border:1px solid #ccdfff; padding:14px; border-radius:14px; margin-top:16px; text-align:center}
+#passPin {display:block; font:750 32px/1.4 Jakarta,sans-serif; color:#1743b4; letter-spacing:.15em}
+#passPlan {display:block; font-size:13px}
+#portableDialog #passTicket p {font-size:13px; margin:6px 0 10px}
+#passSave {display:block; padding:10px; border-radius:10px; color:#07553c; background:#d6f4e9; font-weight:750; text-decoration:none}
+#passTicket small:last-child, .orderRow .passMark {display:block; margin-top:10px; color:#894413; font-weight:700}
+#portableStatus,.orderRow b {overflow-wrap:anywhere}
