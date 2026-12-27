@@ -164,7 +164,7 @@ try{
   assert.equal(await events.send(events.body('payment.captured',{id:'pay_different'})),409);
   assert.equal((await stored()).state,'queued');
   assert.equal((await stored()).history.length,3);
-  assert.equal(reads,count);
+  assert.equal(reads,count+1); // One fresh check at release. Webhook retries did not fetch again.
   await requestTest('simulate',{role:'agent'});
   await requestTest('collect',desk);
   assert.equal(await notify('payment.captured'),204);
@@ -182,6 +182,44 @@ try{
   assert.equal((await stored()).history.length,2);
   assert.equal((await stored()).payment,captured.id);
   console.log('PASS dropped callback recovery, concurrent retries, late deliveries, staff release and callback race');
+  // Payment fixtures only. No network request is made to the provider.
+  const monitored=orders(db,{mode:'razorpay-test',station:true},{key:'rzp_test_fixture',secret,client});
+  const buyerCall=(action,extra={})=>monitored(customer,{id,action,...extra});
+  const operatorCall=action=>monitored(desk,{id,action});
+  const stationCall=(action,session=one)=>monitored({role:'station'},{id,action,...session});
+  id=randomBytes(16).toString('hex');
+  captured.id='pay_station12';captured.order_id='order_station12';
+  await buyerCall('create',{...body,stationConsent:true});
+  await buyerCall('checkout');
+  assert.equal(await notify('payment.captured'),204);
+  captured.amount_refunded=100;
+  await assert.rejects(operatorCall('release'),/payment/);
+  assert.ok((await stored()).paymentHold);
+  assert.equal((await stored()).state,'paid');
+  assert.equal((await stationCall('stationNext')).job,null);
+  await assert.rejects(buyerCall('recheck'),/forbidden/);
+  await assert.rejects(operatorCall('recheck'),/payment/);
+  captured.amount_refunded=0;
+  assert.equal((await operatorCall('recheck')).paymentHold,false);
+  await operatorCall('release');
+  captured.amount_refunded=400;
+  await assert.rejects(stationCall('stationNext'),/payment/);
+  assert.equal((await stored()).stationReady,false);
+  captured.amount_refunded=0;
+  await operatorCall('recheck');
+  assert.equal((await stationCall('stationNext')).job.id,id);
+  captured.status='refunded';
+  await assert.rejects(stationCall('stationDone'),/payment/);
+  assert.equal((await stored()).stationSession,null);
+  assert.equal((await db.doc('pilotFiles/'+id).get()).exists,true);
+  captured.status='captured';
+  await operatorCall('recheck');
+  await assert.rejects(stationCall('stationDone'),/conflict/);
+  assert.equal((await stationCall('stationNext',two)).job.id,id);
+  assert.equal((await stationCall('stationDone',two)).state,'simulated');
+  assert.equal((await db.doc('pilotFiles/'+id).get()).exists,false);
+  assert.equal((await operatorCall('collect')).state,'collected');
+  console.log('PASS held at release, download and finish, lease revoked, staff-only recovery, file deletion and collection');
 }finally{
   server.closeAllConnections();server.close();await deleteApp(app);
 }

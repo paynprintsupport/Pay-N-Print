@@ -1,3 +1,4 @@
+import {checkForRelease, requireCheck} from './payment-check.mjs';
 import {eligible,stationInbox} from './inbox.mjs';
 import {createHash} from 'node:crypto';
 import {PDFDocument} from 'pdf-lib';
@@ -23,7 +24,7 @@ export function orders(db,settings,provider=null){
   const active=row=>row&&row.mode===sandbox&&row.expires>Date.now();
   async function handle(user,input){
     const {action,id}=input;
-    if(user.role==='station')return stationInbox(db,settings,input,pdfInfo);
+    if(user.role==='station')return stationInbox(db,settings,input,pdfInfo,provider);
     const customer=user.role==='customer',staff=user.role==='staff',agent=user.role==='agent';
     if(action==='list'){
       ensure(staff||customer,'forbidden');
@@ -35,14 +36,14 @@ export function orders(db,settings,provider=null){
     if(action==='next'){
       ensure(agent,'forbidden');
       const rows=await jobs.where('state','==','queued').orderBy('created').limit(100).get();
-      const job=rows.docs.map(r=>r.data()).find(r=>active(r)&&!r.stationConsent);
+      const job=rows.docs.map(r=>r.data()).find(r=>active(r)&&!r.stationConsent&&!r.paymentHold);
       return {id:job?.id||null};
     }
     ensure(typeof id==='string'&&/^[a-f0-9]{32}$/.test(id));
     const job=jobs.doc(id), file=files.doc(id);
     async function read(t){
       const row=(await (t?t.get(job):job.get())).data();
-      ensure(active(row)&&(staff||agent||(customer&&row.owner===user.uid)),'missing');
+      ensure(active(row)&&row.id===id&&(staff||agent||(customer&&row.owner===user.uid)),'missing');
       return row;
     }
     const change=fn=>db.runTransaction(async t=>{
@@ -106,11 +107,33 @@ export function orders(db,settings,provider=null){
       }
       return publicRow(await change(current=>confirmCapture(current,row.external,payment)));
     }
+    if(action==='recheck'){
+      ensure(staff&&sandbox==='razorpay-test','forbidden');
+      const before=await read();
+      ensure(before.paymentHold && ['paid','queued'].includes(before.state),'conflict');
+      const proof=await checkForRelease(db,before,provider);
+      return publicRow(await change(row=>{
+        ensure(row.paymentHold && row.state===before.state,'conflict');
+        requireCheck(row,proof,true);
+        const stationReady=row.state==='queued' && !!row.stationConsent;
+        if(stationReady)ensure(settings.station&&eligible(row),'conflict');
+        return {...row,paymentHold:false,stationReady,updated:Date.now()};
+      }));
+    }
     ensure(['pay','cancel','release','simulate','collect'].includes(action));
+    let check=null;
+    if(sandbox==='razorpay-test'&&(action==='release'||action==='simulate')){
+      ensure(action==='release'?staff:agent,'forbidden');
+      const row=await read();
+      if(action==='simulate')ensure(!row.stationConsent,'forbidden');
+      ensure(!row.paymentHold,'payment');
+      if(advance(row,user,action)!==row)check=await checkForRelease(db,row,provider);
+    }
     return publicRow(await change(async (row,t)=>{
       if(action==='simulate')ensure(!row.stationConsent,'forbidden');
       const next=advance(row,user,action);
       if(next===row)return row;
+      if(action==='release'||action==='simulate')requireCheck(row,check);
       if(action==='release'&&row.stationConsent){
         ensure(settings.station&&eligible(row),'conflict');
         next.stationReady=true;

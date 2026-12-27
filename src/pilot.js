@@ -138,11 +138,18 @@ function showOrder(row){
   const article=add(el('orders'),'article','');
   const top=add(article,'div','','jobTop');
   add(top,'b','#'+row.id.slice(0,8).toUpperCase()+'  ·  '+amount(row.amount));
-  add(top,'span',stateName(row.state),'badge '+row.state);
+  add(top,'span',row.paymentHold?t('చెల్లింపు తనిఖీ అవసరం','Payment on hold'):stateName(row.state),'badge '+(row.paymentHold?'pending':row.state));
   add(article,'p',[row.paper,row.pages+' × '+row.copies,row.sheets+' '+t('కాగితాలు','sheets'),
     row.sides==='double'?t('రెండు వైపులు','Both sides'):t('ఒక వైపు','One side'),
     new Date(row.created).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'})+' IST'].join('   ·   '),'meta');
   if(row.stationConsent)add(article,'p',t('స్టేషన్ ఇన్‌బాక్స్ · నమూనా మాత్రమే','Station inbox · Paperless test'),'hint');
+  if(row.paymentHold){
+    add(article,'p',t('చెల్లింపు వివరాలు సరిపోలలేదు. మళ్లీ చెల్లించవద్దు. సిబ్బంది తనిఖీ చేయాలి.',
+      'Payment details changed. Delivery is paused. Do not pay again.'),'hint');
+    if(staff())action(add(article,'div','','jobFoot'),
+      t('చెల్లింపును మళ్లీ తనిఖీ చేయండి','Recheck payment'),()=>move(row,'recheck'),'primary');
+    return;
+  }
   const track=add(article,'div','','flow');
   for(let i=0;i<steps.length;i++)add(track,'i','',i<=steps.indexOf(row.state)?'on':'');
   const waiting=row.state==='pending'&&row.checkoutStarted;

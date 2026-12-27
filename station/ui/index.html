@@ -149,6 +149,7 @@
             <span data-i="exportA4"></span>
           </button>
           <div id="transferTools" hidden>
+            <button id="makePass" type="button" data-i="makePass" disabled></button>
             <input id="portableInput" type="file" accept=".pnp" hidden />
             <button id="pack" disabled>
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5"/></svg>
@@ -196,7 +197,7 @@
           </div>
         </section>
       </div>
-      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.8</span></footer>
+      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.9</span></footer>
     </main>
     <dialog id="phoneDialog" aria-labelledby="wifiTitle">
       <div class="row">
@@ -283,6 +284,17 @@
         <p id="portableWarning" data-i="transferPrivacy"></p>
         <a id="portableDownload" data-i="downloadPortable" download></a>
         <button id="portableUnlock" type="button" class="primary" data-i="openPreview"></button>
+      </div>
+      <section id="passTicket" hidden>
+        <b data-i="passPin"></b>
+        <strong id="passPin" dir="ltr"></strong>
+        <small id="passPlan"></small>
+        <p data-i="passKeep"></p>
+        <a id="passSave" download data-i="passSave"></a>
+        <small data-i="passWarning"></small>
+      </section>
+      <div id="passConfirm" hidden>
+        <button id="passImport" class="primary" type="button" data-i="passImport"></button>
       </div>
       <button id="portableClose" class="link" type="button" data-i="transferClose"></button>
     </dialog>

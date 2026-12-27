@@ -59,7 +59,7 @@ func (s *Station) releaseLimit(o *order) time.Time {
 	return end
 }
 func (s *Station) hold(o *order, p Plan, paper bool) bool {
-	if o == nil || o.State != "queued" {
+	if o == nil || o.Pass || o.State != "queued" {
 		return false
 	}
 	end := s.releaseLimit(o)
@@ -83,7 +83,7 @@ func (s *Station) hold(o *order, p Plan, paper bool) bool {
 }
 func (s *Station) authorize(w http.ResponseWriter, o *order, d Printer, p Plan) {
 	confirmer, ok := s.OS.(releaseConfirmer)
-	if !ok || o == nil || o.State != "queued" || s.paperHeld() || !s.now().Before(s.releaseLimit(o)) {
+	if !ok || o == nil || o.Pass || o.State != "queued" || s.paperHeld() || !s.now().Before(s.releaseLimit(o)) {
 		fail(w, 409, "releaseUnavailable")
 		return
 	}

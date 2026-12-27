@@ -93,6 +93,7 @@ const editorTools = {
 const pageTools = pagePanel({ ...editorTools, load: loadDocument, phone: editorTools.hidden });
 const updateTransfer = transferPanel({
   ...editorTools,
+  admit: local ? admitPass : null,
   apply(job) {
     clearJob();
     ({ pages, copies, duplex, pixels } = job);
@@ -210,7 +211,7 @@ function update() {
   $('review').hidden = status !== 'submitted';
   paintMonitor($('editorQueue'), status === 'submitted' ? editorQueue : null, t);
   $('yes').disabled = changing || busy || !canInspect(editorQueue);
-  $('approveBox').hidden = !(local && active && ticket && !terminal && !approval);
+  $('approveBox').hidden = !(local && active && !active.pass && ticket && !terminal && !approval);
   $('allowCustomer').disabled = busy || changing || !ticket || !active || !!approval;
   if (local && approval) $('run').disabled = true;
   $('save').hidden = !report || busy;
@@ -396,7 +397,7 @@ async function refresh() {
 }
 function record() {
   report = {
-    station: 'PayNPrint 1.8',
+    station: 'PayNPrint 1.9',
     queueState: editorQueue?.state,
     checkedSheets: counted,
     order: active?.id,
@@ -587,6 +588,32 @@ async function callCounter(action, order = null, code = '') {
     ? new Uint8Array(await response.arrayBuffer())
     : corrected(await response.json());
 }
+async function admitPass(job) {
+  if (!local || !editorTools.canUse()) throw Error('occupied');
+  changing = true;
+  generation++;
+  update();
+  try {
+    const {pages,copies,duplex,ref,verifier,pixels} = job;
+    const result = await fetch('/counter/import-pass', {
+      method:'POST', credentials:'omit', redirect:'error',
+      headers:{
+        'Content-Type':'application/octet-stream', 'X-PayNPrint-Key':secret,
+        'X-PayNPrint-Pass':ref, 'X-PayNPrint-Verifier':verifier,
+        'X-PayNPrint-Plan':btoa(JSON.stringify({pages,copies,duplex})),
+      },
+      body:pixels,
+    });
+    const data = await result.json();
+    if (!result.ok) throw Error(data.error);
+    if (!data.order?.pass || data.order.id !== ref) throw Error('changed');
+    notice = '';
+  } finally {
+    changing = false;
+    update();
+    await syncCounter();
+  }
+}
 async function invite() {
   if (!local) return;
   $('launch').hidden = true;
@@ -623,6 +650,7 @@ function drawQueue() {
     node(info, 'b', o.id + (o.phone ? ' · ' + t('fromPhone') : ''));
     node(info, 'span', t('q_' + o.state), 'stamp');
     node(info, 'small', summary(o));
+    if (o.pass) node(info, 'small', t('passUnpaid'), 'passMark');
     if (['review', 'submitted'].includes(o.state))
       node(info, 'small', (o.job ? 'Windows #' + o.job + ' · ' : '') + t('retryInDesk'));
     if (o.queue) paintMonitor(node(info, 'div'), o.queue, t);
@@ -642,7 +670,7 @@ function drawQueue() {
 
     if (o.state === 'queued') {
       action(buttons, 'openJob', () => viewOrder(o), 'primary');
-      action(buttons, 'tryRelease', () => orderAction('practice', o));
+      if (!o.pass) action(buttons, 'tryRelease', () => orderAction('practice', o));
       action(buttons, 'testPrint', () => orderAction('simulate', o));
     }
     if (['ready', 'simulated'].includes(o.state))
