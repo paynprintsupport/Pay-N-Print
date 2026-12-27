@@ -1,5 +1,46 @@
 # PayNPrint Web · Order pilot
 
+## PayNPrint 2.2  /  Shop network  /  షాపుల నిర్వహణ
+
+యజమాని కోసం https://www.paynprint.shop/admin
+మొదటిసారి మీ ప్రైవేట్ సెటప్ కోడ్‌తో పాస్‌వర్డ్ పెట్టండి.
+షాపు సిబ్బందికి ఈ కోడ్ లేదా అడ్మిన్ పాస్‌వర్డ్ ఇవ్వవద్దు.
+షాపుల ధరలు, అనుమతులు, గడువు, ఆర్డర్లు, వసూళ్లు, CSV ఇక్కడ చూడవచ్చు.
+
+ప్రతి షాపు https://www.paynprint.shop/shops లో విడిగా నమోదు చేసుకోవాలి.
+షాపు ఐడీ, పాస్‌వర్డ్ భద్రంగా ఉంచండి. ధర, శాశ్వత లింక్ పెట్టి QR డౌన్‌లోడ్ చేయండి.
+కస్టమర్ QR స్కాన్ చేసి పికప్ పాస్ తయారు చేసి ఆర్డర్ పంపాలి.
+2 MB లోపు ఎన్‌క్రిప్ట్ చేసిన .pnp పంపడం ఐచ్ఛికం. షాపులో 24 గంటలలోపు
+తెరిచి ఉన్న ఆర్డర్ నుంచి డౌన్‌లోడ్ చేయాలి. పెద్ద ఫైల్ కస్టమర్ విడిగా ఇవ్వాలి.
+ఫైల్ తెరవడానికి పొడవైన కోడ్ విడిగా తీసుకోండి. పికప్ పిన్ కస్టమర్ దగ్గరే ఉంచాలి.
+షాపు లాగిన్‌లో Windows స్టేషన్ కీ తీసుకుని ఆపరేటర్ కంప్యూటర్‌లో ఆన్‌లైన్
+షాపు డ్యాష్‌బోర్డ్ తెరిచి ఇవ్వండి. ఆర్డర్ నంబర్, ధర, కాపీలు సరిచూసుకోండి.
+చెల్లింపు నిజంగా అందిందో సరిచూసి మాత్రమే ప్రింట్‌కు అనుమతి ఇవ్వాలి.
+ఆర్డర్ స్థితిని షాపు లాగిన్‌లో విడిగా మార్చండి. నమూనా ఫైళ్లతో పరీక్షించండి.
+
+The owner activates the Super Admin account privately at /admin on www.paynprint.shop.
+Only the owner can list shops, pause access, change plans and expiry or view
+network reports. Save your password securely. There is no automatic recovery.
+Shop operators register separately at /shops. Keep the assigned ID and password.
+Publish a permanent shop link and price to get a QR. Use sample jobs only.
+
+At the shop link, select documents, make a pickup pass, save the PIN and the
+long opening code separately, then send the order. Save your private tracking link.
+An optional encrypted .pnp up to 2 MB is available to the shop for up to 24 hours
+while the order is open. Otherwise deliver the .pnp separately. Never share the
+pickup PIN or tracking link with staff. Give the long opening code separately
+only to a trusted operator. Neither the PIN nor the opening code is uploaded.
+
+On the operator PC, use Online shop dashboard to load open orders with the
+8-hour read-only station key created under Connect Windows Station in /shops.
+Only the key goes to www.paynprint.shop when you press Load. The screen clears
+after 15 minutes without refreshing. Disconnect and revoke the key after use.
+Download the .pnp in /shops, open it in the Station and match the reference,
+page count and copies before printing. Confirm the price in the shop dashboard.
+The local station uses a sample tariff. Avoid adding an online order twice.
+Confirm payment yourself. Approve the job on the operator PC, check physical
+output and update the online status separately. No automatic charge or refund.
+
 [Try the order workflow and test the Firebase emulators](PILOT.md) · The separate pilot uses sample PDFs, test payments and a paper-free print queue.
 
 [Windows 11 station with QR ordering, printer status and sheet checks](station/README.md) · [Windows printer test guide in English and Telugu](station/START-HERE.txt)

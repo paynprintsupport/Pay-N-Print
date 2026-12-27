@@ -1,3 +1,4 @@
+import {createPortal} from './portal.mjs';
 import { prepareFiles } from './formats.mjs';
 import { pagePanel, pageLabels } from './page-tools.mjs';
 import { inboxPanel, inboxLabels } from './inbox.mjs';
@@ -104,7 +105,9 @@ const updateTransfer = transferPanel({
     showPage(0);
   },
 });
+const paintPortal=local?createPortal(secret,()=>telugu):null;
 function language() {
+  paintPortal?.();
   document.documentElement.lang = telugu ? 'te' : 'en';
   document.title = 'PayNPrint · ' + t('title');
   $('lang').lang = telugu ? 'en' : 'te';
@@ -402,7 +405,7 @@ async function refresh() {
 }
 function record() {
   report = {
-    station: 'PayNPrint 2.1',
+    station: 'PayNPrint 2.2',
     queueState: editorQueue?.state,
     checkedSheets: counted,
     order: active?.id,

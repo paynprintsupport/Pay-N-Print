@@ -1292,3 +1292,11 @@ html[lang='te'] p {
 #otherSize label{min-width:0}
 #driver.problem{color:#a64319}
 .pdfTool{max-height:90dvh;overflow:auto}
+#networkPanel{padding:15px 18px;border:1px solid #d5e0ef;border-radius:14px;margin-top:14px;background:#f7faff}
+#networkPanel summary,#networkPanel a{cursor:pointer;color:#1643ac;font-weight:750}
+#networkPanel .row,#networkList{margin-top:12px;flex-wrap:wrap;gap:12px}
+#networkPanel p{font-size:14px;line-height:1.6}
+#networkKey{display:block;width:100%;padding:12px;border-radius:10px;border:1px solid #bccee7}
+#networkList{max-height:300px;overflow:auto;overflow-wrap:anywhere}
+#networkList p{border-top:1px solid #d5e0ef;padding-top:10px}
+@media print{#networkPanel{display:none!important}}

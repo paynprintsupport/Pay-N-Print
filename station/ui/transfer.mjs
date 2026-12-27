@@ -9,8 +9,8 @@ export const transferLabels = {
   transferTitle: ['Take this job to Windows', 'Windowsలో ఈ పనిని తెరవండి'],
   transferWait: ['Preparing the file…', 'ఫైల్ సిద్ధమవుతోంది…'],
   transferSteps: [
-    'Keep the code separately. On the PC, choose Open .pnp file in PayNPrint Station 2.1 and enter this code.',
-    'కోడ్‌ను వేరుగా ఉంచండి. PCలో PayNPrint Station 2.1 తెరిచి .pnp ఫైల్ ఎంచుకుని ఈ కోడ్ ఇవ్వండి.',
+    'Keep the code separately. On the PC, choose Open .pnp file in PayNPrint Station 2.2 and enter this code.',
+    'కోడ్‌ను వేరుగా ఉంచండి. PCలో PayNPrint Station 2.2 తెరిచి .pnp ఫైల్ ఎంచుకుని ఈ కోడ్ ఇవ్వండి.',
   ],
   transferPrivacy: [
     'Anyone with both can view the pages. Closing this window clears the code. No payment or print is authorized.',
