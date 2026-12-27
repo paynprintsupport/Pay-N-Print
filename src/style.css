@@ -150,3 +150,7 @@ dialog::backdrop{background:#08193577;backdrop-filter:blur(4px)}
 @media(max-width:760px){nav.wrap{flex-wrap:wrap;height:auto;padding:10px 0;justify-content:space-between;gap:9px}nav .logo{min-width:42%}#adminLink{margin-left:auto}#shopLink{margin-left:0}nav #rates{margin-right:auto}}
 @media(max-width:440px){nav .logo{min-width:auto}#adminLink{font-size:13px}}
 @media print{#adminLink{display:none}}
+
+.inputs .paperRow{grid-column:1/-1}
+.bw:has(#printInk[data-color="true"]) i{border:none;background:conic-gradient(#ed2342,#fcc22a,#1bb95e,#2299f4,#7d24e8,#ed2342)}
+.inputs legend[data-t="ink"]+.switch label:first-child{flex:1.5}

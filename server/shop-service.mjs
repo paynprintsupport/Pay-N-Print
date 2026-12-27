@@ -18,9 +18,9 @@ async function password(value,salt) {
 }
 const active = j=>!['cancelled','collected'].includes(j.status);
 const paid = j=>['cash','upi'].includes(j.receipt);
-const safeJob = ({ref,pages,copies,sides,sheets,amount,created,updated,status,receipt='unpaid',source='counter',fileUntil=0,strict=false,claimedAt=0})=>
-  ({ref,pages,copies,sides,sheets,amount,created,updated,status,receipt,source,fileUntil,strict,claimedAt});
-const rules=r=>({strict:!!r.strict,oddSingle:r.oddSingle??!r.duplexRate,maxCopies:r.maxCopies||3,maxSides:r.maxSides||10});
+const safeJob = ({ref,pages,copies,sides,sheets,amount,created,updated,status,receipt='unpaid',source='counter',fileUntil=0,strict=false,claimedAt=0,color=false})=>
+  ({ref,pages,copies,sides,sheets,amount,created,updated,status,receipt,source,fileUntil,strict,claimedAt,color});
+const rules=r=>({colorRate:r.colorRate||0,strict:!!r.strict,oddSingle:r.oddSingle??!r.duplexRate,maxCopies:r.maxCopies||3,maxSides:r.maxSides||10});
 const account = r=>({...rules(r),id:r.id,name:r.name,revision:r.revision,created:r.created,slug:r.slug||'',rate:r.rate??200,duplexRate:r.duplexRate||0,
   tagline:r.tagline||'',theme:r.theme||'blue',accepting:r.accepting!==false,requireAgent:!!r.requireAgent,
   paused:!!r.paused,plan:r.plan||'Pilot',expiry:r.expiry||'',fee:r.fee||0});
@@ -128,14 +128,16 @@ async function availability(store,shop,now){
   const r=(await store.read('_pulse_'+shop.id).catch(()=>null))?.record;
   if(!r||r.key!==shop.device.key)return idle;
   const fresh=now-r.time<150000&&now>=r.time;
-  return {state:fresh?r.state:'stale',duplex:fresh&&r.duplex,seen:r.time};
+  return {state:fresh?r.state:'stale',duplex:fresh&&r.duplex,color:fresh&&!!r.color,colorDuplex:fresh&&!!r.colorDuplex,seen:r.time};
 }
 async function mayOrder(store,shop,now){
   if(closed(shop,now)||shop.accepting===false)return {open:false,duplex:false};
   if(shop.strict&&(!shop.device?.release||shop.device.until<=now))return {open:false,duplex:false};
-  if(!shop.requireAgent)return {open:true,duplex:true};
+  if(!shop.requireAgent&&!shop.colorRate)return {open:true,duplex:true};
   const a=await availability(store,shop,now);
-  return {open:a.state==='ready',duplex:a.duplex};
+  const ink=a.state==='ready'&&a.color&&shop.colorRate;
+  return {open:!shop.requireAgent||a.state==='ready',duplex:!shop.requireAgent||a.duplex,
+    ...(shop.colorRate?{colorRate:ink||0,colorDuplex:!!(ink&&a.colorDuplex)}:{})};
 }
 // All reads outside the active account use a separate, scoped credential.
 export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_SETUP_SHA256) {
@@ -156,7 +158,7 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
           const j=shop.jobs.find(j=>j.ref===body.ref);
           if(!shop.device.release||!j?.strict||!paid(j)||j.status!=='waiting'||j.claimedAt||j.fileUntil<=now||
             !j.fileKey||body.binding!==hash(j.fileKey)||body.pages!==j.pages||body.copies!==j.copies||
-            body.sides!==j.sides||body.amount!==j.amount||!tokenOK(body.attempt))fail('held',409);
+            (body.color??false)!==!!j.color||body.sides!==j.sides||body.amount!==j.amount||!tokenOK(body.attempt))fail('held',409);
           // Commit once before allowing the Windows call. A lost reply stays in review.
           j.status='printing';j.claimedAt=now;j.updated=now;shop.revision++;
           await store.write(shop,accountItem.tag);
@@ -165,16 +167,19 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
         if(action==='stationFile'){
           const j=shop.jobs.find(j=>j.ref===body.ref);
           if(!j?.fileKey||j.status!=='waiting'||j.fileUntil<=now)fail('unknown',404);
-          if(j.strict&&(!paid(j)||!shop.device.release||body.protocol!==2))fail('held',409);
+          if(j.color&&body.protocol!==3)fail('held',409);
+          if(j.strict&&(!paid(j)||!shop.device.release||![2,3].includes(body.protocol)))fail('held',409);
           return {data:{file:await store.file(shop.id,j.fileKey),binding:j.strict?hash(j.fileKey):undefined}};
         }
         state=body.state;
         if(!['ready','offline','busy','attention','stopped'].includes(state)||typeof body.duplex!=='boolean')fail('details');
         duplex=state==='ready'&&body.duplex;
+        const color=state==='ready'&&body.color===true;
+        const colorDuplex=color&&duplex&&body.colorDuplex===true;
         const pulseId='_pulse_'+id;
         const old=await store.read(pulseId);
         if(old?.record.key===shop.device.key&&old.record.time>now)fail('changed',409);
-        await store.write({id:pulseId,state,duplex,time:now,key:shop.device.key},old?.tag);
+        await store.write({id:pulseId,state,duplex,color,colorDuplex,time:now,key:shop.device.key},old?.tag);
       }
       return {data:{name:shop.name,until:shop.device.until,state,duplex,jobs:shop.jobs.filter(active).map(safeJob)}};
     }
@@ -192,9 +197,12 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
       if(action==='order'&&!job){
         const permission=await mayOrder(store,shop,now);
         if(!permission.open||body.sides==='double'&&!permission.duplex)fail('paused',403);
-        if(body.rate!==(shop.rate??200)||body.sides==='double'&&(body.duplexRate||0)!==(shop.duplexRate||0))fail('changed',409);
+        if(body.color===true){
+          if(!permission.colorRate||body.colorRate!==permission.colorRate||body.sides==='double'&&!permission.colorDuplex)fail('changed',409);
+          if(body.pages>6)fail('limit',400);
+        }else if(body.rate!==(shop.rate??200)||body.sides==='double'&&(body.duplexRate||0)!==(shop.duplexRate||0))fail('changed',409);
         const limits=rules(shop);
-        if(shop.duplexRate&&body.sides==='double'&&limits.oddSingle!==!!body.oddSingle)fail('changed',409);
+        if(!body.color&&shop.duplexRate&&body.sides==='double'&&limits.oddSingle!==!!body.oddSingle)fail('changed',409);
         if(body.copies>limits.maxCopies||body.pages*body.copies>limits.maxSides)fail('limit',400);
         if(shop.jobs.filter(j=>j.source==='online'&&active(j)).length>=100)fail('full',409);
         job=addJob(shop,body,now);
@@ -207,7 +215,7 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
         if(body.file!==undefined){
           if(typeof body.file!=='string'||body.file.length>2800000)fail('details');
           const buf=Buffer.from(body.file,'base64');
-          if(buf.length<70||buf.length>2097152||buf.subarray(0,4).toString()!=='PNP2'||
+          if(buf.length<70||buf.length>2097152||buf.subarray(0,4).toString()!==(job.color?'PNP3':'PNP2')||
             'PN-'+buf.subarray(4,10).toString('hex').toUpperCase()!==job.ref)fail('details');
           job.fileKey=fresh(16);job.fileUntil=now+86400000;
           await store.saveFile(shop.id,job.fileKey,buf);
@@ -307,12 +315,12 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
     }else if(action==='add'){
       addJob(shop,body,now);
     }else if(action==='publish'){
-      const {slug,rate,duplexRate=shop.duplexRate||0,tagline=shop.tagline||'',theme=shop.theme||'blue',
+      const {slug,rate,colorRate=shop.colorRate||0,duplexRate=shop.duplexRate||0,tagline=shop.tagline||'',theme=shop.theme||'blue',
         accepting=shop.accepting!==false,requireAgent=!!shop.requireAgent}=body;
       const {oddSingle=rules(shop).oddSingle,maxCopies=rules(shop).maxCopies,maxSides=rules(shop).maxSides}=body;
       if(typeof oddSingle!=='boolean'||!Number.isInteger(maxCopies)||maxCopies<1||maxCopies>3||
         !Number.isInteger(maxSides)||maxSides<1||maxSides>10)fail('details');
-      if(duplexRate!==0&&!rateOK(duplexRate)||typeof tagline!=='string'||tagline.length>90||
+      if(colorRate!==0&&!rateOK(colorRate)||duplexRate!==0&&!rateOK(duplexRate)||typeof tagline!=='string'||tagline.length>90||
         /[<>\x00-\x1f\x7f]/.test(tagline)||!['blue','teal','plum','rust'].includes(theme)||
         typeof accepting!=='boolean'||typeof requireAgent!=='boolean')fail('details');
       if(!rateOK(rate)||!slugOK(slug)||shop.slug&&shop.slug!==slug)fail('details');
@@ -323,7 +331,7 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
         if(!alias)await store.write({id,shop:shop.id});
         shop.slug=slug;
       }
-      Object.assign(shop,{rate,duplexRate,oddSingle,maxCopies,maxSides,tagline:tagline.trim(),theme,accepting,requireAgent});
+      Object.assign(shop,{rate,colorRate,duplexRate,oddSingle,maxCopies,maxSides,tagline:tagline.trim(),theme,accepting,requireAgent});
     }else if(action==='pair'||action==='unpair'){
       const code=fresh(32);
       shop.device=action==='pair'?{key:hash(code),until:now+8*3600000,agent:body.agent===true,release:body.agent===true&&body.release===true}:null;
@@ -356,9 +364,9 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
 }
 
 function addJob(shop,body,now){
-  const {pages,copies,sides}=body;
+  const {pages,copies,sides,color=false}=body;
   let q;
-  try {q=shopQuote(pages,copies,sides,shop);}catch{fail('details');}
+  try {q=shopQuote(pages,copies,sides,shop,color);}catch{fail('details');}
   const ref=body.ref||'PN-'+fresh(6);
   if(typeof ref!=='string'||!/^PN-[A-F0-9]{12}$/.test(ref))fail('details');
   if(shop.jobs.some(job=>job.ref===ref))fail('duplicate',409);
@@ -368,6 +376,6 @@ function addJob(shop,body,now){
     if(i<0)fail('full',409);
     shop.jobs.splice(i,1);
   }
-  shop.jobs.unshift({ref,pages,copies,sides,sheets:q.sheets,amount:q.amount,created:now,updated:now,status:'waiting'});
+  shop.jobs.unshift({ref,pages,copies,sides,color,sheets:q.sheets,amount:q.amount,created:now,updated:now,status:'waiting'});
   return shop.jobs[0];
 }

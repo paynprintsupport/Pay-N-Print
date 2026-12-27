@@ -36,16 +36,17 @@
 <div class="row"><h2><i data-lucide="sliders-horizontal"></i><span data-t="setup"></span></h2><button id="reset"><i data-lucide="rotate-ccw"></i><span data-t="reset"></span></button></div>
 <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.bmp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,application/pdf,image/jpeg,image/png" multiple hidden id="file">
 <button type="button" id="drop"><span class="doc"><i data-lucide="file-up"></i></span><span class="dropText"><strong id="filename" data-t="choose"></strong><small id="hint" data-t="hint"></small></span><i data-lucide="chevron-right"></i></button>
-<div class="row privacy"><span><i data-lucide="lock-keyhole"></i><span data-t="privacy"></span></span><a href="/test-page-A4.pdf" download data-t="sample"></a><button id="remove" hidden data-t="remove"></button></div>
+<div class="row privacy"><span><i data-lucide="lock-keyhole"></i><span data-t="privacy"></span></span><a href="/demo/test.pdf" download data-t="sample"></a><button id="remove" hidden data-t="remove"></button></div>
 <div class="inputs">
 <div><label for="pages" data-t="pages"></label><div class="stepper"><button data-for="pages" data-step="-1">−</button><input type="number" inputmode="numeric" min="1" max="1000" value="1" id="pages"><button data-for="pages" data-step="1">+</button></div></div>
 <div><label for="copies" data-t="copies"></label><div class="stepper"><button data-for="copies" data-step="-1">−</button><input type="number" min="1" max="500" inputmode="numeric" value="1" id="copies"><button data-for="copies" data-step="1">+</button></div></div>
-<fieldset><legend data-t="paper"></legend><div class="switch"><label><input type="radio" value="A4" name="paper" checked><span>A4</span></label><label><input type="radio" value="Letter" name="paper"><span>Letter</span></label><label><input type="radio" value="Legal" name="paper"><span>Legal</span></label></div></fieldset>
+<fieldset class="paperRow"><legend data-t="paper"></legend><div class="switch"><label><input type="radio" value="A4" name="paper" checked><span>A4</span></label><label><input type="radio" value="Letter" name="paper"><span>Letter</span></label><label><input type="radio" value="Legal" name="paper"><span>Legal</span></label></div></fieldset>
+<fieldset><legend data-t="ink"></legend><div class="switch"><label><input type="radio" value="bw" name="ink" checked><span data-t="bw"></span></label><label><input type="radio" value="color" name="ink"><span data-t="color"></span></label></div></fieldset>
 <fieldset><legend data-t="sides"></legend><div class="switch"><label><input type="radio" value="single" name="sides" checked><span data-t="single"></span></label><label><input type="radio" value="double" name="sides"><span data-t="double"></span></label></div></fieldset>
 </div><p class="error" id="warn" role="alert"></p>
 </section>
 <aside><div class="receipt">
-<div class="row"><h2 data-t="quote"></h2><span class="bw"><i></i><span data-t="bw"></span></span></div>
+<div class="row"><h2 data-t="quote"></h2><span class="bw"><i></i><span id="printInk"></span></span></div>
 <output id="amount" aria-live="polite"></output>
 <dl>
 <div><dt data-t="detail"></dt><dd id="line"></dd></div>

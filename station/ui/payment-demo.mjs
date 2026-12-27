@@ -47,20 +47,20 @@ export function paymentStep(order, action) {
 // Explicit allowlist. Never persist a document, its name or the pickup code.
 export function snapshot(order) {
   if (!beforeQueue(order)) return null;
-  const { pages, copies, duplex, state, started, repeated } = order;
-  return JSON.stringify({ pages, copies, duplex, state, started, repeated: !!repeated });
+  const { pages, copies, duplex, state, started, repeated, color } = order;
+  return JSON.stringify({ pages, copies, duplex, ...(color===true?{color:true}:{}),state, started, repeated: !!repeated });
 }
 
 export function restore(data, now = Date.now()) {
   try {
-    const { pages, copies, duplex, state, started, repeated } = JSON.parse(data);
+    const { pages, copies, duplex, state, started, repeated, color } = JSON.parse(data);
     if (
-      !Number.isInteger(pages) || !Number.isInteger(copies) || pages < 1 ||
+      (color!==undefined&&color!==true)||(color&&pages>6)||!Number.isInteger(pages) || !Number.isInteger(copies) || pages < 1 ||
       copies < 1 || copies > 3 || pages * copies > 10 || typeof duplex !== 'boolean' ||
       !Number.isSafeInteger(started) || started > now || now - started >= maxAge ||
       !beforeQueue({ state }) || typeof repeated !== 'boolean' || (repeated && state !== 'confirmed')
     ) return null;
-    return { id: 'PN-TEST', pages, copies, duplex, state, started, repeated };
+    return { id: 'PN-TEST', pages, copies, duplex, ...(color?{color:true}:{}),state, started, repeated };
   } catch {
     return null;
   }

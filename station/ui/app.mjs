@@ -7,11 +7,11 @@ import { monitorLabels, canInspect, paintMonitor, checkSheets } from './monitor.
 import { releaseLabels } from './release-labels.mjs';
 import { counterLabels } from './counter-labels.mjs';
 import { labels } from './labels.mjs';
-import { lineQuote, shopQuote } from './pricing.mjs';
+import { COLOR_RATES, lineQuote, shopQuote } from './pricing.mjs';
 import * as pdfjs from './pdf.mjs';
 const $ = (id) => document.getElementById(id);
 
-// Public, browser-only version of the v2.4 exercise. No station connection.
+// Public, browser-only version of the v2.5 exercise. No station connection.
 const asset = (path) => new URL(path, import.meta.url).href;
 pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
 Object.assign(labels, pageLabels, inboxLabels, transferLabels, counterLabels, releaseLabels, monitorLabels, paymentLabels, {
@@ -70,19 +70,20 @@ const outlet=slug&&slug!=='demo' ? await (await import('./shop-order.mjs')).outl
 if(outlet)labels.passWarning=['Pickup code only · Check order status separately','పికప్ పిన్ మాత్రమే · ఆర్డర్ స్థితి విడిగా చూడండి'];
 const pricedMedia =()=>outlet?'A4':normalMedia();
 const normalMedia = () => ['A4','Letter','Legal'].includes($('media').value)?$('media').value:'A4';
-const quote = () => outlet?shopQuote(pages,copies,duplex?'double':'single',outlet):lineQuote(pages,copies,pricedMedia(),duplex?'double':'single');
+const quote = () => outlet?shopQuote(pages,copies,duplex?'double':'single',outlet,color):lineQuote(pages,copies,pricedMedia(),duplex?'double':'single',color?COLOR_RATES:undefined);
+let color=false;
 const editorTools = {
   t,
   hidden: false,
   canUse: () => !busy && !receipt,
-  read: () => ({ pages, copies, duplex, pixels }),
+  read: () => ({ pages, copies, duplex, pixels, color }),
 };
 const pageTools = pagePanel({ ...editorTools, load: loadDocument, phone: editorTools.hidden });
 const updateTransfer = transferPanel({
   ...editorTools, outlet,
   apply(job) {
     clearJob();
-    ({ pages, copies, duplex, pixels } = job);
+    ({ pages, copies, duplex, pixels, color=false } = job);
     $('filename').textContent = job.ref + '.pnp';
     invalidate();
     status = 'importedJob';
@@ -125,6 +126,22 @@ function update() {
   $('copies').textContent = copies;
   for (const id of ['single', 'double'])
     $(id).setAttribute('aria-pressed', String((id === 'double') === duplex));
+  const locked=!editorTools.canUse()||(!!pages&&!pageTools.hasSource());
+  $('mono').disabled=locked;
+  $('colour').disabled=locked||pages>6;
+  $('mono').setAttribute('aria-pressed',String(!color));
+  $('colour').setAttribute('aria-pressed',String(color));
+  $('printFormat').textContent='A4 · '+t(color?'ink':'mono');
+  for(const id of ['preview','big'])$(id).setAttribute('aria-label',$('printFormat').textContent);
+  let inkText=pages>6?t('inkLimit'):'';
+  $('inkModes').hidden=!!outlet&&!outlet.colorRate;
+  if(outlet&&!outlet.colorRate)inkText='';
+  if(outlet&&!outlet.colorDuplex){
+    if(color)$('double').disabled=true;
+    if(duplex&&outlet.colorRate){$('colour').disabled=true;inkText=t('inkOne');}
+  }
+  if(color)inkText=t(outlet?'inkRate':'inkSample')+' · ₹'+(outlet?.colorRate||COLOR_RATES.A4)/100;
+  $('inkInfo').hidden=!inkText;$('inkInfo').textContent=inkText;
   const q = pages ? quote() : {};
   $('sides').textContent = q.impressions || '–';
   $('sheets').textContent = q.sheets || '–';
@@ -150,6 +167,7 @@ function clearJob() {
   pageTools.reset();
   if (pixels) pixels.fill(0);
   pixels = null;
+  color=false;
   pages = 0;
   index = 0;
   duplex = false;
@@ -167,7 +185,10 @@ function showPage(i) {
   const a = ctx.createImageData(W, H);
   for (let j = 0; j < N; j++) {
     const k = j * 4;
-    a.data[k] = a.data[k + 1] = a.data[k + 2] = pixels[i * N + j];
+    if(color){
+      const offset=(i*N+j)*3;
+      a.data[k]=pixels[offset];a.data[k+1]=pixels[offset+1];a.data[k+2]=pixels[offset+2];
+    }else a.data[k] = a.data[k + 1] = a.data[k + 2] = pixels[i * N + j];
     a.data[k + 3] = 255;
   }
   ctx.putImageData(a, 0, 0);
@@ -175,7 +196,9 @@ function showPage(i) {
 }
 async function loadDocument(file, fixture = false, settings = {}) {
   if (busy || receipt) return;
+  const wantColor=settings.color??color;
   clearJob();
+  color=wantColor===true;
   busy = true;
   status = 'loading';
   update();
@@ -216,7 +239,8 @@ async function loadDocument(file, fixture = false, settings = {}) {
       status = 'chooseRange';
       return;
     }
-    pixels = new Uint8Array(selection.length * N);
+    if(color&&selection.length>6)throw Error('inkLimit');
+    pixels = new Uint8Array(selection.length * N * (color?3:1));
     scratch.width = W;
     scratch.height = H;
     const c = scratch.getContext('2d', { alpha: false, willReadFrequently: true });
@@ -235,7 +259,10 @@ async function loadDocument(file, fixture = false, settings = {}) {
       const rgba = c.getImageData(0, 0, W, H).data;
       for (let j = 0; j < N; j++) {
         const k = j * 4;
-        pixels[i * N + j] = (77 * rgba[k] + 150 * rgba[k + 1] + 29 * rgba[k + 2] + 128) >> 8;
+        if(color){
+          const offset=(i*N+j)*3;
+          pixels[offset]=rgba[k];pixels[offset+1]=rgba[k+1];pixels[offset+2]=rgba[k+2];
+        }else pixels[i * N + j] = (77 * rgba[k] + 150 * rgba[k + 1] + 29 * rgba[k + 2] + 128) >> 8;
       }
       page.cleanup();
     }
@@ -244,7 +271,7 @@ async function loadDocument(file, fixture = false, settings = {}) {
     showPage(0);
   } catch (e) {
     clearJob();
-    status = ['tooLarge','officeFailed'].includes(e.message) ? e.message : 'badPdf';
+    status = ['tooLarge','officeFailed','inkLimit'].includes(e.message) ? e.message : 'badPdf';
   } finally {
     scratch.width = 0;
     if (task) await task.destroy().catch(() => {});
@@ -276,7 +303,7 @@ function newPin() {
 function startOrder(delayed) {
   if (!pages || busy || receipt) return;
   receipt = {
-    order: { id: 'PN-TEST', pages, copies, duplex, state: delayed ? 'waiting' : 'queued', started: Date.now() },
+    order: { id: 'PN-TEST', pages, copies, duplex, color, state: delayed ? 'waiting' : 'queued', started: Date.now() },
     pin: delayed ? '' : newPin(),
   };
   clearJob();
@@ -301,6 +328,12 @@ for (const id of ['single', 'double'])
     invalidate();
     update();
   };
+for(const mode of ['mono','colour'])$(mode).onclick=()=>{
+  const next=mode==='colour';
+  if(!editorTools.canUse()||color===next||$(mode).disabled)return;
+  if(pageTools.hasSource())pageTools.recolor(next);
+  else{color=next;invalidate();update();}
+};
 $('back').onclick = () => showPage(index - 1);
 $('next').onclick = () => showPage(index + 1);
 $('zoom').onclick = () => {
@@ -315,10 +348,10 @@ function inspectOrder(o) {
   checkSheets(o, t, true, (count) => orderAction('verify', o, count));
 }
 function summary(o) {
-  const q = lineQuote(o.pages, o.copies, 'A4', o.duplex ? 'double' : 'single');
+  const q = lineQuote(o.pages, o.copies, 'A4', o.duplex ? 'double' : 'single',o.color?COLOR_RATES:undefined);
   return [
     'A4',
-    o.pages + ' × ' + o.copies,
+    t(o.color?'ink':'mono'),o.pages + ' × ' + o.copies,
     t(o.duplex ? 'two' : 'one'),
     q.sheets + ' ' + t(q.sheets === 1 ? 'sheet' : 'sheets'),
     t('estimate') + ' ₹' + q.amount / 100,
@@ -573,7 +606,7 @@ async function openFromCalculator(name) {
     if (!(job?.file instanceof File) || !Number.isInteger(job.copies) ||
         job.copies < 1 || job.copies > 3 || typeof job.duplex !== 'boolean') throw Error();
     busy = false;
-    await loadDocument(job.file, false, {copies:job.copies, duplex:job.duplex,paper:job.paper});
+    await loadDocument(job.file, false, {copies:job.copies, duplex:job.duplex,paper:job.paper,color:job.color===true});
   } catch {
     busy = false;
     status = 'handoffFailed';

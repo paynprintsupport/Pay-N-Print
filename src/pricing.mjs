@@ -1,4 +1,5 @@
 // All amounts are integer paise. These are provisional shop tariffs, not approved prices.
+export const COLOR_RATES = Object.freeze({A4:1000, Letter:1000, Legal:1000});
 export const RATES = Object.freeze({A4:200, Letter:200, Legal:300});
 export const LIMITS = Object.freeze({files:10, fileBytes:25*1024*1024, totalBytes:50*1024*1024, pages:1000, copies:500, impressions:20000});
 export const STATUSES = Object.freeze(['RECEIVED','ACCEPTED','READY','COLLECTED','CANCELLED']);
@@ -17,7 +18,10 @@ export function canTransition(from,to) {
 }
 
 // Optional shop duplex tariff is per physical sheet, with an optional single-side charge on each unpaired page.
-export function shopQuote(pages,copies,sides,shop){
+export function shopQuote(pages,copies,sides,shop,color=false){
+  // Colour is always per printed side, including both sides of duplex jobs.
+  if(typeof color!=='boolean')throw Error('Invalid print mode');
+  if(color)return lineQuote(pages,copies,'A4',sides,{A4:shop.colorRate});
   const q=lineQuote(pages,copies,'A4',sides,{A4:shop.rate??200});
   if(sides==='double'&&shop.duplexRate){
     if(!Number.isInteger(shop.duplexRate)||shop.duplexRate<50||shop.duplexRate>20000)throw Error('Invalid duplex tariff');

@@ -1,7 +1,7 @@
 import './style.css';
 import {prepareFiles} from '../station/ui/formats.mjs';
 import {createIcons,CirclePlay, Bookmark, BookmarkPlus, Printer, Tag, Languages, Calculator, ArrowDown, SlidersHorizontal, RotateCcw, FileUp, ChevronRight, LockKeyhole, X} from 'lucide';
-import {lineQuote,RATES} from './pricing.mjs';
+import {lineQuote,RATES,COLOR_RATES} from './pricing.mjs';
 import {words} from './text.js';
 createIcons({icons:{CirclePlay,Bookmark,BookmarkPlus,Printer,Tag,Languages,Calculator,ArrowDown,SlidersHorizontal,RotateCcw,FileUp,ChevronRight,LockKeyhole,X}});
 const el=id=>document.getElementById(id);
@@ -34,9 +34,10 @@ el('lang').onclick=()=>{en=!en;write('language',en?'en':'te');applyLanguage()};
 
 function update(){
  let pages=el('pages').valueAsNumber,copies=el('copies').valueAsNumber;
- const paper=pick('paper'),sides=pick('sides');
- try{q=reading?null:lineQuote(pages,copies,paper,sides)}catch{q=null}
- put('filename',reading?t('reading'):pdf?.name||t('choose'));put('hint',pdf?pages+' '+t('pages')+' · '+(pdf.size/1048576).toFixed(2)+' MB':t('hint'));
+ const paper=pick('paper'),sides=pick('sides'),color=pick('ink')==='color',rates=color?COLOR_RATES:RATES;
+ put('printInk',t(color?'color':'bw'));el('printInk').dataset.color=String(color);
+ try{q=reading?null:{...lineQuote(pages,copies,paper,sides,rates),color}}catch{q=null}
+ put('filename',reading?t('reading'):pdf?.name||t('choose'));put('hint',pdf?pages+' '+(pages===1?(en?'page':'పేజీ'):(en?'pages':t('pages')))+' · '+(pdf.size<1048576?Math.max(1,Math.ceil(pdf.size/1024))+' KB':(pdf.size/1048576).toFixed(2)+' MB'):t('hint'));
  el('remove').hidden=!(pdf||reading);document.querySelector('.privacy a').hidden=!!(pdf||reading);
  el('pages').disabled=!!(pdf||reading);
  for(const b of all('[data-step]')){
@@ -44,7 +45,7 @@ function update(){
   b.disabled=input.disabled||(b.dataset.step==='1'?input.valueAsNumber>=+input.max:input.valueAsNumber<=+input.min);
  }
  put('amount',q?money(q.amount):'—');put('line',q?pages+' × '+copies:'—');
- put('rate',paper+' · '+money(RATES[paper]));put('printed',q?q.impressions:'—');put('sheets',q?q.sheets+' · '+t(sides):'—');
+ put('rate',paper+' · '+money(rates[paper]));put('printed',q?q.impressions:'—');put('sheets',q?q.sheets+' · '+t(sides):'—');
  put('warn',!q&&!reading?t('invalid'):warn?t(warn):'');
  el('print').disabled=el('save').disabled=!q;
  const canPrepare=pdf&&q&&copies<=3;
@@ -69,7 +70,7 @@ el('prepare').onclick=()=>{
  try {
   const name='prepare-'+crypto.randomUUID();
   const channel=new BroadcastChannel(name);
-  const job={file:pdf,copies:q.copies,paper:q.paper,duplex:q.sides==='double'};
+  const job={file:pdf,color:q.color,copies:q.copies,paper:q.paper,duplex:q.sides==='double'};
   const timer=setTimeout(()=>{stopHandoff();toast(t('prepareRetry'))},25000);
   stopHandoff=()=>{clearTimeout(timer);channel.close();stopHandoff=()=>{}};
   channel.onmessage=event=>{
@@ -84,6 +85,7 @@ el('prepare').onclick=()=>{
 function detach(){stopHandoff();token++;pdf=null;reading=false;el('file').value='';warn=''}
 function restore(item){
  detach();el('pages').value=item.pages;el('copies').value=item.copies;
+ for(const radio of all('[name=ink]'))radio.checked=radio.value===(item.color?'color':'bw');
  for(const name of ['paper','sides'])for(const radio of all('[name='+name+']'))radio.checked=radio.value===item[name];
  el('dialog').close();update();
 }
@@ -120,16 +122,16 @@ el('saved').onclick=()=>{
  saved.forEach((entry,i)=>{
   const r=add(box,'article','');
   const {pages,copies,paper,sides,date}=entry;
-  const quote=lineQuote(pages,copies,paper,sides);
-  add(r,'strong',money(quote.amount)+' · '+paper+' · '+pages+' × '+copies+' · '+t(sides));
+  const quote=lineQuote(pages,copies,paper,sides,entry.color?COLOR_RATES:RATES);
+  add(r,'strong',money(quote.amount)+' · '+t(entry.color?'color':'bw')+' · '+paper+' · '+pages+' × '+copies+' · '+t(sides));
   add(r,'p',new Date(date).toLocaleString(en?'en-IN':'te-IN'));
   add(r,'button',t('again'),()=>{restore(entry);el('calculator').scrollIntoView()});
   add(r,'button',t('remove'),()=>{if(remember(saved.filter((_,n)=>n!==i)))el('saved').click()});
  });
 };
 el('rates').onclick=()=>{
- const box=modal(t('rates')+' · '+t('bw'));
- for(const [size,rate] of Object.entries(RATES))add(box,'article',size+' — '+money(rate)+' / '+t('rate'));
+ const box=modal(t('rates'));
+ for(const [size,rate] of Object.entries(RATES))add(box,'article',size+' · '+t('bw')+' '+money(rate)+' · '+t('color')+' '+money(COLOR_RATES[size])+' / '+t('rate'));
  add(box,'p',t('why'));
 };
 applyLanguage();

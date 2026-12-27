@@ -120,7 +120,7 @@ test('agent is opt-in, expires safely, restricts duplex and never reprices an ex
   await assert.rejects(run({...pulse,link:basic}),/expired/);
   const link=(await edit('pair',3,{agent:true})).data.link;
   await run({...pulse,link});
-  assert.deepEqual(await profile(),{slug:order.slug,strict:false,duplexRate:475,oddSingle:false,maxCopies:3,maxSides:10,rate:350,name:register.name,tagline:'My print shop',theme:'teal',open:true,duplex:false});
+  assert.deepEqual(await profile(),{slug:order.slug,colorRate:0,strict:false,duplexRate:475,oddSingle:false,maxCopies:3,maxSides:10,rate:350,name:register.name,tagline:'My print shop',theme:'teal',open:true,duplex:false});
   const request={...order,duplexRate:475};
   await assert.rejects(run(request),/paused/);
   await run({...pulse,link,duplex:true});
@@ -213,7 +213,7 @@ async function heldOrder(method){
 }
 test('one conditional payment-first dispatch across concurrent agents and restarts',async()=>{
   const {run,claim,owner,ref}=await heldOrder('upi');
-  for(const fields of [{binding:secret()},{attempt:'bad'},{amount:10},{copies:1},{pages:1},{sides:'single'}])
+  for(const fields of [{binding:secret()},{attempt:'bad'},{amount:10},{copies:1},{pages:1},{sides:'single'},{color:true}])
     await assert.rejects(run({...claim,...fields}),/held/);
   const result=await Promise.allSettled([run(claim),run({...claim,attempt:secret()})]);
   assert.equal(result.filter(x=>x.status==='fulfilled').length,1);
@@ -243,4 +243,43 @@ test('revoke, refund, expired file, pause and cancellation stop authorization',a
   await assert.rejects(run({...claim,link}),/held/);
   await owner('move',{ref,next:'cancelled'});
   await assert.rejects(run({...claim,link}),/held/);
+});
+test('shop colour requires a fresh matching station, independent side price and a matching pass',async()=>{
+ const {run,advance,records}=fixture();
+ const {session,data:{id}}=await run(register);
+ const edit=async(action,fields={})=>(await run({id,action,revision:records.get(id).record.revision,...fields},session)).data;
+ const profile=async()=>(await run({action:'profile',slug:order.slug})).data;
+ const settings={...publish,id,colorRate:800,duplexRate:475,oddSingle:false};
+ await assert.rejects(run({...settings,colorRate:-1},session),/details/);
+ await run(settings,session);
+ const link=(await edit('pair',{agent:true,release:true})).link;
+ const pulse={action:'stationPulse',link,state:'ready',duplex:true};
+ const ink={...order,color:true,colorRate:800};
+ assert.equal((await profile()).colorRate,0);
+ await run(pulse);await assert.rejects(run(ink),/changed/);
+ await run({...pulse,color:true});assert.equal((await profile()).colorRate,800);
+ await assert.rejects(run(ink),/changed/);
+ const ready={...pulse,color:true,colorDuplex:true};
+ await run(ready);assert.equal((await profile()).colorDuplex,true);
+ advance(150000);assert.equal((await profile()).colorRate,0);
+ await assert.rejects(run(ink),/changed/);
+ await run(ready);
+ await assert.rejects(run({...ink,colorRate:200}),/changed/);
+ await assert.rejects(run({...ink,pages:7,copies:1}),/limit/);
+ const file=tag=>Buffer.concat([Buffer.from(tag),Buffer.from(order.ref.slice(3),'hex'),randomBytes(130)]).toString('base64');
+ await assert.rejects(run({...ink,file:file('PNP2')}),/details/);
+ await assert.rejects(run({...order,sides:'single',file:file('PNP3')}),/details/);
+ await edit('paymentRule',{strict:true});
+ const sent={...ink,file:file('PNP3'),strict:true};
+ const j=(await run(sent)).data.job;
+ assert.equal(j.color,true);assert.equal(j.amount,4800);assert.equal(j.sheets,4);
+ await edit('receipt',{ref:j.ref,method:'cash'});
+ const get={action:'stationFile',link,ref:j.ref};
+ await assert.rejects(run({...get,protocol:2}),/held/);
+ const {binding}=(await run({...get,protocol:3})).data;
+ await edit('publish',{slug:publish.slug,rate:350,colorRate:1050});
+ assert.equal((await run({...sent,action:'track'})).data.job.amount,4800);
+ const claim={action:'stationClaim',ref:j.ref,link,binding,pages:3,copies:2,sides:'double',amount:j.amount,attempt:secret()};
+ await assert.rejects(run(claim),/held/);
+ assert.equal((await run({...claim,color:true})).data.permitted,true);
 });

@@ -27,7 +27,7 @@ export async function outlet(slug,isTelugu){
   function receipt(root){
     const state=({waiting:'వేచి ఉంది',printing:'ప్రింటింగ్',ready:'సిద్ధం',collected:'తీసుకున్నారు',cancelled:'రద్దు',unpaid:'చెల్లించలేదు',cash:'నగదు',upi:'UPI',refunded:'తిరిగి ఇచ్చారు'});
     const label=k=>t(k,state[k]);
-    const text=job.ref+' · '+label(job.status)+' · ₹'+job.amount/100+' · '+label(job.receipt);
+    const text=job.ref+' · '+(job.color?t('Colour','కలర్'):t('B&W','నలుపు తెలుపు'))+' · '+label(job.status)+' · ₹'+job.amount/100+' · '+label(job.receipt);
     const input=node('input');input.value=url();input.readOnly=true;input.setAttribute('aria-label','Tracking URL');
     const copy=button(t('Copy private tracking link','ట్రాకింగ్ లింక్ కాపీ చేయండి'),async()=>{
       try{await navigator.clipboard.writeText(input.value);copy.textContent=t('Copied','కాపీ అయింది');}catch{input.select();}
@@ -58,9 +58,10 @@ export async function outlet(slug,isTelugu){
     if(shop){
       brand.dataset.theme=shop.theme;
       brand.textContent=(shop.tagline?shop.tagline+'  ·  ':'')+(shop.duplex&&shop.duplexRate?
-        t('Duplex per sheet ₹','రెండు వైపుల షీట్ ధర ₹')+shop.duplexRate/100:shop.open&&!shop.duplex?t('Single-sided only','ఒక వైపు మాత్రమే'):'');
+        t('B&W · Duplex per sheet ₹','నలుపు తెలుపు · రెండు వైపుల షీట్ ధర ₹')+shop.duplexRate/100:shop.open&&!shop.duplex?t('Single-sided only','ఒక వైపు మాత్రమే'):'');
       if(shop.open&&shop.duplex&&shop.duplexRate&&shop.oddSingle)brand.textContent+=t(' · Odd last page at the single-sided rate',' · చివరి బేసి పేజీకి ఒక వైపు ధర');
       if(shop.open)brand.textContent+=(brand.textContent?' · ':'')+t('Maximum ','గరిష్ఠంగా ')+shop.maxCopies+t(' copies and ',' కాపీలు, ')+shop.maxSides+t(' printed sides per order',' ప్రింట్ వైపులు');
+      if(shop.open&&shop.colorRate)brand.textContent+=t(' · Colour per side ₹',' · కలర్ ఒక్కో వైపు ₹')+shop.colorRate/100+t(' · Up to 6 colour pages per copy',' · కాపీకి 6 కలర్ పేజీల వరకు');
       if(shop.open&&shop.strict)brand.textContent+=t(' · Pay at the counter before printing. Encrypted .pnp required, up to 2 MB.',' · ప్రింట్‌కు ముందు కౌంటర్‌లో చెల్లించండి. 2 MB లోపు ఎన్‌క్రిప్ట్ చేసిన .pnp తప్పనిసరి.');
       brand.hidden=!brand.textContent;
     }else brand.hidden=true;
@@ -76,7 +77,7 @@ export async function outlet(slug,isTelugu){
   function pass(result,plan){
     container.replaceChildren();
     if(!result||!shop?.open)return;
-    if(plan.copies>shop.maxCopies||plan.copies*plan.pages>shop.maxSides){
+    if((plan.color&&(!shop.colorRate||(plan.duplex&&!shop.colorDuplex)||plan.pages>6))||plan.copies>shop.maxCopies||plan.copies*plan.pages>shop.maxSides){
       container.append(node('p',t('This order exceeds the shop limit. Reduce copies or select fewer pages, or ask at the counter.','షాపు పరిమితి మించింది. కాపీలు లేదా పేజీలు తగ్గించండి లేదా కౌంటర్‌లో అడగండి.')));return;
     }
     const {ref,file}=result;
@@ -96,7 +97,8 @@ export async function outlet(slug,isTelugu){
       try{
         const fields={token,ref,rate:shop.rate,pages:plan.pages,copies:plan.copies,sides:plan.duplex?'double':'single'};
         if(shop.strict)fields.strict=true;
-        if(plan.duplex&&shop.duplexRate){fields.duplexRate=shop.duplexRate;fields.oddSingle=shop.oddSingle;}
+        if(plan.color){fields.color=true;fields.colorRate=shop.colorRate;}
+        else if(plan.duplex&&shop.duplexRate){fields.duplexRate=shop.duplexRate;fields.oddSingle=shop.oddSingle;}
         if(opt.checked)fields.file=await new Promise((resolve,reject)=>{
           const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file);
         });
@@ -118,5 +120,5 @@ export async function outlet(slug,isTelugu){
   try{shop=await send('profile');}catch{}
   if(tracking)await check('track');
   paint();
-  return {paint,pass,maxCopies:shop?.maxCopies||3,maxSides:shop?.maxSides||10,oddSingle:!!shop?.oddSingle,rate:shop?.rate??200,duplexRate:shop?.duplexRate||0,duplex:!!shop?.duplex};
+  return {paint,pass,colorRate:shop?.colorRate||0,colorDuplex:!!shop?.colorDuplex,maxCopies:shop?.maxCopies||3,maxSides:shop?.maxSides||10,oddSingle:!!shop?.oddSingle,rate:shop?.rate??200,duplexRate:shop?.duplexRate||0,duplex:!!shop?.duplex};
 }

@@ -12,6 +12,6 @@ export function report(name,rows){
   save(URL.createObjectURL(new Blob(['\ufeff',lines],{type:'text/csv;charset=utf-8'})),name+'.csv');
 }
 export function ordersCSV(shop){
-  report('PayNPrint-'+shop.id,[['Shop ID','Order','Time (UTC)','Source','Pages','Copies','Sides','Sheets','Estimate (INR)','Status','Receipt','Confirmed by','Refund recorded by','Payment first','Print authorized (UTC)'],
-    ...shop.jobs.map(j=>[shop.id,j.ref,new Date(j.created).toISOString(),j.source,j.pages,j.copies,j.sides,j.sheets,j.amount/100,j.status,j.receipt,j.confirmedBy,j.refundedBy,j.strict?'Yes':'No',j.claimedAt?new Date(j.claimedAt).toISOString():''])]);
+  report('PayNPrint-'+shop.id,[['Shop ID','Order','Time (UTC)','Source','Pages','Copies','Sides','Sheets','Estimate (INR)','Status','Receipt','Confirmed by','Refund recorded by','Print mode','Payment first','Print authorized (UTC)'],
+    ...shop.jobs.map(j=>[shop.id,j.ref,new Date(j.created).toISOString(),j.source,j.pages,j.copies,j.sides,j.sheets,j.amount/100,j.status,j.receipt,j.confirmedBy,j.refundedBy,j.color?'Colour':'B&W',j.strict?'Yes':'No',j.claimedAt?new Date(j.claimedAt).toISOString():''])]);
 }

@@ -4,14 +4,19 @@ import qrcode from '/demo/qrcode.mjs';
 import {save,ordersCSV} from './report.js';
 import {shopQuote} from '/demo/pricing.mjs';
 const messages = {
+  colorRate:['A4 colour per side ₹ (optional)','A4 కలర్ ఒక్కో వైపు ₹ (ఐచ్ఛికం)'],
+  modeLabel:['Print mode','ప్రింట్ రకం'],color:['Colour','కలర్'],mono:['Black & white','నలుపు తెలుపు'],
+  noInk:['Enter a colour rate in shop settings before adding a colour pass.','కలర్ పాస్ చేర్చడానికి ముందు షాపు సెట్టింగుల్లో కలర్ ధర ఇవ్వండి.'],
+  inkReady:['Colour ready','కలర్ సిద్ధం'],inkIdle:['Colour unavailable for QR orders','QR ఆర్డర్లకు కలర్ అందుబాటులో లేదు'],
+  inkInfo:['Leave blank to disable colour. QR colour orders require a ready colour printer connected via Station 2.5. Both sides are billed separately. Duplex sheet rates apply only to black and white.','కలర్ అవసరం లేకపోతే ఖాళీగా ఉంచండి. QR కలర్ ఆర్డర్ల కోసం స్టేషన్ 2.5తో కలర్ ప్రింటర్ కనెక్ట్ చేసి సిద్ధంగా ఉంచండి. కలర్‌లో ప్రతి వైపుకు విడిగా ధర. డూప్లెక్స్ షీట్ ధర నలుపు తెలుపుకే.'],
   paymentTitle:['Payment before printing','ప్రింట్‌కు ముందు చెల్లింపు'],
-  paymentInfo:['Applies only to new QR orders. Payment first requires an encrypted .pnp up to 2 MB and an active payment key under Connect Windows Station. Confirm cash or UPI received at the counter. Station 2.4 checks the receipt after operator approval. If interrupted, inspect the printer and queue before closing the order. Manual files are separate.','కొత్త QR ఆర్డర్లకే ఈ నియమం. ముందుగా చెల్లింపు ఎంచుకుంటే 2 MB లోపు ఎన్‌క్రిప్ట్ చేసిన .pnp, Windows స్టేషన్‌లో చెల్లింపు కీ అవసరం. నగదు లేదా UPI అందాకే నమోదు చేయండి. ఆపరేటర్ అనుమతి ఇచ్చాక స్టేషన్ 2.4 రసీదును తనిఖీ చేస్తుంది. మధ్యలో ఆగితే ప్రింటర్, క్యూ పరిశీలించండి. మాన్యువల్ ఫైళ్లకు ఈ నియమం వర్తించదు.'],
+  paymentInfo:['Applies only to new QR orders. Payment first requires an encrypted .pnp up to 2 MB and an active payment key under Connect Windows Station. Confirm cash or UPI received at the counter. Station 2.5 checks the receipt after operator approval. If interrupted, inspect the printer and queue before closing the order. Manual files are separate.','కొత్త QR ఆర్డర్లకే ఈ నియమం. ముందుగా చెల్లింపు ఎంచుకుంటే 2 MB లోపు ఎన్‌క్రిప్ట్ చేసిన .pnp, Windows స్టేషన్‌లో చెల్లింపు కీ అవసరం. నగదు లేదా UPI అందాకే నమోదు చేయండి. ఆపరేటర్ అనుమతి ఇచ్చాక స్టేషన్ 2.5 రసీదును తనిఖీ చేస్తుంది. మధ్యలో ఆగితే ప్రింటర్, క్యూ పరిశీలించండి. మాన్యువల్ ఫైళ్లకు ఈ నియమం వర్తించదు.'],
   newQR:['New QR orders','కొత్త QR ఆర్డర్లు'],standard:['Standard','సాధారణం'],first:['Payment first','ముందుగా చెల్లింపు'],applyRule:['Save rule','నియమం సేవ్ చేయండి'],
-  pairRelease:['Create payment key · 2.4','చెల్లింపు కీ తయారు చేయండి · 2.4'],
+  pairRelease:['Create payment key · 2.5','చెల్లింపు కీ తయారు చేయండి · 2.5'],
   releaseWarn:['Replace the current key? This station can open encrypted orders and request one print authorization per paid order.','ఇప్పటి కీని మార్చాలా? ఈ స్టేషన్ ఎన్‌క్రిప్ట్ చేసిన ఆర్డర్లు తెరిచి, చెల్లించిన ఆర్డర్‌కు ఒకసారి ప్రింట్ అనుమతి పొందగలదు.'],
   releaseOff:['No active payment key. Payment-first orders are paused until you create one.','చెల్లింపు కీ లేదు. కొత్త కీ తయారు చేసే వరకు ముందుగా చెల్లించే QR ఆర్డర్లు ఆగుతాయి.'],
   releaseOn:['Payment key valid until','చెల్లింపు కీ గడువు'],held:['Print on hold. Refresh and check the receipt, file expiry and station.','ప్రింట్ నిలిపాం. రిఫ్రెష్ చేసి రసీదు, ఫైల్ గడువు, స్టేషన్ తనిఖీ చేయండి.'],
-  stationOnly:['Payment recorded · use Station 2.4','చెల్లింపు నమోదైంది · స్టేషన్ 2.4 వాడండి'],
+  stationOnly:['Payment recorded · use Station 2.5','చెల్లింపు నమోదైంది · స్టేషన్ 2.5 వాడండి'],
   expiredFile:['File expired · review at counter','ఫైల్ గడువు ముగిసింది · కౌంటర్‌లో తనిఖీ చేయండి'],
   claimed:['Print authorized · check paper','అనుమతి ఇచ్చాం · ప్రింట్ పరిశీలించండి'],
   testTitle:['Razorpay · test mode only','Razorpay · టెస్ట్ మాత్రమే'],
@@ -79,7 +84,7 @@ const messages = {
   new:['+ Add order','+ కొత్త ఆర్డర్'],byHand:['Manual','వివరాలు'],byPass:['Pickup pass','పికప్ పాస్'],
   privacy:['Select the .pnp from Create pickup pass. Only the reference and print settings go to your shop account. The file and long code stay on this device.','పికప్ పాస్‌తో వచ్చిన .pnp ఫైల్ ఎంచుకోండి. నంబర్, ప్రింట్ సెట్టింగులు మాత్రమే ఖాతాకు వెళ్తాయి. ఫైల్, పొడవైన కోడ్ ఈ పరికరంలోనే ఉంటాయి.'],
   pick:['Pickup file (.pnp)','పికప్ ఫైల్ (.pnp)'],key:['Long opening code (not the pickup PIN)','ఫైల్ తెరిచే పొడవైన కోడ్ (పికప్ పిన్ కాదు)'],
-  check:['Review details','వివరాలు చూడండి'],record:['Add to waiting list','క్యూలో చేర్చండి'],sides:['A4 · Black & white','A4 · నలుపు తెలుపు'],
+  check:['Review details','వివరాలు చూడండి'],record:['Add to waiting list','క్యూలో చేర్చండి'],sides:['A4 · Print sides','A4 · ముద్రించే వైపులు'],
   single:['One side','ఒక వైపు'],double:['Both sides','రెండు వైపులు'],pages:['Pages','పేజీలు'],copies:['Copies','కాపీలు'],sheets:['Sheets','షీట్లు'],
   orders:['Print orders','ప్రింట్ ఆర్డర్లు'],active:['Active','ప్రస్తుత ఆర్డర్లు'],closed:['History','చరిత్ర'],
   waiting:['Waiting','వేచి ఉన్నాయి'],printing:['Printing','ప్రింట్ అవుతున్నాయి'],ready:['Ready','సిద్ధం'],collected:['Collected','తీసుకున్నారు'],cancelled:['Cancelled','రద్దయింది'],
@@ -175,12 +180,14 @@ function render(){
   write('planInfo',shop.plan+' · '+(shop.expiry?shop.expiry+' IST · ':'')+money(shop.fee)+'   /   A4 '+money(shop.rate));
   $('slug').value=shop.slug;$('slug').readOnly=!!shop.slug;
   $('rate').value=shop.rate/100;
+  $('colorRate').value=shop.colorRate?shop.colorRate/100:'';
   $('duplexRate').value=shop.duplexRate?shop.duplexRate/100:'';
   $('tagline').value=shop.tagline||'';$('theme').value=shop.theme||'blue';
   const orderMode=shop.accepting===false?'stop':shop.requireAgent?'auto':'open';
   $('availability').value=orderMode;
   write('agentInfo',t('availability')+' · '+t(orderMode)+'   /   '+t('signal')+' · '+
     (shop.agent?t(shop.agent.state)+(shop.agent.seen?' · '+stamp.format(shop.agent.seen)+' IST':''):t('refresh')));
+  if(shop.colorRate)$('agentInfo').textContent+=' · '+t(shop.agent?.color?'inkReady':'inkIdle')+' · '+money(shop.colorRate);
   $('publicLink').hidden=!shop.slug;
   if(shop.slug){
     const url=location.origin+'/'+shop.slug;
@@ -205,7 +212,7 @@ function render(){
     const row=node('article'),code=node('div'),details=node('div'),buttons=node('div',undefined,'row');
     code.append(node('strong',j.ref),node('span',stamp.format(j.created)));
     details.append(node('b',t('pages')+' '+j.pages+' × '+t('copies')+' '+j.copies),
-      node('span',t(j.sides)+' · '+t('sheets')+' '+j.sheets+' · '+t('estimate')+' '+money(j.amount)));
+      node('span',t(j.color?'color':'mono')+' · '+t(j.sides)+' · '+t('sheets')+' '+j.sheets+' · '+t('estimate')+' '+money(j.amount)));
     code.append(node('span',(j.source==='online'?t('online')+' · ':'')+t(j.receipt)));
     const receipt=method=>{
       const b=node('button',t(method==='refunded'?'refund':method));
@@ -326,7 +333,7 @@ $('out').onclick=()=>request('logout');
 function quote(){
   const p=Number($('pages').value),c=Number($('copies').value);
   const n=Math.ceil(p/($('sides').value==='double'?2:1))*c;
-  write('quote',p*c>20000?t('details'):t('sheets')+' '+n+' · '+t('estimate')+' '+money((Number.isInteger(p)&&p>0&&p<=1000&&Number.isInteger(c)&&c>0&&c<=500)?shopQuote(p,c,$('sides').value,shop).amount:0));
+  write('quote',p*c>20000?t('details'):t('sheets')+' '+n+' · '+t('estimate')+' '+money((Number.isInteger(p)&&p>0&&p<=1000&&Number.isInteger(c)&&c>0&&c<=500)?shopQuote(p,c,$('sides').value,shop,$('ink').value==='color').amount:0));
 }
 let localFile=null,stopPreview=()=>{};
 function clearDocuments(){
@@ -343,7 +350,8 @@ function choose(importPass,byFile=false){
   press('byHand',!importPass&&!byFile);press('byPass',importPass);
   $('import').hidden=!importPass;
   $('job').hidden=importPass||byFile;
-  for(const id of ['pages','copies','sides'])$(id).disabled=importPass;
+  $('inkPicker').hidden=!shop.colorRate;
+  for(const id of ['pages','copies','sides','ink'])$(id).disabled=importPass;
   write('ref','');quote();
 }
 $('add').onclick=()=>{choose(false);$('sheet').showModal();};
@@ -384,7 +392,7 @@ $('previewOrder').onclick=()=>{
   try{
     const name='prepare-'+crypto.randomUUID();
     const channel=new BroadcastChannel(name);
-    const job={file:localFile,copies,duplex:$('sides').value==='double'};
+    const job={file:localFile,copies,color:$('ink').value==='color',duplex:$('sides').value==='double'};
     const timer=setTimeout(()=>{stopPreview();notify('tabError');},25000);
     stopPreview=()=>{clearTimeout(timer);channel.close();stopPreview=()=>{};};
     channel.onmessage=e=>{
@@ -409,6 +417,8 @@ $('import').onsubmit=async e=>{
     if(!job.verifier||!/^PN-[A-F0-9]{12}$/.test(job.ref))throw Error();
     $('import').reset();$('import').hidden=true;
     $('pages').value=job.pages;$('copies').value=job.copies;
+    if(job.color&&!shop.colorRate){choose(true);notify('noInk');return;}
+    $('ink').value=job.color?'color':'mono';
     $('sides').value=job.duplex?'double':'single';
     write('ref',job.ref);quote();$('job').hidden=false;
   }catch{notify('invalid');}
@@ -418,7 +428,7 @@ $('job').oninput=quote;
 $('job').onsubmit=e=>{
   e.preventDefault();
   request('add',{ref:$('ref').textContent||undefined,pages:Number($('pages').value),
-    copies:Number($('copies').value),sides:$('sides').value});
+    copies:Number($('copies').value),sides:$('sides').value,color:$('ink').value==='color'});
 };
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 function dated(){
@@ -455,7 +465,7 @@ $('settings').onsubmit=e=>{
   e.preventDefault();
   request('publish',{slug:$('slug').value.trim(),rate:Math.round(Number($('rate').value)*100),
     maxSides:Number($('maxSides').value),maxCopies:Number($('maxCopies').value),oddSingle:$('oddSingle').value==='yes',
-    duplexRate:Math.round(Number($('duplexRate').value)*100),tagline:$('tagline').value,theme:$('theme').value,
+    colorRate:Math.round(Number($('colorRate').value)*100),duplexRate:Math.round(Number($('duplexRate').value)*100),tagline:$('tagline').value,theme:$('theme').value,
     accepting:$('availability').value!=='stop',requireAgent:$('availability').value==='auto'});
 };
 $('pairRelease').onclick=()=>{if(confirm(t('releaseWarn')))request('pair',{agent:true,release:true});};

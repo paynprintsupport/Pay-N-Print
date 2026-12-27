@@ -1370,3 +1370,9 @@ html[lang='te'] p {
 .outlet main:has(#outletBrand[data-theme=teal]) #makePass{background:#00675d}
 .outlet main:has(#outletBrand[data-theme=plum]) #makePass{background:#693772}
 .outlet main:has(#outletBrand[data-theme=rust]) #makePass{background:#9a3720}
+
+#inkModes{margin-top:.6rem}
+#inkModes[hidden],#inkInfo[hidden]{display:none}
+#colour::before{content:"";display:inline-block;border-radius:50%;width:.85em;height:.85em;margin-inline-end:.38em;vertical-align:-.04em;background:conic-gradient(#ff3861,#ffca26,#26aa69,#20b4ea,#5344d8,#ff3861)}
+#inkInfo{display:block;color:var(--muted);line-height:1.55;margin-top:.6rem}
+#colour:disabled::before{filter:grayscale(1)}

@@ -1,5 +1,39 @@
 # PayNPrint Web · Calculator and Print ATM demo
 
+## Colour printing  /  కలర్ ప్రింటింగ్
+
+1. Extract the ZIP into a separate folder. Finish pending orders before
+   closing an older station. Start PayNPrint-Station.exe on Windows 11 x64.
+2. Pick a ready colour printer and choose Use test page, then Colour.
+   Compare the red, green, blue, cyan, magenta and yellow swatches on the
+   preview and one approved A4 sheet. Check paper, toner and alignment.
+   Windows must confirm support for the selected mode. If the driver
+   refuses it, check the driver and printer settings before trying again.
+3. For QR orders the owner can enter an A4 colour price under Shop link,
+   QR and pricing at https://www.paynprint.shop/shops and save. Start the
+   agent with the correct station key. A blank rate disables new colour
+   orders. Colour needs a ready signal from Station 2.5 within 150 seconds.
+   A double-sided colour job also needs confirmed colour duplex support.
+4. Colour is charged per printed side. At ₹8, three pages and two copies
+   cost ₹48 on four duplex sheets. The public calculator and offline tool
+   show an illustrative ₹10 per colour side. The shop sets its own rate.
+5. Use up to 6 selected source pages for colour or 10 for black and white,
+   up to 3 copies and 10 printed sides in total. Larger files can be split
+   using Select pages. Encrypted QR uploads still have a 2 MB limit.
+   For colour passes use Station 2.5. Existing grayscale files still open.
+   When using the browser print dialog, select Colour and one copy.
+
+పాత స్టేషన్‌లో పనులు పూర్తయ్యాక దాన్ని మూసి ZIPను వేరే ఫోల్డర్‌లో ఎక్స్‌ట్రాక్ట్
+చేయండి. PayNPrint-Station.exe తెరవండి. కలర్ ప్రింటర్ ఎంచుకుని ‘టెస్ట్ పేజీ’,
+‘కలర్’ నొక్కండి. ప్రివ్యూలో ఆరు రంగులు చూసి ఒక A4 షీట్‌పై పరీక్షించండి.
+
+షాపు లాగిన్‌లో ‘షాపు లింక్, QR, ధరలు’లో కలర్ ఒక్కో వైపు ధర పెట్టి సేవ్ చేయండి.
+స్టేషన్ 2.5లో అదే షాపు కీతో ఏజెంట్ ప్రారంభించండి. ప్రింటర్ సిద్ధంగా ఉంటే
+QR కస్టమర్‌కు కలర్ ఎంపిక కనిపిస్తుంది. ధర ఖాళీగా ఉంచితే ఆ ఎంపిక ఉండదు.
+కలర్‌లో ప్రతి ప్రింట్ వైపుకు ధర లెక్కిస్తాం. కాపీకి గరిష్ఠంగా 6 కలర్ పేజీలు,
+మొత్తం 3 కాపీలు, కాపీలన్నీ కలిపి గరిష్ఠంగా 10 ప్రింట్ వైపులు. ఆన్‌లైన్‌లో
+ఎన్‌క్రిప్ట్ చేసిన ఫైల్ పరిమితి 2 MB. బ్రౌజర్ డైలాగ్‌లో కలర్, ఒక కాపీ ఎంచుకోండి.
+
 ## Payment before printing  /  ప్రింట్‌కు ముందు చెల్లింపు
 
 Use sample files and simulated receipts in the pilot. This option starts off.
@@ -9,7 +43,7 @@ It applies to new QR orders only. Existing holds survive a settings change.
    Payment before printing choose Payment first and Save rule. In Connect
    Windows Station create a payment key. It replaces the previous key and
    lasts 8 hours. A standard agent or view-only key cannot release these jobs.
-2. On Station 2.4 select the printer, paste this key in Printer Agent and
+2. On Station 2.5 select the printer, paste this key in Printer Agent and
    start the agent. Leave this tab open. New protected orders pause without
    an active payment key. Use the printer-ready setting for a readiness check.
 3. The customer must opt into sending the encrypted pass up to 2 MB. It is
@@ -72,7 +106,7 @@ report, not a bank settlement statement.
 ఎంచుకోవచ్చు. ధర మారినా పాత ఆర్డర్ మొత్తం మారదు. సిబ్బందికి వసూళ్లు
 నమోదు చేసే ముందు నిజమైన చెల్లింపు సరిచూడాలని సూచించండి.
 
-### Printer Agent 2.4  /  ప్రింటర్ ఏజెంట్
+### Printer Agent 2.5  /  ప్రింటర్ ఏజెంట్
 
 1. ZIP ను ప్రత్యేక ఫోల్డర్‌లో Extract All చేయండి. పాత స్టేషన్‌లో పెండింగ్
    ఆర్డర్లు పూర్తయ్యాక దాన్ని మూసి PayNPrint-Station.exe తెరవండి.
@@ -110,10 +144,9 @@ and a duplex price per sheet. A blank duplex price retains per-side billing.
 With a sheet tariff, three pages printed twice on both sides count as four
 sheets. Each copy’s unpaired page can use the single-side price or the sheet price.
 Existing sheet tariffs keep their earlier rule. For new tariffs, the initial
-choice is the single-side price. Printing is A4
-black and white. The theme changes the page appearance only.
+choice is the single-side price. Black and white is the default. The theme changes the page appearance only.
 
-## PayNPrint 2.4  /  Shop network  /  షాపుల నిర్వహణ
+## PayNPrint 2.5  /  Shop network  /  షాపుల నిర్వహణ
 
 యజమాని కోసం https://www.paynprint.shop/admin
 మొదటిసారి మీ ప్రైవేట్ సెటప్ కోడ్‌తో పాస్‌వర్డ్ పెట్టండి.
@@ -167,7 +200,7 @@ device ignores the size, download the A4 PDF and select Fit in a PDF reader.
 
 The Windows station has no brand or model list. It checks the selected
 printer and its Windows graphics driver before requesting approval.
-The native station uses grayscale A4 with optional long-edge duplex. It
+The native station uses grayscale or colour A4 with optional long-edge duplex. It
 does not drive a printer that only accepts text or printer-specific raw
 commands. The browser paper setting changes the output scale only.
 Pickup passes and downloaded copies retain their A4 format. A printer
@@ -179,7 +212,7 @@ with one sheet before processing jobs. No print is triggered by login.
 ప్రింట్ డైలాగ్‌లో ప్రింటర్ పేరు, పేపర్ సైజు సరిచూడండి. కాపీలన్నీ ఇంతకుముందే
 లెక్కించాం కనుక డైలాగ్‌లో కాపీలు 1 ఉంచండి. రెండు వైపులా ప్రింట్ సదుపాయం
 ఉంటేనే ఆ ఎంపిక వాడండి. ముందుగా ఒక్క షీట్‌పై పరీక్షించండి.
-Windows స్టేషన్ నేరుగా నలుపు తెలుపు A4 పనులకు మాత్రమే. వేరే పేపర్‌కు
+Windows స్టేషన్ నేరుగా నలుపు తెలుపు, కలర్ A4 పనులకు మాత్రమే. వేరే పేపర్‌కు
 వెబ్ లేదా ఆఫ్‌లైన్ టూల్ వాడండి. PDF డౌన్‌లోడ్ చేస్తే అది A4లోనే ఉంటుంది.
 
 ## Documents and photos  /  డాక్యుమెంట్లు, ఫొటోలు
@@ -228,7 +261,7 @@ are replaced first. Estimates are examples. There is no payment collection.
 2. Download the .pnp file, copy its long opening code and save the private PNG.
    Give the file and opening code separately to trusted staff. Keep the six-digit
    pickup code to yourself until collection. Close the dialog on a shared device.
-3. In Station 2.4 on the operator PC select Open .pnp file. Enter the long code,
+3. In Station 2.5 on the operator PC select Open .pnp file. Enter the long code,
    check the reference and settings, then choose Add to counter queue.
 4. Select Review pages, then Simulate print for a paperless test. Confirm pickup
    using the six digits on the private pass. Remove the downloaded test files.
@@ -238,7 +271,7 @@ payment or identity. Anyone with the file and opening code can read the job.
 Use samples only. Check for earlier output manually after restarting the station.
 The running station rejects a repeated reference until it exits. Jobs expire
 30 minutes after creation or the last qualifying state change. A new pass gets a new reference.
-Save for Windows still makes the older preview file without a pickup code.
+Save for Windows makes a preview file without a pickup code.
 
 1. నమూనా PDF ఎంచుకుని పికప్ పాస్ తయారు చేయండి. .pnp ఫైల్, పాస్ చిత్రం సేవ్ చేయండి.
 2. ఫైల్, పొడవైన కోడ్ నమ్మకమైన సిబ్బందికి వేరువేరుగా ఇవ్వండి. ఆరు అంకెలు మీ దగ్గరే ఉంచుకోండి.
@@ -252,13 +285,13 @@ On the calculator, choose your files and select Preview and print. Keep the tab 
 
 Read the file limits above. PDFs may contain up to 1,000 pages. Try 2, 4-6 for pages 2, 4, 5 and 6.
 Review the preview. Use up to 3 copies and 10 printed sides including copies.
-Download A4 PDF saves a black-and-white image PDF without a password.
+Download A4 PDF saves an image PDF in the selected print mode without a password.
 Print it once. For both sides use long-edge flip and keep the blank pages between copies.
 Use the original for future edits. Delete downloaded files from shared devices.
 
 10 MB, 1,000 పేజీల వరకు ఉన్న PDF తెరవండి. 2, 4-6 ఇస్తే 2, 4, 5, 6 పేజీలు వస్తాయి.
 మూడు కాపీల వరకు ఎంచుకోవచ్చు. కాపీలతో కలిపి 10 పేజీలకు మించకూడదు.
-A4 PDF డౌన్‌లోడ్ చేస్తే పాస్‌వర్డ్ లేని నలుపు తెలుపు PDF వస్తుంది.
+A4 PDF డౌన్‌లోడ్ చేస్తే ఎంచుకున్న రంగుల్లో పాస్‌వర్డ్ లేని PDF వస్తుంది.
 అన్ని కాపీలు అందులోనే ఉంటాయి. ప్రింట్ చేసేటప్పుడు 1 కాపీ ఎంచుకోండి.
 రెండు వైపులా అయితే పొడవాటి అంచున తిప్పండి. మధ్యలో ఖాళీ పేజీలను ఉంచండి.
 
@@ -267,7 +300,7 @@ A4 PDF డౌన్‌లోడ్ చేస్తే పాస్‌వర్�
 
 PDF పేజీల సంఖ్య, కాపీలు, పేపర్ సైజు ఆధారంగా ప్రింట్ ఖర్చు లెక్కించవచ్చు. ఫైల్ మీ పరికరంలోనే ఉంటుంది. ధరలు నమూనా కోసం మాత్రమే. ఆర్డర్లు, చెల్లింపులు, ఆటోమేటిక్ ప్రింటింగ్ అందుబాటులో లేవు.
 
-The public Telugu and English calculator counts pages locally for supported formats. It uses sample black-and-white rates. Two-sided estimates round up the sheet count for each copy. The default build accepts no online orders, payments or PDF uploads.
+The public Telugu and English calculator counts pages locally for supported formats. It uses sample black-and-white and colour rates. Two-sided estimates round up the sheet count for each copy. The default build accepts no online orders, payments or PDF uploads.
 
 ## Public Print ATM demo
 
@@ -286,12 +319,12 @@ Open the [English sample](https://www.paynprint.shop/demo?lang=en&inbox=1) or [�
 ## Take a sample from the website to Windows
 
 1. In the [Print ATM demo](https://www.paynprint.shop/demo), choose the three-page sample, two copies and both sides. Choose **Save for Windows**. Copy the file opening code before closing the dialog, then download the .pnp file.
-2. Open **PayNPrint Station 2.4** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
+2. Open **PayNPrint Station 2.5** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
 3. For a paperless pickup test, open the file in the offline demo or the station's customer tab and submit the test order. The six-digit pickup code is separate from the file opening code.
 
 Use sample documents. Keep the file and code separate. Anyone with both can read the page images. The browser does not save the opening code for recovery. Clear the clipboard and remove downloaded copies after testing. The same file can be reopened. Check the queue before submitting again.
 
-A .pnp file carries grayscale images and A4 settings. Pickup passes also carry a reference and a check for the collection code. Keep the PNG private. The pass omits the original PDF, filename, printer, price and payment status. The receiver calculates the estimate and requires review. This is a manual file transfer, independent of the online payment pilot. No public page submits a job to Windows.
+A .pnp file carries grayscale or RGB images and A4 settings. Pickup passes also carry a reference and a check for the collection code. Keep the PNG private. The pass omits the original PDF, filename, printer, price and payment status. The receiver calculates the estimate and requires review. This is a manual file transfer, independent of the online payment pilot. No public page submits a job to Windows.
 
 ## Windows 11లో పరీక్షించండి
 

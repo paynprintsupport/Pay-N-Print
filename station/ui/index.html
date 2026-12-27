@@ -107,6 +107,11 @@
               <button id="single" aria-pressed="true" data-i="one">One side</button
               ><button id="double" aria-pressed="false" data-i="two">Both sides</button>
             </div>
+            <div class="pair segments" id="inkModes" role="group" aria-label="Print colour">
+              <button type="button" id="mono" aria-pressed="true" data-i="mono"></button>
+              <button type="button" id="colour" aria-pressed="false" data-i="ink"></button>
+            </div>
+            <small id="inkInfo" aria-live="polite" hidden></small>
           </div>
           <div class="counts">
             <div><small data-i="sides">Printed sides</small><b id="sides">–</b></div>
@@ -144,7 +149,7 @@
             ><span id="empty" data-i="empty">Choose a PDF or load the test page.</span>
           </div>
           <div class="row bar">
-            <small data-i="format">A4 · Black &amp; white</small>
+            <small id="printFormat" data-i="format">A4 · Black &amp; white</small>
             <div class="page">
               <button id="back" aria-label="Previous page">‹</button><span id="page">–</span
               ><button id="next" aria-label="Next page">›</button>
@@ -152,7 +157,7 @@
           </div>
         </section>
       </div>
-      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 2.4</span></footer>
+      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 2.5</span></footer>
     </main>
     <dialog id="inboxDialog" aria-labelledby="inboxTitle">
       <div class="inboxHeader">
