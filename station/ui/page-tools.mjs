@@ -11,6 +11,8 @@ export const pageLabels = {
   rangeInvalid: ['Enter valid page numbers or increasing ranges.', 'సరైన పేజీ నంబర్లు లేదా చిన్న సంఖ్య నుంచి పెద్ద సంఖ్య వరకు ఇవ్వండి.'],
   rangeRepeat: ['Use each page number only once.', 'ఒకే పేజీ నంబర్ రెండుసార్లు ఇవ్వకండి.'],
   rangeLong: ['Too many pages for these copies.', 'ఈ కాపీలకు పేజీలు ఎక్కువగా ఉన్నాయి.'],
+  openOutput: ['Print or save A4', 'A4 ప్రింట్ / సేవ్'],
+  manualPrint: ['Open print dialog', 'ప్రింట్ డైలాగ్ తెరవండి'],
   exportA4: ['Download A4 PDF', 'A4 PDF డౌన్‌లోడ్'],
   exportTitle: ['Print-ready PDF', 'ప్రింట్‌కు సిద్ధమైన PDF'],
   fileNote: ['This file contains black-and-white images of the selected pages. It has no password. Keep it private.', 'ఎంచుకున్న పేజీలు నలుపు తెలుపు చిత్రాలుగా ఉంటాయి. ఈ PDFకు పాస్‌వర్డ్ లేదు. జాగ్రత్తగా భద్రపరచండి.'],
@@ -25,9 +27,55 @@ export const pageLabels = {
 export function pagePanel({ t, read, load, canUse, phone }) {
   const $ = id => document.getElementById(id);
   const range = $('rangeDialog'), save = $('pdfDialog'), entry = $('rangeEntry'), link = $('pdfSave');
+  const printButton = $('manualPrint');
+  let stack;
+  function discardSheets() {
+    if (!stack) return;
+    for (const canvas of stack.children) canvas.width = canvas.height = 0;
+    stack.remove();
+    stack = null;
+  }
+  window.addEventListener('afterprint', discardSheets);
+  printButton.onclick = () => {
+    const job = read();
+    if (!save.open || !url || !job.pixels || !canUse()) return;
+    discardSheets();
+    try {
+      // Render only the selected raster pages, including blank duplex backs.
+      // The user must still confirm the destination in the browser.
+      stack = document.createElement('div');
+      stack.id = 'printStack';
+      const w = 1600, h = 2264;
+      for (const index of sequence(job.pages,job.copies,job.duplex)) {
+        const sheet = document.createElement('canvas');
+        sheet.width = w;
+        sheet.height = h;
+        const ctx = sheet.getContext('2d', {alpha:false});
+        if (index == null) {
+          ctx.fillStyle='white';
+          ctx.fillRect(0,0,w,h);
+        } else {
+          const image = ctx.createImageData(w,h);
+          for(let j=0, k=index*w*h; j<image.data.length; j+=4,k++){
+            image.data[j]=image.data[j+1]=image.data[j+2]=job.pixels[k];
+            image.data[j+3]=255;
+          }
+          ctx.putImageData(image,0,0);
+        }
+        stack.append(sheet);
+      }
+      document.body.append(stack);
+      window.print();
+    } catch {
+      discardSheets();
+      $('fileStatus').textContent=t('fileFail');
+    }
+  };
   let source = null, showPicker = false, url = null, generation = 0;
   function release() {
     generation++;
+    discardSheets();
+    printButton.hidden = true;
     if (url) URL.revokeObjectURL(url);
     url = null;
     link.removeAttribute('href');
@@ -82,6 +130,7 @@ export function pagePanel({ t, read, load, canUse, phone }) {
       if (generation !== current || !save.open || !canUse() || read().pixels !== job.pixels) return;
       link.href = url = URL.createObjectURL(pdf);
       link.hidden = false;
+      printButton.hidden = typeof window.print !== 'function';
       $('fileStatus').textContent = '';
       link.focus();
     } catch {

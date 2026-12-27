@@ -1,6 +1,12 @@
 import {unpackJob} from '/demo/portable.mjs';
 
 const messages = {
+  byFile:['Files','ఫైళ్లు'],count:['Count pages','పేజీలు లెక్కించండి'],
+  formats:['PDF, photos, Word, Excel, PowerPoint, TXT or CSV. Up to 10 files, 10 MB total. Pages are counted on this device.','PDF, ఫొటోలు, Word, Excel, PowerPoint, TXT లేదా CSV. 10 ఫైళ్లు, మొత్తం 10 MB వరకు. మీ పరికరంలోనే పేజీలు లెక్కిస్తాం.'],
+  preview:['Preview and print ↗','ప్రివ్యూ చూసి ప్రింట్ చేయండి ↗'],
+  previewHint:['A new tab opens for manual printing. Up to 3 copies and 10 printed sides at a time. Save the order separately below. Only the order details are stored.','ప్రింట్ కోసం కొత్త ట్యాబ్ తెరుచుకుంటుంది. ఒకేసారి 3 కాపీలు, మొత్తం 10 ప్రింట్ వైపుల వరకు. ఆర్డర్‌ను కింద విడిగా నమోదు చేయండి. ఆర్డర్ వివరాలు మాత్రమే సేవ్ అవుతాయి.'],
+  docsError:['Check file sizes and formats, or save as PDF in the original app.','ఫైల్ పరిమాణం, రకం చూడండి లేదా అసలు యాప్‌లో PDFగా సేవ్ చేయండి.'],
+  tabError:['Allow a new tab or use the print tool directly.','కొత్త ట్యాబ్‌కు అనుమతించండి లేదా ప్రింట్ టూల్ నేరుగా తెరవండి.'],
   tool:['Print tool ↗','ప్రింట్ టూల్ ↗'], pilot:['Shop dashboard · Pilot','షాపు డ్యాష్‌బోర్డ్ · ప్రయోగ దశ'],
   headline:['Your print queue, in one place.','మీ షాపు ఆర్డర్లన్నీ ఒకే చోట.'],
   intro:['Register each shop separately. Sign in from a phone or computer to track jobs through pickup.','ప్రతి షాపుకు విడిగా రిజిస్టర్ చేయండి. ఫోన్ లేదా కంప్యూటర్‌లో లాగిన్ అయి ఆర్డర్ నుంచి పికప్ వరకు నమోదు చేయండి.'],
@@ -9,7 +15,7 @@ const messages = {
   repeat:['Confirm password','పాస్‌వర్డ్ మళ్లీ ఇవ్వండి'],terms:['I agree to store my shop account and order details online. I will use sample jobs without customer information.','షాపు ఖాతా, ఆర్డర్ వివరాలు ఆన్‌లైన్‌లో భద్రపరచడానికి అంగీకరిస్తున్నాను. కస్టమర్ వివరాలు లేని నమూనాలే వాడతాను.'],
   save:['Save your assigned Shop ID and password securely. Account recovery is not available in this pilot.','షాపు ఐడీ, పాస్‌వర్డ్ జాగ్రత్తగా దాచుకోండి. ఈ దశలో మర్చిపోతే తిరిగి పొందే సదుపాయం లేదు.'],
   out:['Sign out','లాగౌట్'],copy:['Copy ID','ఐడీ కాపీ'],copied:['Copied','కాపీ అయింది'],refresh:['Refresh','రిఫ్రెష్'],
-  new:['+ Add order','+ కొత్త ఆర్డర్'],byHand:['Enter details','వివరాలు ఇవ్వండి'],byPass:['Pickup pass','పికప్ పాస్'],
+  new:['+ Add order','+ కొత్త ఆర్డర్'],byHand:['Manual','వివరాలు'],byPass:['Pickup pass','పికప్ పాస్'],
   privacy:['Select the .pnp from Create pickup pass. Only the reference and print settings go to your shop account. The file and long code stay on this device.','పికప్ పాస్‌తో వచ్చిన .pnp ఫైల్ ఎంచుకోండి. నంబర్, ప్రింట్ సెట్టింగులు మాత్రమే ఖాతాకు వెళ్తాయి. ఫైల్, పొడవైన కోడ్ ఈ పరికరంలోనే ఉంటాయి.'],
   pick:['Pickup file (.pnp)','పికప్ ఫైల్ (.pnp)'],key:['Long opening code (not the pickup PIN)','ఫైల్ తెరిచే పొడవైన కోడ్ (పికప్ పిన్ కాదు)'],
   check:['Review details','వివరాలు చూడండి'],record:['Add to waiting list','క్యూలో చేర్చండి'],sides:['A4 · Black & white','A4 · నలుపు తెలుపు'],
@@ -179,18 +185,72 @@ function quote(){
   const n=Math.ceil(p/($('sides').value==='double'?2:1))*c;
   write('quote',p*c>20000?t('details'):t('sheets')+' '+n+' · '+t('estimate')+' '+money(p*c*200));
 }
-function choose(importPass){
+let localFile=null,stopPreview=()=>{};
+function clearDocuments(){
+  localFile=null;
+  stopPreview();
+  $('documents').reset();
+  $('sendPreview').hidden=true;
+}
+function choose(importPass,byFile=false){
+  clearDocuments();
+  press('byFile',byFile);
+  $('documents').hidden=!byFile;
   notify();$('job').reset();$('import').reset();
-  press('byHand',!importPass);press('byPass',importPass);
+  press('byHand',!importPass&&!byFile);press('byPass',importPass);
   $('import').hidden=!importPass;
-  $('job').hidden=importPass;
+  $('job').hidden=importPass||byFile;
   for(const id of ['pages','copies','sides'])$(id).disabled=importPass;
   write('ref','');quote();
 }
 $('add').onclick=()=>{choose(false);$('sheet').showModal();};
 $('close').onclick=()=>$('sheet').close();
 $('sheet').oncancel=e=>{if(busy)e.preventDefault();};
-$('sheet').onclose=()=>{$('import').reset();$('job').reset();write('ref','');};
+$('sheet').onclose=()=>{clearDocuments();$('import').reset();$('job').reset();write('ref','');};
+$('byFile').onclick=()=>choose(false,true);
+$('documents').onsubmit=async e=>{
+  e.preventDefault();
+  if(busy)return;
+  notify();lock(true);
+  try{
+    const {prepareFiles}=await import('/demo/formats.mjs');
+    const writer=()=>import('/demo/writer.mjs');
+    const file=await prepareFiles([...$('docs').files],name=>'/demo/'+name,writer);
+    if(file.size>10485760)throw Error();
+    const {PDFDocument}=await writer();
+    const doc=await PDFDocument.load(await file.arrayBuffer(),{updateMetadata:false,throwOnInvalidObject:true});
+    const count=doc.getPageCount();
+    if(count<1||count>1000)throw Error();
+    localFile=file;
+    $('pages').value=count;
+    $('pages').disabled=true;
+    $('documents').reset();
+    $('documents').hidden=true;
+    $('job').hidden=$('sendPreview').hidden=false;
+    quote();
+  }catch{notify('docsError');}
+  finally{lock(false);}
+};
+$('previewOrder').onclick=()=>{
+  if(!localFile||!$('job').reportValidity())return;
+  const copies=Number($('copies').value);
+  if(copies>3)return notify('previewHint');
+  notify();stopPreview();
+  try{
+    const name='prepare-'+crypto.randomUUID();
+    const channel=new BroadcastChannel(name);
+    const job={file:localFile,copies,duplex:$('sides').value==='double'};
+    const timer=setTimeout(()=>{stopPreview();notify('tabError');},25000);
+    stopPreview=()=>{clearTimeout(timer);channel.close();stopPreview=()=>{};};
+    channel.onmessage=e=>{
+      if(e.origin!==location.origin||e.data!=='ready')return;
+      try{channel.postMessage(job);}catch{notify('tabError');}
+      stopPreview();
+    };
+    window.open($('tool').href+'#'+name,'_blank','noopener');
+  }catch{stopPreview();notify('tabError');}
+};
+window.addEventListener('pagehide',clearDocuments);
 $('byPass').onclick=()=>choose(true);
 $('byHand').onclick=()=>choose(false);
 $('import').onsubmit=async e=>{

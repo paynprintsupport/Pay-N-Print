@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
-    <title>PayNPrint · Print ATM demo</title>
+    <title>PayNPrint · Print tool</title>
     <link rel="icon" href="/demo/icon.svg" />
     <link rel="stylesheet" href="/demo/style.css" />
     <script type="module" src="/demo/app.mjs"></script>
@@ -21,8 +21,8 @@
     <main class="wrap">
       <div class="heading">
         <div>
-          <h1 data-i="title">Print ATM demo</h1>
-          <p data-i="intro">Try an order with a sample PDF. No payment or printing.</p>
+          <h1 data-i="title">Print tool</h1>
+          <p data-i="intro">Check the A4 preview before printing.</p>
         </div>
         <div class="headActions">
           <button id="inboxStart" hidden data-i="inboxDemo"></button>
@@ -115,7 +115,7 @@
           </div>
           <button id="downloadA4" hidden type="button">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5"/></svg>
-            <span data-i="exportA4"></span>
+            <span data-i="openOutput"></span>
           </button>
           <div id="transferTools" hidden>
             <button id="makePass" type="button" data-i="makePass" disabled></button>
@@ -200,6 +200,7 @@
       <p id="fileBlank" data-i="fileBlank"></p>
       <p id="fileNote" data-i="fileNote"></p>
       <div id="fileStatus" role="status"></div>
+      <button type="button" id="manualPrint" class="primary" data-i="manualPrint" hidden></button>
       <a id="pdfSave" download="PayNPrint-A4.pdf" data-i="exportA4" hidden></a>
       <button id="pdfClose" class="link" type="button" data-i="close"></button>
     </dialog>

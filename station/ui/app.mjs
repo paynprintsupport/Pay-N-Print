@@ -15,19 +15,19 @@ const $ = (id) => document.getElementById(id);
 const asset = (path) => new URL(path, import.meta.url).href;
 pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
 Object.assign(labels, pageLabels, inboxLabels, transferLabels, counterLabels, releaseLabels, monitorLabels, paymentLabels, {
-  title: ['Print ATM demo', 'ప్రింటర్ ATM డెమో'],
+  title: ['Print tool', 'ప్రింట్ టూల్'],
   intro: [
-    'Prepare an A4 PDF, create a pickup pass or try a sample order. No uploads, charges or printing.',
-    'A4 PDF లేదా పికప్ పాస్ తయారు చేయండి. నమూనా ఆర్డర్ కూడా ప్రయత్నించవచ్చు. అప్‌లోడ్, చెల్లింపు, ప్రింటింగ్ ఉండవు.',
+    'Preview your files, then open the print dialog or save an A4 PDF. Your files stay on this device.',
+    'ఫైళ్లు సరిచూసి ప్రింట్ డైలాగ్ తెరవండి లేదా A4 PDFగా సేవ్ చేయండి. ఫైళ్లు మీ పరికరంలోనే ఉంటాయి.',
   ],
   backHome: ['Calculator', 'కాలిక్యులేటర్'],
   duplexSample: ['Try 3 pages · 2 copies · both sides', '3 పేజీల పరీక్ష · 2 కాపీలు · రెండు వైపులా'],
   sendOrder: ['Start demo order · ₹0', 'డెమో ఆర్డర్ ప్రారంభించండి · ₹0'],
-  web: ['Demo only', 'డెమో మాత్రమే'],
+  web: ['On this device', 'ఈ పరికరంలో'],
   receipt: ['Demo ticket', 'డెమో టికెట్'],
   trySend: [
-    'Choose a sample or your own PDF. Try the steps for free.',
-    'నమూనా లేదా మీ PDF ఎంచుకుని ఉచితంగా ప్రయత్నించండి.',
+    'The demo order is for practice and sends nothing to a printer.',
+    'డెమో ఆర్డర్ సాధన కోసం మాత్రమే. ప్రింటర్‌కు ఏదీ వెళ్లదు.',
   ],
   protect: [
     'Use these six digits at the pickup step in this demo.',

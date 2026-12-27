@@ -1,7 +1,7 @@
 export const counterLabels = {
   offlineNote: [
-    'Preview only · Your document stays on this device.',
-    'నమూనా మాత్రమే · ఫైల్ మీ పరికరంలోనే ఉంటుంది.',
+    'Local preview · Confirm in the print dialog to use your printer.',
+    'మీ ప్రింటర్ వాడాలంటే ప్రింట్ డైలాగ్‌లో నిర్ధారించండి.',
   ],
   oneOrder: [
     'This tab is for one order. Close it after pickup.',

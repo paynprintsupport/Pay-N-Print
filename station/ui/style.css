@@ -1329,3 +1329,19 @@ html[lang='te'] p {
 #portableStatus,.orderRow b {overflow-wrap:anywhere}
 
 .formatHelp {display:block;font-size:12px;color:var(--muted);line-height:1.6;margin:8px 0 14px}
+#manualPrint {margin-bottom:10px}
+#printStack {display:none}
+@page {size:A4 portrait;margin:0}
+@media print {
+  html:has(#printStack),body:has(#printStack) {
+    display:block!important;margin:0!important;padding:0!important;background:white!important;
+    width:100%!important;height:auto!important;overflow:visible!important
+  }
+  body:has(#printStack)>:not(#printStack),body:has(#printStack) dialog::backdrop {display:none!important}
+  #printStack {display:block!important}
+  #printStack canvas {
+    display:block!important;margin:0 auto!important;padding:0!important;
+    width:209.8mm!important;height:296.7mm!important;break-after:page;break-inside:avoid
+  }
+  #printStack canvas:last-child {break-after:auto}
+}

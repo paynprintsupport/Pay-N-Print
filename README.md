@@ -2,6 +2,13 @@
 
 ## Documents and photos  /  డాక్యుమెంట్లు, ఫొటోలు
 
+On the website use **Print or save A4** after checking the preview. Select
+**Open print dialog** to print manually. Confirm A4, one copy (the prepared
+pages include all copies) and the appropriate duplex setting in the browser.
+The browser cannot report whether paper actually came out. Update each shop
+status manually. In the shop dashboard, use **Add order → Files** for local
+page counts and a separate preview tab. Logging an order does not print it.
+
 Choose up to 10 files, 10 MB in total. Supported formats are PDF, JPG/JPEG,
 PNG, WebP, BMP, DOC/DOCX, XLS/XLSX, PPT/PPTX and UTF-8 TXT/CSV (128 KB each
 for text). Photos fit on individual A4 pages. The selection is combined in
@@ -21,7 +28,7 @@ for longer files. Use sample documents for the pilot.
 Open https://www.paynprint.shop/shops and select Register shop. Keep the
 assigned Shop ID and your password safe. There is no recovery in this pilot.
 Each shop has its own sign-in and queue. Sign out on shared computers.
-Use Add order to enter page counts or read a pickup .pnp file locally with its
+Use Add order to choose local files, enter page counts or read a pickup .pnp file with its
 long code. Confirm the details to save the reference, settings, estimate and
 status in your shop account. The dashboard does not upload the file or codes.
 Update the status manually. The dashboard is separate from the Windows

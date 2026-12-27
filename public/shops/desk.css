@@ -90,3 +90,6 @@ dialog h2{margin:0}
   #dashboard .row{gap:8px}
   #tool{order:4}
 }
+#sendPreview {margin-bottom:14px}
+#sendPreview p {margin-top:6px;font-size:13px}
+@media(max-width:480px){#sheet .switch button{font-size:13px;padding:8px 3px}}
