@@ -20,6 +20,7 @@ export const labels = {
   one: ['One side', 'ఒక వైపు'],
   two: ['Both sides', 'రెండు వైపులా'],
   sides: ['Printed sides', 'ప్రింట్ పేజీలు'],
+  sheet: ['A4 sheet', 'A4 షీట్'],
   sheets: ['A4 sheets', 'A4 షీట్లు'],
   estimate: ['Estimate', 'అంచనా ధర'],
   charge: ['Sample rates · No payment', 'నమూనా ధరలు · చెల్లింపు లేదు'],
