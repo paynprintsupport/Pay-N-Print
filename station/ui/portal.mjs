@@ -54,7 +54,7 @@ export function createPortal(secret,telugu,selected,openPass){
   function paint(){
     const lang=telugu()?'te':'en';
     $('networkHeading').textContent=t('Online shop dashboard · Printer Agent','ఆన్‌లైన్ షాపు డ్యాష్‌బోర్డ్ · ప్రింటర్ ఏజెంట్');
-    $('networkInfo').textContent=t('Paste a station key from your shop. Open a waiting file with the separate code, check the reference and confirm payment before printing. Update the status in the dashboard.','మీ షాపు కీ ఇవ్వండి. విడిగా అందిన కోడ్‌తో ఫైల్ తెరవండి. నంబర్, చెల్లింపు సరిచూసి ప్రింట్ చేయండి. స్థితిని షాపు డ్యాష్‌బోర్డ్‌లో మార్చండి.');
+    $('networkInfo').textContent=t('Paste a station key from your shop. Open a waiting file with the separate code, check the reference and confirm payment before printing. Payment-first orders sync after sheet and pickup checks. Check other orders in the shop dashboard.','మీ షాపు కీ ఇవ్వండి. విడిగా అందిన కోడ్‌తో ఫైల్ తెరవండి. నంబర్, చెల్లింపు సరిచూసి ప్రింట్ చేయండి. ముందుగా చెల్లించిన QR ఆర్డర్లలో షీట్లు, పికప్ తనిఖీ చేసినప్పుడు స్థితి మారుతుంది. ఇతర ఆర్డర్లు డ్యాష్‌బోర్డ్‌లో చూడండి.');
     $('shopPortal').href='https://www.paynprint.shop/shops?lang='+lang;
     $('shopPortal').textContent=t('Shop login ↗','షాపు లాగిన్ ↗');
     $('ownerPortal').href='https://www.paynprint.shop/admin?lang='+lang;
@@ -103,6 +103,10 @@ export function createPortal(secret,telugu,selected,openPass){
   $('networkClear').onclick=clear;
   $('networkKey').oninput=()=>{++version;data=null;problem='';$('networkLoad').disabled=$('agentStart').disabled=false;paint();};
   window.addEventListener('pagehide',clear);
+  // Refresh the open-orders list immediately after an online transition.
+  paint.refreshOrders=()=>{
+    if(watch)load(true);
+  };
   paint.releaseKey=printer=>watch&&watch===printer?key():'';
   return paint;
 }

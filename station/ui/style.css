@@ -1309,3 +1309,9 @@ html[lang='te'] p {
 #colour::before{content:"";display:inline-block;border-radius:50%;width:.85em;height:.85em;margin-inline-end:.38em;vertical-align:-.04em;background:conic-gradient(#ff3861,#ffca26,#26aa69,#20b4ea,#5344d8,#ff3861)}
 #inkInfo{display:block;color:var(--muted);line-height:1.55;margin-top:.6rem}
 #colour:disabled::before{filter:grayscale(1)}
+
+#statusSync{margin-block:18px;padding:15px;background:#f5f8fc;border:1px solid #dce4ed;border-radius:16px;color:#123760;font-size:14px}
+#statusSync .syncRow{display:grid;gap:4px;margin-top:9px;border-inline-start:4px solid #3268b4;padding:8px 12px;background:#fff;overflow-wrap:anywhere}
+#statusSync .syncRow[data-state=synced]{border-color:#007653;color:#06573e}
+#statusSync .syncRow:is([data-state=delayed],[data-state=retry],[data-state=manual]){border-color:#c5651b;color:#7a3404}
+#statusSync button{justify-self:start;margin-top:6px}

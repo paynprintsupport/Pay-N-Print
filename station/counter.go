@@ -17,6 +17,7 @@ import (
 // Counter state is process-local. All accesses use the station lock, including
 // the native dialog and submission. A cancelled job cannot race a print.
 type order struct {
+	progress             *stationProgress
 	Color                bool `json:"color,omitempty"`
 	Protected            bool `json:"protected,omitempty"`
 	Amount               int  `json:"amount,omitempty"`
@@ -82,8 +83,10 @@ func (s *Station) purge() {
 			o.unhold("releaseExpired")
 		}
 		if now.Before(o.expires) {
+			s.flushProgress(o)
 			remaining = append(remaining, o)
 		} else {
+			o.progress = nil
 			clear(o.pixels)
 			o.pixels = nil
 			o.pin = ""
@@ -203,13 +206,17 @@ func (s *Station) counterRequest(w http.ResponseWriter, r *http.Request) {
 	}
 	if action == "list" {
 		rows := []*order{}
+		updates := []syncRow{}
 		for _, v := range s.counter.orders {
+			if v.progress != nil && (v.progress.last != "" || len(v.progress.events) > 0) {
+				updates = append(updates, v.progress.row(v.ID))
+			}
 			if v.active() {
 				v.Queue.refresh(s, true)
 				rows = append(rows, v)
 			}
 		}
-		response := map[string]any{"orders": rows, "clock": s.now().UnixMilli()}
+		response := map[string]any{"orders": rows, "statusSync": updates, "clock": s.now().UnixMilli()}
 		if s.manual != nil && same(s.manual.ref, r.Header.Get("X-PayNPrint-Watch")) {
 			s.manual.refresh(s, true)
 			response["manual"] = s.manual
@@ -218,6 +225,18 @@ func (s *Station) counterRequest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	o := s.findOrder(r.Header.Get("X-PayNPrint-Order"))
+	if action == "resync" && o != nil && o.progress != nil {
+		p := o.progress
+		if p.blocked || p.pending != nil || len(p.events) == 0 || p.retries < 4 {
+			fail(w, 409, "changed")
+			return
+		}
+		p.retries = 0
+		p.next = time.Time{}
+		s.flushProgress(o)
+		reply(w, 200, map[string]any{"clock": s.now().UnixMilli()})
+		return
+	}
 	if o == nil || !o.active() {
 		fail(w, 409, "changed")
 		return
@@ -248,8 +267,10 @@ func (s *Station) counterRequest(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		o.finish("ready", now)
+		s.recordProgress(o, "ready")
 	case action == "issue" && o.State == "submitted":
 		o.finish("review", now)
+		s.recordProgress(o, "review")
 	case action == "void" && (o.State == "queued" || o.State == "review"):
 		if !o.Queue.inspectable() {
 			fail(w, 409, "queuePending")
@@ -273,6 +294,7 @@ func (s *Station) counterRequest(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		o.finish("collected", now)
+		s.recordProgress(o, "collected")
 	default:
 		fail(w, 409, "changed")
 		return

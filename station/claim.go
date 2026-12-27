@@ -21,7 +21,7 @@ func (s *Station) claimPaid(ctx context.Context, o *order, link string) bool {
 	if o.Duplex {
 		sides = "double"
 	}
-	body, _ := json.Marshal(map[string]any{"action": "stationClaim", "link": link, "ref": o.ID, "binding": o.binding, "amount": o.Amount, "pages": o.Pages, "copies": o.Copies, "sides": sides, "color": o.Color, "attempt": attempt})
+	body, _ := json.Marshal(map[string]any{"action": "stationClaim", "link": link, "ref": o.ID, "binding": o.binding, "amount": o.Amount, "pages": o.Pages, "copies": o.Copies, "sides": sides, "color": o.Color, "attempt": attempt, "sync": true})
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, portalOrigin+"/api/shops", bytes.NewReader(body))
 	if err != nil {
 		return false
@@ -39,9 +39,13 @@ func (s *Station) claimPaid(ctx context.Context, o *order, link string) bool {
 		return false
 	}
 	var reply struct {
-		Ref, Attempt string
-		Permitted    bool
+		Ref, Attempt    string
+		Permitted, Sync bool
 	}
 	raw, err := io.ReadAll(io.LimitReader(res.Body, 4097))
-	return err == nil && len(raw) <= 4096 && json.Unmarshal(raw, &reply) == nil && reply.Permitted && reply.Ref == o.ID && reply.Attempt == attempt
+	ok := err == nil && len(raw) <= 4096 && json.Unmarshal(raw, &reply) == nil && reply.Permitted && reply.Ref == o.ID && reply.Attempt == attempt
+	if ok && reply.Sync {
+		o.progress = &stationProgress{shop: link[:12], attempt: attempt}
+	}
+	return ok
 }

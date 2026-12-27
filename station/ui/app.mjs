@@ -17,8 +17,18 @@ const asset = (path) =>
 if (!embedded) pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
 Object.assign(labels, pageLabels, inboxLabels, transferLabels, counterLabels, phoneLabels, releaseLabels, monitorLabels);
 Object.assign(labels,{
+  syncHeading:['Shop status updates','షాపు ఆర్డర్ అప్‌డేట్లు'],
+  sync_review:['Inspect print','ప్రింట్ పరిశీలించండి'],
+  sync_ready:['Sheets checked','పేపర్లు తనిఖీ చేశారు'],
+  sync_collected:['Pickup PIN verified','పికప్ పిన్ సరిపోయింది'],
+  sync_synced:['Updated online','ఆన్‌లైన్‌లో మారింది'],
+  sync_sending:['Sending status…','స్థితి పంపుతున్నాం…'],
+  sync_delayed:['Waiting for the shop connection. Keep Station open.','షాపు కనెక్షన్ కోసం వేచి ఉన్నాం. స్టేషన్ తెరిచి ఉంచండి.'],
+  sync_retry:['Update pending. Retry the status or check the shop dashboard. Never print again to update an order.','స్థితి మారలేదు. మళ్లీ అప్‌డేట్ పంపండి లేదా షాపు డ్యాష్‌బోర్డ్ చూడండి. మళ్లీ ప్రింట్ చేయకండి.'],
+  sync_manual:['Check the shop dashboard and update the order there. Do not reprint.','షాపు డ్యాష్‌బోర్డ్‌లో ఆర్డర్ చూసి స్థితి మార్చండి. మళ్లీ ప్రింట్ చేయకండి.'],
+  retryStatus:['Retry status update','స్థితి మళ్లీ పంపండి'],
   payCheck:['Receipt recorded · payment will be checked again before printing','రసీదు నమోదైంది · ప్రింట్‌కు ముందు చెల్లింపు మళ్లీ తనిఖీ చేస్తాం'],
-  payReview:['Match the amount and order. Use the same connected printer. Inspect the paper before marking this job ready in the shop dashboard.','ధర, ఆర్డర్ సరిచూడండి. కనెక్ట్ చేసిన ప్రింటర్‌నే వాడండి. ప్రింట్ పరిశీలించాకే షాపు డ్యాష్‌బోర్డ్‌లో సిద్ధమైందని నమోదు చేయండి.'],
+  payReview:['Check the paper here. Station updates the shop after you confirm the sheets and again after the pickup PIN matches.','ఇక్కడే పేపర్లు తనిఖీ చేయండి. షీట్లు నిర్ధారించాక, పికప్ పిన్ సరిపోయాక షాపుకు స్థితి పంపుతాం.'],
   paymentHeld:['No print sent. Check the payment key, printer and shop dashboard. If already marked Printing, inspect the queue and paper. Do not resubmit.','ప్రింట్ పంపలేదు. చెల్లింపు కీ, ప్రింటర్, డ్యాష్‌బోర్డ్ చూడండి. ప్రింటింగ్ అని ఉంటే క్యూ, పేపర్ పరిశీలించండి. మళ్లీ పంపకండి.'],
 });
 const search = new URLSearchParams(location.search);
@@ -46,7 +56,7 @@ const serverNow = () => Date.now() + clockOffset;
 const secretName = customer ? 'order-session' : 'station';
 let active = null,
   receipt = null,
-  orders = [],
+  orders = [],statusSync = [],
   taking = null,
   changing = false,
   polling = false,
@@ -439,7 +449,7 @@ async function refresh() {
 }
 function record() {
   report = {
-    station: 'PayNPrint 2.5',color,
+    station: 'PayNPrint 2.6',color,
     queueState: editorQueue?.state,
     checkedSheets: counted,
     order: active?.id,
@@ -498,6 +508,7 @@ async function run() {
     busy = false;
     record();
     update();
+    if (active?.protected && status==='submitted')paintPortal?.refreshOrders();
     if (active) await syncCounter();
   }
 }
@@ -692,8 +703,28 @@ async function invite() {
 $('launch').onclick = () => {
   setTimeout(invite, 0);
 };
+function drawStatusSync(){
+  const panel=$('statusSync');
+  panel.hidden=!statusSync.length;
+  panel.replaceChildren();
+  if(!statusSync.length)return;
+  node(panel,'strong',t('syncHeading'));
+  for(const item of [...statusSync].reverse()){
+    const row=node(panel,'div','','syncRow');
+    row.dataset.state=item.status;
+    node(row,'b',item.ref+' · '+t('sync_'+item.event));
+    node(row,'span',t('sync_'+item.status));
+    if(item.status==='retry')action(row,'retryStatus',async()=>{
+      if(changing||busy)return;
+      try{await callCounter('resync',{id:item.ref});}
+      catch{notice='sync_manual';drawQueue();}
+      await syncCounter();
+    });
+  }
+}
 function drawQueue() {
   if (!local) return;
+  drawStatusSync();
   $('jobs').replaceChildren();
   $('queueSize').textContent = orders.length;
   $('emptyDesk').textContent = t(orders.length ? 'deskNote' : 'noneYet');
@@ -836,6 +867,13 @@ async function syncCounter() {
     const result = await callCounter(local ? 'list' : 'status');
     if (generation !== before || busy || changing) return;
     if (local) {
+      if(JSON.stringify(result.statusSync||[])!==JSON.stringify(statusSync)){
+        const fresh=(result.statusSync||[]).some(item=>item.status==='synced'&&
+          !statusSync.some(prev=>prev.ref===item.ref&&prev.event===item.event&&prev.status==='synced'));
+        statusSync=result.statusSync||[];
+        drawStatusSync();
+        if(fresh)paintPortal?.refreshOrders();
+      }
       if (status === 'submitted') {
         const current = active ? result.orders.find((row) => row.id === active.id) : null;
         if (active && !current) clearJob();

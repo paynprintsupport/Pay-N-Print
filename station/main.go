@@ -304,6 +304,7 @@ func (s *Station) api(w http.ResponseWriter, r *http.Request) {
 			d, status = s.check(p)
 			if status != "ready" || r.Context().Err() != nil || !s.now().Before(queued.expires) {
 				queued.finish("review", s.now())
+				s.recordProgress(queued, "review")
 				fail(w, 409, "review")
 				return
 			}
@@ -315,6 +316,9 @@ func (s *Station) api(w http.ResponseWriter, r *http.Request) {
 	title := spoolTitle()
 	job, err := s.OS.Print(d, p, data, title)
 	if err != nil || job <= 0 {
+		if queued != nil {
+			s.recordProgress(queued, "review")
+		}
 		fail(w, 500, "review")
 		return
 	}
@@ -383,7 +387,7 @@ func main() {
 	os.Unsetenv("PNP_STATION_TOKEN")
 	url := "http://" + s.Host + "/#" + s.Key
 	server := http.Server{Handler: s.handler(), ReadHeaderTimeout: 6 * time.Second, ReadTimeout: 45 * time.Second, IdleTimeout: 45 * time.Second, MaxHeaderBytes: 16384}
-	fmt.Println("PayNPrint  |  Windows print station  |  2.5 pilot")
+	fmt.Println("PayNPrint  |  Windows print station  |  2.6 pilot")
 	fmt.Println("Phone access starts off. Keep this window open. Press Ctrl+C to exit when the printer is idle.")
 	fmt.Println("If the browser does not open, paste this private address into Edge on this computer:")
 	fmt.Println(url)
