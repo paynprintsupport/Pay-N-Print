@@ -1,3 +1,4 @@
+import { transferPanel, transferLabels } from './transfer.mjs';
 import { monitorLabels, canInspect, paintMonitor, checkSheets } from './monitor.mjs';
 import { releaseLabels } from './release-labels.mjs';
 import { phoneLabels, phonePanel, pairPhone, phonePayload } from './phone.mjs';
@@ -10,7 +11,7 @@ const embedded = document.documentElement.hasAttribute('data-offline');
 const asset = (path) =>
   embedded ? 'https://offline.invalid/' + path : new URL(path, import.meta.url).href;
 if (!embedded) pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
-Object.assign(labels, counterLabels, phoneLabels, releaseLabels, monitorLabels);
+Object.assign(labels, transferLabels, counterLabels, phoneLabels, releaseLabels, monitorLabels);
 const search = new URLSearchParams(location.search);
 const practice = embedded || search.has('demo') || location.protocol === 'file:';
 const phone = !practice && search.has('phone') && location.protocol === 'http:';
@@ -81,6 +82,20 @@ let queues = [],
 let timeout = 0;
 const t = (k) => labels[k][Number(telugu)];
 const quote = () => lineQuote(pages, copies, 'A4', duplex ? 'double' : 'single');
+const updateTransfer = transferPanel({
+  t,
+  hidden: phone,
+  canUse: () => !busy && !changing && !active && !receipt && !terminal && !approval && !ticket,
+  read: () => ({ pages, copies, duplex, pixels }),
+  apply(job) {
+    clearJob();
+    ({ pages, copies, duplex, pixels } = job);
+    $('filename').textContent = job.ref + '.pnp';
+    invalidate();
+    status = 'importedJob';
+    showPage(0);
+  },
+});
 function language() {
   document.documentElement.lang = telugu ? 'te' : 'en';
   document.title = 'PayNPrint · ' + t('title');
@@ -126,6 +141,7 @@ function language() {
   update();
 }
 function update() {
+  updateTransfer();
   const printer = queues.find((d) => d.id === selected);
   $('printer').replaceChildren(
     new Option(t(queues.length ? 'select' : 'noDevice'), ''),
@@ -166,7 +182,7 @@ function update() {
   $('empty').hidden = !!pages;
   $('zoom').disabled = busy || !pages;
   $('message').textContent = t(status).replace('%', String(job));
-  $('message').dataset.tone = ['ready', 'verified', 'submitted', 'simulated'].includes(status)
+  $('message').dataset.tone = ['ready', 'verified', 'submitted', 'simulated', 'importedJob'].includes(status)
     ? 'good'
     : [
           'empty',
@@ -369,7 +385,7 @@ async function refresh() {
 }
 function record() {
   report = {
-    station: 'PayNPrint 1.4',
+    station: 'PayNPrint 1.6',
     queueState: editorQueue?.state,
     checkedSheets: counted,
     order: active?.id,
@@ -515,7 +531,7 @@ function summary(o) {
     'A4',
     o.pages + ' × ' + o.copies,
     t(o.duplex ? 'two' : 'one'),
-    q.sheets + ' ' + t('sheets'),
+    q.sheets + ' ' + t(q.sheets === 1 ? 'sheet' : 'sheets'),
     t('estimate') + ' ₹' + q.amount / 100,
   ].join(' · ');
 }

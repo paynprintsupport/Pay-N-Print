@@ -4,6 +4,16 @@
 
 A supervised A4 test for an installed Canon MF4150 / MF4100 series Windows driver. Use the sample before trying other test PDFs. The web preview has no printer connection. The desktop process uses the same estimate as the web calculator and can accept test orders from a local tab or a paired test phone. It works independently of the Firebase pilot, cloud orders and payments.
 
+## Take a sample from the website to Windows
+
+1. In the [Print ATM demo](https://www.paynprint.shop/demo), choose the three-page sample, two copies and both sides. Choose **Save for Windows**. Copy the file opening code before closing the dialog, then download the .pnp file.
+2. Open **PayNPrint Station 1.6** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
+3. For a paperless pickup test, open the file in the offline demo or the station's customer tab and submit the test order. The six-digit pickup code is separate from the file opening code.
+
+Use sample documents. Keep the file and code separate. Anyone with both can read the page images. The browser does not save the opening code for recovery. Clear the clipboard and remove downloaded copies after testing. The same file can be reopened. Check the queue before submitting again.
+
+A .pnp file carries grayscale images and A4 settings. It omits the original PDF, filename, printer, price, pickup code and payment status. The receiver calculates the estimate and requires review. This is a manual file transfer, independent of the online payment pilot. No public page submits a job to Windows.
+
 ## Try a paper-out alert with the printer disconnected
 
 Open the standalone demo in Edge or Chrome or visit `/station/index.html?demo` in a preview. Choose **Try 3 pages · 2 copies · both sides**, **Send test order · ₹0** and **Practice paper refill**. Note the six digits. Choose **Simulate refill**. After the mock job continues, choose **Check test sheets** and enter **4**. Each copy has two sheets. Page 3 has a blank back. Try an incorrect count first to see the check. Finish with **Confirm pickup** and the six digits. The drill never invokes the driver or takes payment.
@@ -57,7 +67,7 @@ Open the customer screen from the station tab. It receives an expiring, random i
 
 The station holds up to eight active orders with 20 source pages combined. Unused links last 15 minutes. Active orders expire 30 minutes after creation or their latest state transition. The station clears queued raster data on submission, simulation, cancellation and expiry. It retains the final receipt for five minutes so the customer can see the result. A background task removes expired objects every 15 seconds when the station is idle. Restarting ends all sessions. The station cannot cancel jobs already in the Windows spooler.
 
-The browser-only practice screen is at /station/index.html?demo in previews. Run npm run station:offline to build offline/PayNPrint-Pickup-Demo.html for disconnected use. The v1.4 ZIP names the same file PayNPrint-Queue-Demo-v1.4.html. The standalone version bundles PDF.js, its local rendering support and the sample sheet. It uses an in-page PDF worker fallback and disables network connections. Its simulated pickup code is for practice only.
+The browser-only practice screen is at /station/index.html?demo in previews. Run npm run station:offline to build offline/PayNPrint-Pickup-Demo.html for disconnected use. The v1.6 ZIP names the same file PayNPrint-Transfer-Demo-v1.6.html. The standalone version bundles PDF.js, its local rendering support and the sample sheet. It uses an in-page PDF worker fallback and disables network connections. Its simulated pickup code is for practice only.
 
 ## Build on Windows 11 x64
 

@@ -1,9 +1,35 @@
-PayNPrint  /  Windows 11 x64  /  Print Station 1.4 pilot
+PayNPrint  /  Windows 11 x64  /  Print Station 1.6 pilot
 Canon imageCLASS MF4150  •  English + తెలుగు
+
+వెబ్‌సైట్ నుంచి PCకి  /  Website to Windows  •  ₹0
+
+https://www.paynprint.shop/demo
+
+1. 3 పేజీల పరీక్ష ఎంచుకుని “Windows కోసం సేవ్” నొక్కండి.
+2. కోడ్ కాపీ చేసి వేరుగా ఉంచండి. .pnp ఫైల్ డౌన్‌లోడ్ చేయండి.
+3. ZIP ఫైల్‌ను Extract All చేసి PayNPrint-Transfer-Demo-v1.6.html తెరవండి.
+   తెలుగు ఎంచుకోండి. “.pnp ఫైల్ తెరవండి” నొక్కి ఆ ఫైల్ ఎంచుకోండి.
+   కోడ్ ఇచ్చి “పేజీలు చూడండి” నొక్కండి. 4 షీట్లు, ₹12 అంచనా చూడండి.
+4. ఫైల్, కోడ్ రెండూ ఉన్నవారు పేజీలు చూడగలరు. కోడ్ పోతే మళ్లీ సేవ్ చేయండి.
+   ఇది చెల్లింపు రుజువు కాదు. పికప్ కోడ్ వేరు. నమూనాలతోనే ప్రయత్నించండి.
+
+1. Choose the three-page duplex sample. Select Save for Windows.
+2. Copy the opening code before closing the window. Download the .pnp file.
+3. Extract the ZIP. Open PayNPrint-Transfer-Demo-v1.6.html in Chrome or Edge.
+   Choose Open .pnp file. Select the file, paste the code and click Open preview.
+   Check 3 pages, 2 copies, both sides, 4 A4 sheets and the ₹12 sample estimate.
+4. Keep the code separate. Anyone with both can see the pages. Save a new
+   file if you lose the code. Delete test downloads and clear the clipboard
+   when finished. This file cannot prove payment. The pickup code is separate.
+
+The Windows station also opens the file. Use the local customer tab for a
+paperless trial with staff release. Only confirm an actual print on a
+supervised Windows PC if you intend to use paper. This executable is unsigned.
+No Windows or Canon hardware was available for testing this build.
 
 మొదట ఈ నమూనా ప్రయత్నించండి  /  Start here  •  ₹0
 
-ZIP ఫైల్‌ను Extract All చేయండి. PayNPrint-Queue-Demo-v1.4.html
+ZIP ఫైల్‌ను Extract All చేయండి. PayNPrint-Transfer-Demo-v1.6.html
 ఫైల్‌ను Edge లేదా Chromeలో తెరిచి తెలుగు ఎంచుకోండి.
 ఈ పరీక్షలో డబ్బు, కాగితం వాడరు. ప్రింటర్ అవసరం లేదు.
 
@@ -15,7 +41,7 @@ ZIP ఫైల్‌ను Extract All చేయండి. PayNPrint-Queue-Demo-v
    4 నమోదు చేసి నమూనా లెక్క నిర్ధారించండి నొక్కండి.
 4. డెలివరీ నిర్ధారించండి నొక్కి ఆరు అంకెల కోడ్ ఇవ్వండి.
 
-Extract all files. Open PayNPrint-Queue-Demo-v1.4.html in Edge or Chrome.
+Extract all files. Open PayNPrint-Transfer-Demo-v1.6.html in Edge or Chrome.
 This offline exercise uses no money, paper or printer.
 
 1. Choose Try 3 pages · 2 copies · both sides. Choose Send test order · ₹0.
@@ -44,12 +70,12 @@ local order does not stop Windows printing. Check the queue first.
 
 మరో నమూనా పరీక్ష  /  Practice starting a job as the customer
 
-ZIP ఫైల్‌ను Extract All చేసి PayNPrint-Queue-Demo-v1.4.html తెరవండి.
+ZIP ఫైల్‌ను Extract All చేసి PayNPrint-Transfer-Demo-v1.6.html తెరవండి.
 తెలుగు ఎంచుకోండి. టెస్ట్ ఆర్డర్ పంపండి · ₹0 నొక్కి ఆరు అంకెల కోడ్ చూడండి.
 కస్టమర్ ప్రింట్ పరీక్ష → రెండు నిమిషాల్లో టెస్ట్ ప్రింట్ ప్రారంభించండి →
 డెలివరీ నిర్ధారించండి నొక్కి ఆ కోడ్ నమోదు చేయండి. డబ్బు, కాగితం అవసరం లేదు.
 
-Extract the ZIP. Open PayNPrint-Queue-Demo-v1.4.html in Edge or Chrome.
+Extract the ZIP. Open PayNPrint-Transfer-Demo-v1.6.html in Edge or Chrome.
 Choose Send test order · ₹0. Note the six digits. Select Practice customer
 release, then Release test print within two minutes. Choose Confirm pickup
 and enter all six digits. This file works offline and never uses a printer.

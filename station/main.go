@@ -318,7 +318,7 @@ func main() {
 	s := &Station{Host: listener.Addr().String(), Key: nonce(), OS: native{}, now: time.Now}
 	url := "http://" + s.Host + "/#" + s.Key
 	server := http.Server{Handler: s.handler(), ReadHeaderTimeout: 6 * time.Second, ReadTimeout: 45 * time.Second, IdleTimeout: 45 * time.Second, MaxHeaderBytes: 16384}
-	fmt.Println("PayNPrint  |  Windows print station  |  1.4 pilot")
+	fmt.Println("PayNPrint  |  Windows print station  |  1.6 pilot")
 	fmt.Println("Phone access starts off. Keep this window open. Press Ctrl+C to exit when the printer is idle.")
 	fmt.Println("If the browser does not open, paste this private address into Edge on this computer:")
 	fmt.Println(url)
