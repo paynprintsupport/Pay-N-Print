@@ -11,19 +11,20 @@ import { lineQuote } from './pricing.mjs';
 import * as pdfjs from './pdf.mjs';
 const $ = (id) => document.getElementById(id);
 
-// Public, browser-only version of the v2.0 exercise. No station connection.
+// Public, browser-only version of the v2.1 exercise. No station connection.
 const asset = (path) => new URL(path, import.meta.url).href;
 pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
 Object.assign(labels, pageLabels, inboxLabels, transferLabels, counterLabels, releaseLabels, monitorLabels, paymentLabels, {
   title: ['Print tool', 'ప్రింట్ టూల్'],
   intro: [
-    'Preview your files, then open the print dialog or save an A4 PDF. Your files stay on this device.',
-    'ఫైళ్లు సరిచూసి ప్రింట్ డైలాగ్ తెరవండి లేదా A4 PDFగా సేవ్ చేయండి. ఫైళ్లు మీ పరికరంలోనే ఉంటాయి.',
+    'Choose a printer in your phone or computer’s print dialog. USB, Wi-Fi and shared printers are supported through your device.',
+    'మీ ఫోన్ లేదా కంప్యూటర్‌లో సెటప్ చేసిన ప్రింటర్‌ను ప్రింట్ డైలాగ్‌లో ఎంచుకోండి. USB, Wi-Fi, నెట్‌వర్క్ ప్రింటర్లు వాడవచ్చు.',
   ],
   backHome: ['Calculator', 'కాలిక్యులేటర్'],
   duplexSample: ['Try 3 pages · 2 copies · both sides', '3 పేజీల పరీక్ష · 2 కాపీలు · రెండు వైపులా'],
   sendOrder: ['Start demo order · ₹0', 'డెమో ఆర్డర్ ప్రారంభించండి · ₹0'],
   web: ['On this device', 'ఈ పరికరంలో'],
+  sheets: ['Sheets', 'షీట్లు'],
   receipt: ['Demo ticket', 'డెమో టికెట్'],
   trySend: [
     'The demo order is for practice and sends nothing to a printer.',
@@ -64,7 +65,8 @@ const W = 1600,
 const ctx = $('preview').getContext('2d', { alpha: false });
 const zoom = $('big').getContext('2d', { alpha: false });
 const t = (k) => labels[k][Number(telugu)];
-const quote = () => lineQuote(pages, copies, 'A4', duplex ? 'double' : 'single');
+const pricedMedia = () => ['A4','Letter','Legal'].includes($('media').value)?$('media').value:'A4';
+const quote = () => lineQuote(pages, copies, pricedMedia(), duplex ? 'double' : 'single');
 const editorTools = {
   t,
   hidden: false,
@@ -120,6 +122,7 @@ function update() {
   $('sides').textContent = q.impressions || '–';
   $('sheets').textContent = q.sheets || '–';
   $('estimate').textContent = pages ? '₹' + q.amount / 100 : '–';
+  $('rateLabel').textContent=pricedMedia()+' · '+t('estimate');
   $('back').disabled = busy || index === 0;
   $('next').disabled = busy || index + 1 >= pages;
   $('page').textContent = pages ? index + 1 + ' / ' + pages : '–';
@@ -133,7 +136,10 @@ function update() {
 function invalidate() {
   status = pages ? 'demo' : 'empty';
 }
+$('media').addEventListener('change',update);
 function clearJob() {
+  $('media').value='A4';
+  $('otherSize').hidden=true;
   pageTools.reset();
   if (pixels) pixels.fill(0);
   pixels = null;
@@ -169,6 +175,7 @@ async function loadDocument(file, fixture = false, settings = {}) {
   let task;
   const scratch = document.createElement('canvas');
   try {
+    if(['A4','Letter','Legal'].includes(settings.paper))$('media').value=settings.paper;
     if (Array.isArray(file)) file = await prepareFiles(file,asset,()=>import('./writer.mjs'));
     if (file?.size > 10 * 1024 * 1024) throw Error('tooLarge');
     const data = new Uint8Array(
@@ -559,7 +566,7 @@ async function openFromCalculator(name) {
     if (!(job?.file instanceof File) || !Number.isInteger(job.copies) ||
         job.copies < 1 || job.copies > 3 || typeof job.duplex !== 'boolean') throw Error();
     busy = false;
-    await loadDocument(job.file, false, {copies:job.copies, duplex:job.duplex});
+    await loadDocument(job.file, false, {copies:job.copies, duplex:job.duplex,paper:job.paper});
   } catch {
     busy = false;
     status = 'handoffFailed';

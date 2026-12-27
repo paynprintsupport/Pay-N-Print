@@ -1,9 +1,37 @@
 # PayNPrint Web · Calculator and Print ATM demo
 
+## Printing with different printers  /  వివిధ ప్రింటర్ల వాడకం
+
+The online print tool and offline HTML use the system print dialog. Choose a
+printer already set up on your phone or computer, including USB, Wi-Fi and
+shared printers. Start with the test page. Select Print or save PDF, choose
+your paper size and select Open print dialog. Confirm the correct device,
+matching paper, one copy and the intended one-sided or two-sided setting.
+All requested copies are already included. Use the preview to check the
+margins and orientation. The driver may override the chosen paper. If a
+device ignores the size, download the A4 PDF and select Fit in a PDF reader.
+
+The Windows station has no brand or model list. It checks the selected
+printer and its Windows graphics driver before requesting approval.
+The native station uses grayscale A4 with optional long-edge duplex. It
+does not drive a printer that only accepts text or printer-specific raw
+commands. The browser paper setting changes the output scale only.
+Pickup passes and downloaded copies retain their A4 format. A printer
+must support the selected paper and print options. Test each real model
+with one sheet before processing jobs. No print is triggered by login.
+
+మీ ఫోన్ లేదా కంప్యూటర్‌లో ముందుగా ప్రింటర్ సెటప్ చేయండి. ప్రింట్ టూల్‌లో టెస్ట్
+పేజీతో మొదలుపెట్టండి. ప్రింట్ / PDF సేవ్ నొక్కి పేపర్ సైజు ఎంచుకోండి.
+ప్రింట్ డైలాగ్‌లో ప్రింటర్ పేరు, పేపర్ సైజు సరిచూడండి. కాపీలన్నీ ఇంతకుముందే
+లెక్కించాం కనుక డైలాగ్‌లో కాపీలు 1 ఉంచండి. రెండు వైపులా ప్రింట్ సదుపాయం
+ఉంటేనే ఆ ఎంపిక వాడండి. ముందుగా ఒక్క షీట్‌పై పరీక్షించండి.
+Windows స్టేషన్ నేరుగా నలుపు తెలుపు A4 పనులకు మాత్రమే. వేరే పేపర్‌కు
+వెబ్ లేదా ఆఫ్‌లైన్ టూల్ వాడండి. PDF డౌన్‌లోడ్ చేస్తే అది A4లోనే ఉంటుంది.
+
 ## Documents and photos  /  డాక్యుమెంట్లు, ఫొటోలు
 
-On the website use **Print or save A4** after checking the preview. Select
-**Open print dialog** to print manually. Confirm A4, one copy (the prepared
+On the website use **Print or save PDF** after checking the preview. Select
+**Open print dialog** to print manually. Confirm the chosen paper, one copy (the prepared
 pages include all copies) and the appropriate duplex setting in the browser.
 The browser cannot report whether paper actually came out. Update each shop
 status manually. In the shop dashboard, use **Add order → Files** for local
@@ -46,7 +74,7 @@ are replaced first. Estimates are examples. There is no payment collection.
 2. Download the .pnp file, copy its long opening code and save the private PNG.
    Give the file and opening code separately to trusted staff. Keep the six-digit
    pickup code to yourself until collection. Close the dialog on a shared device.
-3. In Station 2.0 on the operator PC select Open .pnp file. Enter the long code,
+3. In Station 2.1 on the operator PC select Open .pnp file. Enter the long code,
    check the reference and settings, then choose Add to counter queue.
 4. Select Review pages, then Simulate print for a paperless test. Confirm pickup
    using the six digits on the private pass. Remove the downloaded test files.
@@ -66,7 +94,7 @@ Save for Windows still makes the older preview file without a pickup code.
 
 ## Select pages  /  పేజీలు ఎంచుకోండి
 
-On the calculator, choose your files and open the A4 preview. Keep the tab open until the file appears in the new tab. The transfer uses a one-time same-origin browser channel. No file is uploaded.
+On the calculator, choose your files and select Preview and print. Keep the tab open until the file appears in the new tab. The transfer uses a one-time same-origin browser channel. No file is uploaded.
 
 Read the file limits above. PDFs may contain up to 1,000 pages. Try 2, 4-6 for pages 2, 4, 5 and 6.
 Review the preview. Use up to 3 copies and 10 printed sides including copies.
@@ -85,7 +113,7 @@ A4 PDF డౌన్‌లోడ్ చేస్తే పాస్‌వర్�
 
 PDF పేజీల సంఖ్య, కాపీలు, పేపర్ సైజు ఆధారంగా ప్రింట్ ఖర్చు లెక్కించవచ్చు. ఫైల్ మీ పరికరంలోనే ఉంటుంది. ధరలు నమూనా కోసం మాత్రమే. ఆర్డర్లు, చెల్లింపులు, ఆటోమేటిక్ ప్రింటింగ్ అందుబాటులో లేవు.
 
-The public Telugu and English calculator counts PDF pages in the browser. It uses sample black-and-white rates. Two-sided estimates round up the sheet count for each copy. The default build accepts no online orders, payments or PDF uploads.
+The public Telugu and English calculator counts pages locally for supported formats. It uses sample black-and-white rates. Two-sided estimates round up the sheet count for each copy. The default build accepts no online orders, payments or PDF uploads.
 
 ## Public Print ATM demo
 
@@ -104,7 +132,7 @@ Open the [English sample](https://www.paynprint.shop/demo?lang=en&inbox=1) or [�
 ## Take a sample from the website to Windows
 
 1. In the [Print ATM demo](https://www.paynprint.shop/demo), choose the three-page sample, two copies and both sides. Choose **Save for Windows**. Copy the file opening code before closing the dialog, then download the .pnp file.
-2. Open **PayNPrint Station 2.0** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
+2. Open **PayNPrint Station 2.1** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
 3. For a paperless pickup test, open the file in the offline demo or the station's customer tab and submit the test order. The six-digit pickup code is separate from the file opening code.
 
 Use sample documents. Keep the file and code separate. Anyone with both can read the page images. The browser does not save the opening code for recovery. Clear the clipboard and remove downloaded copies after testing. The same file can be reopened. Check the queue before submitting again.

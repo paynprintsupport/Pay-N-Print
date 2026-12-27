@@ -128,16 +128,32 @@ function clear(){
   $('save').hidden=true;
   $('access').reset();$('sheet').close();
 }
+// The cookie is shared between tabs. Clear the previous dashboard in every
+// other open tab on account changes. No identity or credentials go in storage.
+let accountEpoch=0;
+const sessionSignal='pnp.shop.session-change';
+function changedAccount(){
+  try{localStorage.setItem(sessionSignal,crypto.randomUUID());}catch{}
+}
+window.addEventListener('storage',event=>{
+  if(event.key!==sessionSignal)return;
+  ++accountEpoch;
+  clear();
+  loading=false;
+  render();
+  notify('expired');
+});
 async function request(action,fields={}){
   if(busy)return;
   lock(true);notify();
-  const initial=loading;
+  const initial=loading,epoch=accountEpoch;
   const body={action,...fields};
   if(shop)Object.assign(body,{id:shop.id,revision:shop.revision});
   try{
     const res=await fetch('/api/shops',{method:'POST',cache:'no-store',
       headers:{'Content-Type':'application/json','X-PnP-Shop':'1'},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
     const data=await res.json();
+    if(epoch!==accountEpoch)return;
     if(!res.ok){
       if(data.error==='expired'||data.error==='changed'){
         if(data.error==='expired'||action==='list')clear();
@@ -146,10 +162,10 @@ async function request(action,fields={}){
       if(!(initial&&data.error==='expired'))notify(data.error==='login'?'badLogin':data.error||'unavailable');
       return;
     }
-    if(action==='logout'){clear();return;}
+    if(action==='logout'){clear();changedAccount();return;}
     shop=data;
     if(action==='register'||action==='login'){
-      $('access').reset();$('save').hidden=action!=='register';
+      changedAccount();$('access').reset();$('save').hidden=action!=='register';
     }
     if(action==='add'){historyView=false;$('sheet').close();}
   }catch{notify('unavailable');}
@@ -212,6 +228,7 @@ $('documents').onsubmit=async e=>{
   e.preventDefault();
   if(busy)return;
   notify();lock(true);
+  const epoch=accountEpoch;
   try{
     const {prepareFiles}=await import('/demo/formats.mjs');
     const writer=()=>import('/demo/writer.mjs');
@@ -221,6 +238,7 @@ $('documents').onsubmit=async e=>{
     const doc=await PDFDocument.load(await file.arrayBuffer(),{updateMetadata:false,throwOnInvalidObject:true});
     const count=doc.getPageCount();
     if(count<1||count>1000)throw Error();
+    if(epoch!==accountEpoch||!$('sheet').open)return;
     localFile=file;
     $('pages').value=count;
     $('pages').disabled=true;
@@ -260,6 +278,7 @@ $('import').onsubmit=async e=>{
   try{
     const job=await unpackJob($('pass').files[0],$('code').value);
     job.pixels.fill(0);
+    if(!$('sheet').open)return;
     if(!job.verifier||!/^PN-[A-F0-9]{12}$/.test(job.ref))throw Error();
     $('import').reset();$('import').hidden=true;
     $('pages').value=job.pages;$('copies').value=job.copies;

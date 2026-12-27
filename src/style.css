@@ -139,3 +139,10 @@ dialog::backdrop{background:#08193577;backdrop-filter:blur(4px)}
 @media(max-width:820px){nav{gap:10px}#shopLink{font-size:13px;padding:7px 9px}}
 @media(max-width:560px){nav.wrap{flex-wrap:wrap;height:auto;padding:10px 0;justify-content:space-between;gap:8px}nav .logo{min-width:51%}#shopLink{margin-left:auto}nav #rates{margin-right:auto}#saved span{position:static;clip-path:none;height:auto;width:auto}}
 @media print{#shopLink{display:none}}
+
+.printerHelp{display:flex;align-items:center;gap:16px;padding:18px 23px;margin:20px 0 0;border:1px solid #d8e3f7;background:white;border-radius:20px}
+.printerHelp .symbol{color:#174be8;background:#edf3ff;width:45px;height:45px;display:grid;place-items:center;flex-shrink:0;border-radius:14px}
+.printerHelp h2{font-size:18px;margin:0 0 5px}
+.printerHelp p{margin:0;font-size:14px;color:#4b6082;line-height:1.65}
+.printerHelp .demoButton{margin-left:auto;flex-shrink:0}
+@media(max-width:760px){.printerHelp{display:grid;grid-template-columns:36px 1fr;gap:10px 12px;margin-top:14px;padding:16px}.printerHelp .symbol{width:36px;height:36px;align-self:start}.printerHelp .demoButton{grid-column:1/-1;width:100%;justify-content:center}.printerHelp h2{font-size:17px}.printerHelp p{font-size:13px}}

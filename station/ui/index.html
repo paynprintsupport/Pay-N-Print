@@ -111,7 +111,7 @@
           <div class="counts">
             <div><small data-i="sides">Printed sides</small><b id="sides">–</b></div>
             <div><small data-i="sheets">A4 sheets</small><b id="sheets">–</b></div>
-            <div><small data-i="estimate">Estimate</small><b id="estimate">–</b></div>
+            <div><small id="rateLabel" data-i="estimate">Estimate</small><b id="estimate">–</b></div>
           </div>
           <button id="downloadA4" hidden type="button">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5"/></svg>
@@ -152,7 +152,7 @@
           </div>
         </section>
       </div>
-      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 2.0</span></footer>
+      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 2.1</span></footer>
     </main>
     <dialog id="inboxDialog" aria-labelledby="inboxTitle">
       <div class="inboxHeader">
@@ -200,6 +200,19 @@
       <p id="fileBlank" data-i="fileBlank"></p>
       <p id="fileNote" data-i="fileNote"></p>
       <div id="fileStatus" role="status"></div>
+      <section id="paperSettings" hidden>
+        <label for="media" data-i="printSize"></label>
+        <select id="media">
+          <option>A4</option><option>Letter</option><option>Legal</option><option>A3</option><option>A5</option><option>A6</option>
+          <option value="4x6">4 × 6 in</option><option value="5x7">5 × 7 in</option>
+          <option value="custom" data-i="customSize"></option>
+        </select>
+        <div id="otherSize" hidden>
+          <label><span data-i="widthMM"></span><input type="number" id="mediaWidth" min="40" max="1200" step="0.1" value="210" required></label>
+          <label><span data-i="heightMM"></span><input type="number" id="mediaHeight" min="40" max="1200" step="0.1" value="297" required></label>
+        </div>
+        <small data-i="printerHint"></small>
+      </section>
       <button type="button" id="manualPrint" class="primary" data-i="manualPrint" hidden></button>
       <a id="pdfSave" download="PayNPrint-A4.pdf" data-i="exportA4" hidden></a>
       <button id="pdfClose" class="link" type="button" data-i="close"></button>
