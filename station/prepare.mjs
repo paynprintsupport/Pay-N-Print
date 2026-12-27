@@ -1,5 +1,5 @@
 import {buildFormats} from './build-formats.mjs';
-import { mkdirSync, cpSync, copyFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, mkdirSync, cpSync, copyFileSync, rmSync, writeFileSync } from 'node:fs';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
@@ -116,3 +116,7 @@ for (let i = 1; i <= 3; i++) {
   label('PAGE   ' + i + '   OF   3', 464, 70, 10, true);
 }
 writeFileSync(join(web, 'duplex.pdf'), await sample.save());
+
+const qr = readFileSync(join(root,'node_modules/qrcode-generator/qrcode.js'),'utf8');
+writeFileSync(join(web,'qrcode.mjs'),qr.split('(function (factory) {')[0]+'\nexport default qrcode;\n');
+copyFileSync(join(here,'qr-license.txt'),join(web,'qr-license.txt'));

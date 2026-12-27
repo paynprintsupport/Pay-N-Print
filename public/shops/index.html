@@ -12,6 +12,7 @@
 <body>
 <header><nav class="wrap">
   <a class="logo" href="/"><img width="33" height="33" src="/icon.svg" alt="">Pay<span>N</span>Print</a>
+  <a href="/admin" id="admin" data-i="admin"></a>
   <a id="tool" href="/demo" data-i="tool"></a>
   <button id="lang">English</button>
   <button id="out" hidden data-i="out"></button>
@@ -51,6 +52,28 @@
     </div>
     <p id="save" data-i="save" hidden></p>
     <section id="stats"></section>
+    <div class="card" id="account">
+      <div class="row"><b id="planInfo"></b><button id="csv" data-i="csv"></button></div>
+      <details id="publish">
+        <summary data-i="publish"></summary>
+        <p class="muted" data-i="publicNote"></p>
+        <form id="settings">
+          <label><span data-i="slug"></span><input required id="slug" minlength="3" maxlength="32" pattern="[a-z][a-z0-9\-]{1,30}[a-z0-9]" placeholder="srisailam-print" autocapitalize="off"></label>
+          <label><span data-i="rate"></span><input id="rate" type="number" min="0.50" step="0.01" max="200" required></label>
+          <button data-i="publishSave" class="primary"></button>
+        </form>
+        <div id="publicLink" hidden>
+          <img id="qr" alt="Shop QR" width="177" height="177">
+          <div><a id="url" target="_blank" rel="noreferrer noopener"></a><p><a id="qrSave" data-i="qrSave"></a></p></div>
+        </div>
+      </details>
+      <details><summary data-i="connect"></summary>
+        <p class="muted" data-i="pairHint"></p>
+        <div class="row"><button id="pair" data-i="pair"></button><button id="unpair" data-i="unpair"></button></div>
+        <input id="link" readonly hidden aria-label="Station key">
+        <button id="copyKey" hidden data-i="copyKey"></button>
+      </details>
+    </div>
     <div class="card queue">
       <div class="row">
         <h2 data-i="orders"></h2>

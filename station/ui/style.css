@@ -1354,3 +1354,12 @@ html[lang='te'] p {
 #otherSize label{min-width:0}
 #driver.problem{color:#a64319}
 .pdfTool{max-height:90dvh;overflow:auto}
+.outlet #run,.outlet #delay,.outlet .bottom,.outlet #inboxStart,.outlet #pack,.outlet #unpack,.outlet #downloadA4{display:none!important}
+.outlet #makePass{grid-column:1/-1;background:#154bdf;color:#fff}
+#tracking,#sendPanel:not(:empty){background:#edf5ff;padding:16px;margin-bottom:16px;color:#13346c;border-radius:15px;overflow-wrap:anywhere}
+#tracking button,#sendPanel button{margin:6px 5px 4px 0}
+#sendPanel label{display:block;font-size:14px}
+#sendPanel input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+#sendPanel input[readonly],#tracking input{width:100%;font:inherit;padding:8px}
+.outlet .heading h1{overflow-wrap:anywhere}
+@media print{#tracking,#sendPanel{display:none!important}}

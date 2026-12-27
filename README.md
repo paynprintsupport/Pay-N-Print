@@ -1,5 +1,46 @@
 # PayNPrint Web · Calculator and Print ATM demo
 
+## PayNPrint 2.2  /  Shop network  /  షాపుల నిర్వహణ
+
+యజమాని కోసం https://www.paynprint.shop/admin
+మొదటిసారి మీ ప్రైవేట్ సెటప్ కోడ్‌తో పాస్‌వర్డ్ పెట్టండి.
+షాపు సిబ్బందికి ఈ కోడ్ లేదా అడ్మిన్ పాస్‌వర్డ్ ఇవ్వవద్దు.
+షాపుల ధరలు, అనుమతులు, గడువు, ఆర్డర్లు, వసూళ్లు, CSV ఇక్కడ చూడవచ్చు.
+
+ప్రతి షాపు https://www.paynprint.shop/shops లో విడిగా నమోదు చేసుకోవాలి.
+షాపు ఐడీ, పాస్‌వర్డ్ భద్రంగా ఉంచండి. ధర, శాశ్వత లింక్ పెట్టి QR డౌన్‌లోడ్ చేయండి.
+కస్టమర్ QR స్కాన్ చేసి పికప్ పాస్ తయారు చేసి ఆర్డర్ పంపాలి.
+2 MB లోపు ఎన్‌క్రిప్ట్ చేసిన .pnp పంపడం ఐచ్ఛికం. షాపులో 24 గంటలలోపు
+తెరిచి ఉన్న ఆర్డర్ నుంచి డౌన్‌లోడ్ చేయాలి. పెద్ద ఫైల్ కస్టమర్ విడిగా ఇవ్వాలి.
+ఫైల్ తెరవడానికి పొడవైన కోడ్ విడిగా తీసుకోండి. పికప్ పిన్ కస్టమర్ దగ్గరే ఉంచాలి.
+షాపు లాగిన్‌లో Windows స్టేషన్ కీ తీసుకుని ఆపరేటర్ కంప్యూటర్‌లో ఆన్‌లైన్
+షాపు డ్యాష్‌బోర్డ్ తెరిచి ఇవ్వండి. ఆర్డర్ నంబర్, ధర, కాపీలు సరిచూసుకోండి.
+చెల్లింపు నిజంగా అందిందో సరిచూసి మాత్రమే ప్రింట్‌కు అనుమతి ఇవ్వాలి.
+ఆర్డర్ స్థితిని షాపు లాగిన్‌లో విడిగా మార్చండి. నమూనా ఫైళ్లతో పరీక్షించండి.
+
+The owner activates the Super Admin account privately at /admin on www.paynprint.shop.
+Only the owner can list shops, pause access, change plans and expiry or view
+network reports. Save your password securely. There is no automatic recovery.
+Shop operators register separately at /shops. Keep the assigned ID and password.
+Publish a permanent shop link and price to get a QR. Use sample jobs only.
+
+At the shop link, select documents, make a pickup pass, save the PIN and the
+long opening code separately, then send the order. Save your private tracking link.
+An optional encrypted .pnp up to 2 MB is available to the shop for up to 24 hours
+while the order is open. Otherwise deliver the .pnp separately. Never share the
+pickup PIN or tracking link with staff. Give the long opening code separately
+only to a trusted operator. Neither the PIN nor the opening code is uploaded.
+
+On the operator PC, use Online shop dashboard to load open orders with the
+8-hour read-only station key created under Connect Windows Station in /shops.
+Only the key goes to www.paynprint.shop when you press Load. The screen clears
+after 15 minutes without refreshing. Disconnect and revoke the key after use.
+Download the .pnp in /shops, open it in the Station and match the reference,
+page count and copies before printing. Confirm the price in the shop dashboard.
+The local station uses a sample tariff. Avoid adding an online order twice.
+Confirm payment yourself. Approve the job on the operator PC, check physical
+output and update the online status separately. No automatic charge or refund.
+
 ## Printing with different printers  /  వివిధ ప్రింటర్ల వాడకం
 
 The online print tool and offline HTML use the system print dialog. Choose a
@@ -74,7 +115,7 @@ are replaced first. Estimates are examples. There is no payment collection.
 2. Download the .pnp file, copy its long opening code and save the private PNG.
    Give the file and opening code separately to trusted staff. Keep the six-digit
    pickup code to yourself until collection. Close the dialog on a shared device.
-3. In Station 2.1 on the operator PC select Open .pnp file. Enter the long code,
+3. In Station 2.2 on the operator PC select Open .pnp file. Enter the long code,
    check the reference and settings, then choose Add to counter queue.
 4. Select Review pages, then Simulate print for a paperless test. Confirm pickup
    using the six digits on the private pass. Remove the downloaded test files.
@@ -132,7 +173,7 @@ Open the [English sample](https://www.paynprint.shop/demo?lang=en&inbox=1) or [�
 ## Take a sample from the website to Windows
 
 1. In the [Print ATM demo](https://www.paynprint.shop/demo), choose the three-page sample, two copies and both sides. Choose **Save for Windows**. Copy the file opening code before closing the dialog, then download the .pnp file.
-2. Open **PayNPrint Station 2.1** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
+2. Open **PayNPrint Station 2.2** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
 3. For a paperless pickup test, open the file in the offline demo or the station's customer tab and submit the test order. The six-digit pickup code is separate from the file opening code.
 
 Use sample documents. Keep the file and code separate. Anyone with both can read the page images. The browser does not save the opening code for recovery. Clear the clipboard and remove downloaded copies after testing. The same file can be reopened. Check the queue before submitting again.

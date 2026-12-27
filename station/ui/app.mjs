@@ -11,7 +11,7 @@ import { lineQuote } from './pricing.mjs';
 import * as pdfjs from './pdf.mjs';
 const $ = (id) => document.getElementById(id);
 
-// Public, browser-only version of the v2.1 exercise. No station connection.
+// Public, browser-only version of the v2.2 exercise. No station connection.
 const asset = (path) => new URL(path, import.meta.url).href;
 pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
 Object.assign(labels, pageLabels, inboxLabels, transferLabels, counterLabels, releaseLabels, monitorLabels, paymentLabels, {
@@ -65,8 +65,12 @@ const W = 1600,
 const ctx = $('preview').getContext('2d', { alpha: false });
 const zoom = $('big').getContext('2d', { alpha: false });
 const t = (k) => labels[k][Number(telugu)];
-const pricedMedia = () => ['A4','Letter','Legal'].includes($('media').value)?$('media').value:'A4';
-const quote = () => lineQuote(pages, copies, pricedMedia(), duplex ? 'double' : 'single');
+const slug=/^\/([a-z][a-z0-9-]{1,30}[a-z0-9])\/?$/.exec(location.pathname)?.[1];
+const outlet=slug&&slug!=='demo' ? await (await import('./shop-order.mjs')).outlet(slug,()=>telugu) : null;
+if(outlet)labels.passWarning=['Pickup code only · Check order status separately','పికప్ పిన్ మాత్రమే · ఆర్డర్ స్థితి విడిగా చూడండి'];
+const pricedMedia =()=>outlet?'A4':normalMedia();
+const normalMedia = () => ['A4','Letter','Legal'].includes($('media').value)?$('media').value:'A4';
+const quote = () => lineQuote(pages, copies, pricedMedia(), duplex ? 'double' : 'single',outlet?{A4:outlet.rate}:undefined);
 const editorTools = {
   t,
   hidden: false,
@@ -75,7 +79,7 @@ const editorTools = {
 };
 const pageTools = pagePanel({ ...editorTools, load: loadDocument, phone: editorTools.hidden });
 const updateTransfer = transferPanel({
-  ...editorTools,
+  ...editorTools, outlet,
   apply(job) {
     clearJob();
     ({ pages, copies, duplex, pixels } = job);
@@ -107,6 +111,7 @@ function language() {
   document.querySelector('.heading p').textContent = t(receipt ? 'charge' : 'intro');
   drawReceipt();
   update();
+  outlet?.paint();
 }
 function update() {
   updateTransfer();
@@ -129,7 +134,7 @@ function update() {
   $('preview').hidden = !pages;
   $('empty').hidden = !!pages;
   $('zoom').disabled = busy || !pages;
-  $('message').textContent = t(status === 'demo' ? 'trySend' : status);
+  $('message').textContent = outlet&&status==='demo'?'':t(status === 'demo' ? 'trySend' : status);
   $('message').dataset.tone = ['tooLarge', 'badPdf'].includes(status) ? 'error' : '';
   $('delay').disabled = $('run').disabled = busy || !pages || !!receipt;
 }
@@ -251,7 +256,7 @@ $('lang').onclick = () => {
   try {
     localStorage.setItem('pnp.language', JSON.stringify(telugu ? 'te' : 'en'));
   } catch {}
-  history.replaceState(null, '', telugu ? '/demo?lang=te' : '/demo?lang=en');
+  history.replaceState(null, '', location.pathname+(telugu?'?lang=te':'?lang=en'));
   language();
 };
 $('choose').onclick = () => $('file').click();
@@ -577,15 +582,17 @@ async function openFromCalculator(name) {
   }
 }
 
-if (!handoff) try {
+if (!handoff&&!outlet) try {
   const saved = restore(sessionStorage.getItem(key));
   if (saved) receipt = { order: saved, pin: '' };
   else sessionStorage.removeItem(key);
 } catch {}
 language();
-if (handoff) await openFromCalculator(handoff);
-else if (!receipt) await loadDocument();
+if(!outlet){
+  if (handoff) await openFromCalculator(handoff);
+  else if (!receipt) await loadDocument();
+}
 setInterval(tickRelease, 500);
 
 const openInbox = inboxPanel({t,pdfjs,asset});
-if (new URLSearchParams(location.search).get('inbox') === '1') openInbox();
+if (!outlet&&new URLSearchParams(location.search).get('inbox') === '1') openInbox();

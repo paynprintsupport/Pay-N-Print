@@ -15,9 +15,97 @@ async function password(value,salt) {
   if (typeof value!=='string'||value.trim().length<10||value.length>128) fail('password');
   return derive(value,salt,32,{N:32768,r:8,p:3,maxmem:64*1024*1024});
 }
-const visible = record => ({
-  id:record.id, name:record.name, jobs:record.jobs, revision:record.revision,
-});
+const active = j=>!['cancelled','collected'].includes(j.status);
+const paid = j=>['cash','upi'].includes(j.receipt);
+const safeJob = ({ref,pages,copies,sides,sheets,amount,created,updated,status,receipt='unpaid',source='counter',fileUntil=0})=>
+  ({ref,pages,copies,sides,sheets,amount,created,updated,status,receipt,source,fileUntil});
+const account = r=>({id:r.id,name:r.name,revision:r.revision,created:r.created,slug:r.slug||'',rate:r.rate??200,
+  paused:!!r.paused,plan:r.plan||'Pilot',expiry:r.expiry||'',fee:r.fee||0});
+const visible = r=>({...account(r),jobs:r.jobs.map(safeJob)});
+const summary = r=>({...account(r),count:r.jobs.length,open:r.jobs.filter(active).length,
+  done:r.jobs.filter(j=>j.status==='collected').length,cancelled:r.jobs.filter(j=>j.status==='cancelled').length,
+  received:r.jobs.filter(paid).reduce((n,j)=>n+j.amount,0),
+  refunded:r.jobs.filter(j=>j.receipt==='refunded').reduce((n,j)=>n+j.amount,0)});
+const rateOK=n=>Number.isInteger(n)&&n>=50&&n<=20000;
+const slugOK=s=>typeof s==='string'&&/^[a-z][a-z0-9-]{1,30}[a-z0-9]$/.test(s)&&
+  !['admin','api','demo','shop','shops','order','track','login','help','paynprint','www','support','owner','about','contact','pay','privacy','terms','dashboard','register','assets','payment','billing','superadmin'].includes(s);
+const tokenOK=x=>typeof x==='string'&&/^[A-F0-9]{64}$/.test(x);
+const closed=(r,now)=>r.paused||(r.expiry&&Date.parse(r.expiry+'T18:30:00Z')<=now);
+const isDate=x=>x===''||typeof x==='string'&&/^20[0-9]{2}-[01][0-9]-[0-3][0-9]$/.test(x)&&
+  !isNaN(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+const okPwd=async(r,pwd)=>timingSafeEqual(Buffer.from(r.verifier,'hex'),await password(pwd,r.salt));
+async function setPassword(r,pwd){
+  if(typeof pwd!=='string'||pwd.trim().length<12)fail('password');
+  r.salt=fresh(16);
+  r.verifier=(await password(pwd,r.salt)).toString('hex');
+  r.sessions=[];
+}
+async function owner(store,now,b,cookie,setup){
+  const found=await store.read('_owner');
+  const r=found?.record;
+  const valid=typeof setup==='string'&&/^[a-f0-9]{64}$/.test(setup);
+  const signed=r&&tokenOK(cookie)&&r.sessions.some(s=>s.until>now&&s.key===hash(cookie));
+  if(b.action==='adminState')return {data:{active:!!r,configured:valid,authenticated:!!signed}};
+  const issue=async(record)=>{
+    const session=fresh(32);
+    record.sessions=[{key:hash(session),until:now+3600000}];
+    record.fails=record.locked=0;
+    await store.write(record,found?.tag);
+    return {session,data:{authenticated:true}};
+  };
+  if(b.action==='adminSetup'){
+    if(r||!valid||typeof b.code!=='string'||!timingSafeEqual(Buffer.from(hash(b.code.trim())),Buffer.from(setup)))fail('login',401);
+    const a={id:'_owner',created:now};
+    await setPassword(a,b.password);
+    return issue(a);
+  }
+  if(b.action==='adminLogin'){
+    if(!r)fail('login',401);
+    if(r.locked>now)fail('wait',429);
+    if(!await okPwd(r,b.password)){
+      if(++r.fails>=6){r.fails=0;r.locked=now+60000;}
+      await store.write(r,found.tag);fail('login',401);
+    }
+    return issue(r);
+  }
+  if(!signed)fail('expired',401);
+  if(b.action==='adminLogout'){
+    r.sessions=[];await store.write(r,found.tag);return {data:{},session:''};
+  }
+  if(b.action==='adminPassword'){
+    if(!await okPwd(r,b.current))fail('login',401);
+    await setPassword(r,b.password);
+    return issue(r);
+  }
+  if(b.action==='adminList'){
+    if(b.cursor!==undefined&&(typeof b.cursor!=='string'||b.cursor.length>2048))fail('details');
+    const {ids,cursor}=await store.ids(b.cursor);
+    const shops=[];
+    for(let i=0;i<ids.length;i+=4){
+      const batch=await Promise.all(ids.slice(i,i+4).filter(checkID).map(id=>store.read(id)));
+      for(const item of batch)if(item&&checkID(item.record.id))shops.push(summary(item.record));
+    }
+    return {data:{shops,cursor}};
+  }
+  if(!checkID(b.id))fail('details');
+  const item=await store.read(b.id);
+  const shop=item?.record;
+  if(!shop||shop.id!==b.id)fail('changed',409);
+  if(b.action==='adminUpdate'){
+    if(b.revision!==shop.revision)fail('changed',409);
+    const {plan,expiry,fee,paused,rate}=b;
+    if(!['Pilot','Monthly','Annual','Franchise'].includes(plan)||!isDate(expiry)||!Number.isInteger(fee)||
+      fee<0||fee>100000000||!rateOK(rate)||typeof paused!=='boolean')fail('details');
+    const before=account(shop);
+    Object.assign(shop,{plan,expiry,fee,paused,rate});
+    if(paused||closed(shop,now)){shop.device=null;shop.sessions=[];}
+    shop.revision++;
+    shop.history=[{time:now,before,after:account(shop)},...(shop.history||[])].slice(0,50);
+    await store.write(shop,item.tag);
+  }else if(b.action!=='adminDetail')fail('details');
+  return {data:{...summary(shop),jobs:shop.jobs.map(safeJob),history:shop.history||[]}};
+}
+
 const ticket = (shop, secret, now) => {
   shop.sessions = [...shop.sessions.filter(s=>s.until>now).slice(-7),{key:hash(secret),until:now+maxAge}];
   return shop.id+'.'+secret;
@@ -27,11 +115,56 @@ const transitions = {
 };
 const checkID = value => typeof value==='string' && idPattern.test(value);
 
-// Each shop has one independent, private record. No list or cross-shop read.
-export function shopService(store, clock=Date.now) {
+// All reads outside the active account use a separate, scoped credential.
+export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_SETUP_SHA256) {
   return async (body, cookie='')=>{
     const now=clock();
     const {action} = body;
+    if(action.startsWith('admin'))return owner(store,now,body,cookie,setup);
+    if(action==='stationJobs'){
+      const [id,code,...extra]=String(body.link).split('.');
+      if(!checkID(id)||!tokenOK(code)||extra.length)fail('expired',401);
+      const shop=(await store.read(id))?.record;
+      if(!shop?.device||closed(shop,now)||shop.device.until<=now||shop.device.key!==hash(code))fail('expired',401);
+      return {data:{name:shop.name,until:shop.device.until,jobs:shop.jobs.filter(active).map(safeJob)}};
+    }
+    if(['profile','order','track','cancel'].includes(action)){
+      if(!slugOK(body.slug))fail('unknown',404);
+      const alias=(await store.read('_url_'+body.slug))?.record;
+      const item=checkID(alias?.shop)?await store.read(alias.shop):null;
+      const shop=item?.record;
+      if(!shop||shop.slug!==body.slug)fail('unknown',404);
+      if(action==='profile')return {data:{name:shop.name,slug:shop.slug,rate:shop.rate??200,open:!closed(shop,now)}};
+      if(!tokenOK(body.token)||typeof body.ref!=='string'||!/^PN-[A-F0-9]{12}$/.test(body.ref))fail('details');
+      let job=shop.jobs.find(j=>j.ref===body.ref);
+      const tracking=hash(body.token);
+      if(action==='order'&&!job){
+        if(closed(shop,now))fail('paused',403);
+        if(body.rate!==(shop.rate??200))fail('changed',409);
+        if(body.copies>3||body.pages*body.copies>10)fail('details');
+        if(shop.jobs.filter(j=>j.source==='online'&&active(j)).length>=100)fail('full',409);
+        job=addJob(shop,body,now);
+        job.source='online';job.tracking=tracking;
+        if(body.file!==undefined){
+          if(typeof body.file!=='string'||body.file.length>2800000)fail('details');
+          const buf=Buffer.from(body.file,'base64');
+          if(buf.length<70||buf.length>2097152||buf.subarray(0,4).toString()!=='PNP2'||
+            'PN-'+buf.subarray(4,10).toString('hex').toUpperCase()!==job.ref)fail('details');
+          job.fileKey=fresh(16);job.fileUntil=now+86400000;
+          await store.saveFile(shop.id,job.fileKey,buf);
+        }
+        shop.revision++;
+        await store.write(shop,item.tag);
+      }else{
+        if(!job||job.tracking!==tracking)fail('unknown',404);
+        if(action==='cancel'){
+          if(job.status!=='waiting'||job.receipt)fail('changed',409);
+          job.status='cancelled';job.updated=now;shop.revision++;
+          await store.write(shop,item.tag);
+        }
+      }
+      return {data:{name:shop.name,job:safeJob(job)}};
+    }
     if(action==='register'){
       const name=typeof body.name==='string'?body.name.trim().normalize('NFC'):'';
       if (!name || name.length>60 || /[\x00-\x1f\x7f<>]/.test(name) || body.agree!==true)fail('details');
@@ -56,6 +189,7 @@ export function shopService(store, clock=Date.now) {
         await store.write(shop,found.tag);
         fail('login',401);
       }
+      if(closed(shop,now))fail('paused',403);
       shop.fails=0;
       shop.locked=0;
       const session=ticket(shop,fresh(32),now);
@@ -68,6 +202,7 @@ export function shopService(store, clock=Date.now) {
     const shop=found?.record;
     const digest=hash(secret);
     if(!shop || shop.id!==id || !shop.sessions.some(s=>s.until>now&&s.key===digest))fail('expired',401);
+    if(closed(shop,now))fail('expired',401);
     if(body.id!==undefined&&body.id!==id)fail('changed',409);
     if(action==='list')return {data:visible(shop)};
     if(body.id!==id)fail('changed',409);
@@ -78,19 +213,32 @@ export function shopService(store, clock=Date.now) {
     }
     if(body.revision!==shop.revision)fail('changed',409);
     if(action==='add'){
-      const {pages,copies,sides}=body;
-      let q;
-      try {q=lineQuote(pages,copies,'A4',sides);}catch{fail('details');}
-      const ref=body.ref||'PN-'+fresh(6);
-      if(typeof ref!=='string'||!/^PN-[A-F0-9]{12}$/.test(ref))fail('details');
-      if(shop.jobs.some(job=>job.ref===ref))fail('duplicate',409);
-      // Retain all active jobs. Only older closed entries rotate out.
-      if(shop.jobs.length>=500){
-        const i=shop.jobs.findLastIndex(j=>!transitions[j.status].length);
-        if(i<0)fail('full',409);
-        shop.jobs.splice(i,1);
+      addJob(shop,body,now);
+    }else if(action==='publish'){
+      const {slug,rate}=body;
+      if(!rateOK(rate)||!slugOK(slug)||shop.slug&&shop.slug!==slug)fail('details');
+      if(!shop.slug){
+        const id='_url_'+slug;
+        const alias=await store.read(id);
+        if(alias&&alias.record.shop!==shop.id)fail('taken',409);
+        if(!alias)await store.write({id,shop:shop.id});
+        shop.slug=slug;
       }
-      shop.jobs.unshift({ref,pages,copies,sides,sheets:q.sheets,amount:q.amount,created:now,updated:now,status:'waiting'});
+      shop.rate=rate;
+    }else if(action==='pair'||action==='unpair'){
+      const code=fresh(32);
+      shop.device=action==='pair'?{key:hash(code),until:now+8*3600000}:null;
+      shop.revision++;
+      await store.write(shop,found.tag);
+      return {data:{...visible(shop),link:shop.device?shop.id+'.'+code:''}};
+    }else if(action==='download'){
+      const j=shop.jobs.find(j=>j.ref===body.ref);
+      if(!j?.fileKey||!active(j)||j.fileUntil<=now)fail('unknown',404);
+      return {data:{file:await store.file(shop.id,j.fileKey)}};
+    }else if(action==='receipt'){
+      const j=shop.jobs.find(j=>j.ref===body.ref);
+      if(!j||!(paid(j)?body.method==='refunded':!j.receipt&&j.status!=='cancelled'&&['cash','upi'].includes(body.method)))fail('changed',409);
+      j.receipt=body.method;j.updated=now;
     }else if(action==='move'){
       const job=shop.jobs.find(j=>j.ref===body.ref);
       if(!job || !transitions[job.status]?.includes(body.next))fail('changed',409);
@@ -101,4 +249,21 @@ export function shopService(store, clock=Date.now) {
     await store.write(shop,found.tag);
     return {data:visible(shop)};
   };
+}
+
+function addJob(shop,body,now){
+  const {pages,copies,sides}=body;
+  let q;
+  try {q=lineQuote(pages,copies,'A4',sides,{A4:shop.rate??200});}catch{fail('details');}
+  const ref=body.ref||'PN-'+fresh(6);
+  if(typeof ref!=='string'||!/^PN-[A-F0-9]{12}$/.test(ref))fail('details');
+  if(shop.jobs.some(job=>job.ref===ref))fail('duplicate',409);
+  // Retain all active jobs. Only older closed entries rotate out.
+  if(shop.jobs.length>=500){
+    const i=shop.jobs.findLastIndex(j=>!transitions[j.status].length && !(j.status==='cancelled'&&paid(j)));
+    if(i<0)fail('full',409);
+    shop.jobs.splice(i,1);
+  }
+  shop.jobs.unshift({ref,pages,copies,sides,sheets:q.sheets,amount:q.amount,created:now,updated:now,status:'waiting'});
+  return shop.jobs[0];
 }

@@ -1,0 +1,169 @@
+import {ordersCSV, report} from '/shops/report.js';
+const $=id=>document.getElementById(id);
+let te=new URLSearchParams(location.search).get('lang')!=='en';
+const t=(en,tel)=>te?tel:en;
+const money=x=>'₹'+(x/100).toLocaleString('en-IN');
+const stamp=time=>new Date(time).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'});
+const state=x=>x.paused?'paused':x.expiry&&Date.parse(x.expiry+'T18:30:00Z')<=Date.now()?'expired':'open';
+const status=k=>te?({paused:'పాజ్',expired:'గడువు ముగిసింది',open:'సక్రియం',waiting:'వేచి ఉంది',ready:'సిద్ధం',printing:'ప్రింటింగ్',collected:'తీసుకున్నారు',cancelled:'రద్దు',cash:'నగదు',upi:'UPI',refunded:'తిరిగి ఇచ్చారు',unpaid:'చెల్లించలేదు'})[k]||k:k;
+const view=$('view');
+let rows=new Map(),cursor=null,query='',working=false,ttl;
+function el(tag,content,cls=''){
+  const e=document.createElement(tag);e.className=cls;
+  if(content!=null)e.append(...(Array.isArray(content)?content:[content]));
+  return e;
+}
+function btn(label,fn,cls=''){
+  const b=el('button',label,cls);b.type='button';b.onclick=fn;return b;
+}
+function box(label,id,type='password',value=''){
+  const f=el('input');Object.assign(f,{type,id,required:type!=='date',value});
+  if(type==='password'){
+    f.autocomplete=id==='current'?'current-password':'new-password';
+    f.minLength=id==='code'?64:12;f.maxLength=128;
+    if(id==='code')f.autocomplete='off';
+  }
+  if(type==='number'){f.step='0.01';f.min=id==='rate'?'0.50':'0';f.max=id==='rate'?'200':'1000000';}
+  return el('label',[label,f]);
+}
+function select(label,id,list,value){
+  const s=el('select');s.id=id;
+  for(const [k,v] of list)s.add(new Option(v,k));
+  s.value=value;
+  return el('label',[label,s]);
+}
+function table(head,rows){
+  const tb=el('table',[el('thead',el('tr',head.map(v=>el('th',v)))),el('tbody',rows.map(r=>el('tr',r.map(v=>el('td',v)))))]);
+  return el('div',tb,'table');
+}
+function summary(arr){return el('div',arr.map(([k,v])=>el('div',[k,el('b',String(v))])),'summary');}
+function notice(msg,ok=false){
+  const n=$('notice');n.hidden=!msg;n.textContent=msg||'';n.className=ok?'success':'';
+  if(msg)n.scrollIntoView({block:'nearest'});
+}
+async function run(fn){
+  if(working)return;
+  working=true;notice();view.inert=true;
+  try{await fn();}
+  catch(e){
+    if(e.message==='expired')return location.reload();
+    const errors={login:t('Check your password or setup code.','పాస్‌వర్డ్ లేదా సెటప్ కోడ్ సరిచూడండి.'),
+      password:t('Use 12–128 characters and confirm the same password.','12–128 అక్షరాల పాస్‌వర్డ్‌ను రెండుసార్లు ఒకేలా ఇవ్వండి.'),
+      changed:t('Shop updated elsewhere. Refresh before saving.','షాపు వివరాలు మారాయి. రిఫ్రెష్ చేయండి.'),
+      wait:t('Please wait a minute and retry.','ఒక నిమిషం ఆగి ప్రయత్నించండి.'),
+      details:t('Please check the dates and prices.','తేదీ, ధరలు చూడండి.')};
+    notice(errors[e.message]||t('Could not load data. Reload this page and try again.','వివరాలు అందలేదు. పేజీ రీలోడ్ చేయండి.'));
+  }finally{working=false;view.inert=false;}
+}
+async function call(action,fields={}){
+  const res=await fetch('/api/shops',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-PnP-Shop':'1'},
+    body:JSON.stringify({action:'admin'+action,...fields}),signal:AbortSignal.timeout(30000)});
+  const v=await res.json();
+  if(!res.ok)throw Error(v.error);
+  return v;
+}
+function authForm(mode){
+  const first=mode==='Setup',login=mode==='Login';
+  const form=el('form');form.id='auth';form.method='post';
+  if(first)form.append(box(t('One-time setup code','ఒక్కసారి వాడే సెటప్ కోడ్'),'code'));
+  else form.append(box(t('Password','పాస్‌వర్డ్'),'current'));
+  if(!login)form.append(box(t('New password · 12+ characters','కొత్త పాస్‌వర్డ్ · కనీసం 12 అక్షరాలు'),'password'),
+    box(t('Confirm password','పాస్‌వర్డ్ మళ్లీ ఇవ్వండి'),'confirm'));
+  form.append(el('button',first?t('Activate admin account','అడ్మిన్ ఖాతా ప్రారంభించండి'):login?t('Sign in','లాగిన్'):t('Update password','పాస్‌వర్డ్ మార్చండి'),'primary'));
+  form.onsubmit=e=>{
+    e.preventDefault();run(async()=>{
+      if(!login&&$('confirm').value!==$('password').value)throw Error('password');
+      await call(mode,{password:$(login?'current':'password').value,code:$('code')?.value,current:login?undefined:$('current')?.value});
+      form.reset();await load();
+      if(mode==='Password')notice(t('Password updated.','పాస్‌వర్డ్ మారింది.'),true);
+    });
+  };
+  return form;
+}
+function entry({active,configured}){
+  const intro=el('aside',[el('small','PayNPrint  /  Super Admin'),el('h1',t('Manage your print shops','మీ షాపుల నిర్వహణ')),
+    el('p',t('Review the shops in your network and manage their access.','అన్ని షాపుల వివరాలు చూసి వాటి యాక్సెస్‌ను నియంత్రించండి.')),
+    el('b',t('01   Shop access, plans and pricing','01   షాపుల అనుమతులు, ప్లాన్లు, ధరలు')),
+    el('b',t('02   Orders and pickup status','02   ఆర్డర్లు, పికప్ స్థితి')),
+    el('b',t('03   Receipts and CSV reports','03   వసూళ్లు, CSV రిపోర్టులు'))]);
+  const card=el('div',[el('h2',active?t('Owner sign in','అడ్మిన్ లాగిన్'):t('Set up Super Admin','సూపర్ అడ్మిన్ సెటప్'))],'card');
+  if(active||configured){
+    card.append(el('p',active?t('Owner access only. Signing in ends the previous admin session.','యజమానికి మాత్రమే. లాగిన్ అయితే పాత అడ్మిన్ సెషన్ ముగుస్తుంది.'):
+      t('Use your private setup file once. Save the new password securely.','మీ ప్రైవేట్ సెటప్ ఫైల్‌లోని కోడ్‌ను ఒక్కసారి వాడండి. కొత్త పాస్‌వర్డ్ భద్రంగా దాచుకోండి.')),authForm(active?'Login':'Setup'));
+  }else card.append(el('p',t('Owner setup is unavailable on this deployment.','ఈ వెర్షన్‌లో అడ్మిన్ సెటప్ అందుబాటులో లేదు.')));
+  const section=el('div',[intro,card]);section.id='entry';view.replaceChildren(section);
+}
+async function load(more=false){
+  const data=await call('List',more?{cursor}:{});
+  if(!more)rows.clear();
+  for(const s of data.shops)rows.set(s.id,s);
+  cursor=data.cursor;
+  $('logout').hidden=false;
+  if(!ttl)ttl=setTimeout(()=>location.reload(),3600000);
+  dashboard();
+}
+function dashboard(){
+  const search=el('input');search.id='search';search.type='search';search.placeholder=t('Search shop, ID or link','షాపు, ఐడీ, లింక్ వెతకండి');search.value=query;
+  const results=el('div'),metrics=el('div');
+  const filtered=()=>[...rows.values()].filter(s=>[s.name,s.slug,s.id].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+  function display(){
+    const shops=filtered(),sum=k=>shops.reduce((total,s)=>total+s[k],0);
+    metrics.replaceChildren(summary([[t('Shops shown','కనిపించే షాపులు'),shops.length],[t('Active shops','యాక్టివ్ షాపులు'),shops.filter(s=>state(s)==='open').length],
+      [t('Open orders','పెండింగ్ ఆర్డర్లు'),sum('open')],[t('Receipts recorded','నమోదైన వసూళ్లు'),money(sum('received'))]]));
+    const headers=[t('Shop','షాపు'),t('Status','స్థితి'),t('Plan','ప్లాన్'),t('Valid through','చివరి తేదీ'),t('Open / Total','పెండింగ్ / మొత్తం'),t('Received','వసూళ్లు'),''];
+    results.replaceChildren(shops.length?table(headers,shops.map(s=>[
+      el('div',[el('b',s.name),el('br'),s.id]),el('span',status(state(s)),state(s)==='open'?'ready':'waiting'),s.plan,s.expiry||'—',
+      s.open+' / '+s.count,money(s.received),btn(t('Manage','వివరాలు'),()=>run(()=>open(s.id)),'primary')])):
+      el('p',rows.size?t('No shops match.','షాపులు కనబడలేదు.'):t('Registered shops will appear here.','నమోదైన షాపులు ఇక్కడ కనిపిస్తాయి.'),'empty'));
+  }
+  search.oninput=()=>{query=search.value;display();};
+  const exportAll=()=>report('PayNPrint-shops',[['Shop','ID','Link','Status','Plan','Through','Plan fee (INR)','A4 (INR)','Orders','Open','Collected','Cancelled','Receipts (INR)','Refunds (INR)'],
+    ...filtered().map(s=>[s.name,s.id,s.slug,state(s),s.plan,s.expiry,s.fee/100,s.rate/100,s.count,s.open,s.done,s.cancelled,s.received/100,s.refunded/100])]);
+  const more=btn(t('Load more shops','మరిన్ని షాపులు'),()=>run(()=>load(true)));more.id='more';more.hidden=!cursor;
+  view.replaceChildren(el('div',[el('div',[el('small','Super Admin'),el('h1',t('Network overview','అన్ని షాపుల వివరాలు'))]),
+    btn(t('Refresh','రిఫ్రెష్'),()=>run(()=>load()))],'row'),metrics,el('section',[
+      el('div',[search,btn(t('Export CSV','CSV డౌన్‌లోడ్'),exportAll)],'row'),results,more,
+      el('p',t('Totals and CSV include the shops shown and up to 500 retained orders per shop. Payments are recorded manually.','మొత్తాలు, CSVలో కనిపించే షాపుల ఆర్డర్లు మాత్రమే ఉంటాయి. షాపుకు గరిష్ఠంగా 500 ఆర్డర్లు. వసూళ్లు చేతితో నమోదు చేస్తారు.'),'muted')],'card'),
+    el('details',[el('summary',t('Change password','పాస్‌వర్డ్ మార్చండి')),authForm('Password')],'card'));
+  display();
+}
+async function open(id){show(await call('Detail',{id}));}
+function show(s){
+  const {jobs,history:changes,...short}=s;rows.set(s.id,short);
+  const form=el('form');form.id='edit';
+  form.append(el('div',[
+    select(t('Access','యాక్సెస్'),'access',[['open',status('open')],['paused',status('paused')]],s.paused?'paused':'open'),
+    select(t('Subscription','సబ్‌స్క్రిప్షన్'),'plan',['Pilot','Monthly','Annual','Franchise'].map(a=>[a,a]),s.plan),
+    box(t('Last day · IST','చివరి తేదీ · IST'),'expiry','date',s.expiry),
+    box(t('Plan fee ₹','ప్లాన్ రుసుము ₹'),'fee','number',s.fee/100),box(t('A4 per side ₹','A4 వైపు ధర ₹'),'rate','number',s.rate/100)],'fields'),
+    el('p',t('Blank date means no expiry. Pausing or expiry blocks shop login and new orders. Plan fees are records only.','తేదీ ఖాళీగా ఉంటే గడువు లేదు. పాజ్ లేదా గడువు ముగిస్తే లాగిన్, కొత్త ఆర్డర్లు ఆగుతాయి. ప్లాన్ ఫీజు నమోదు మాత్రమే.'),'muted'),
+    el('button',t('Save changes','మార్పులు సేవ్ చేయండి'),'primary'));
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const paused=$('access').value==='paused',expiry=$('expiry').value;
+    if((paused||state({expiry})==='expired')&&!confirm(t('Suspend shop access and new orders?','షాపు లాగిన్, కొత్త ఆర్డర్లు ఆపాలా?')))return;
+    run(async()=>{
+      show(await call('Update',{id:s.id,revision:s.revision,plan:$('plan').value,paused,expiry,fee:Math.round(100*$('fee').value),rate:Math.round(100*$('rate').value)}));
+      notice(t('Changes saved.','మార్పులు సేవ్ అయ్యాయి.'),true);
+    });
+  };
+  const timeline=x=>[x.plan,x.expiry||'—',money(x.fee),money(x.rate),status(x.paused?'paused':'open')].join(' · ');
+  const link=el('a','/'+s.slug);link.href='/'+s.slug;link.target='_blank';link.rel='noopener noreferrer';
+  view.replaceChildren(btn(t('← All shops','← అన్ని షాపులు'),()=>{notice();dashboard();}),
+    el('div',[el('h1',s.name),btn(t('Refresh','రిఫ్రెష్'),()=>run(()=>open(s.id)))],'row'),
+    el('div',[s.id+' · '+status(state(s))+' · ',s.slug?link:t('No public link','లింక్ లేదు')]),
+    summary([[t('Orders','ఆర్డర్లు'),s.count],[t('Picked up','తీసుకున్నారు'),s.done],[t('Received','వసూలు'),money(s.received)],[t('Refunds','తిరిగి ఇచ్చినవి'),money(s.refunded)]]),
+    el('section',[el('h2',t('Shop settings','షాపు సెట్టింగులు')),form],'card'),
+    el('section',[el('div',[el('h2',t('Orders','ఆర్డర్లు')),btn('CSV ↓',()=>ordersCSV(s))],'row'),
+      jobs.length?table([t('Order','ఆర్డర్'),'IST',t('Pages × copies','పేజీలు × కాపీలు'),t('Estimate','అంచనా'),t('Status','స్థితి'),t('Receipt','వసూలు')],
+        jobs.map(j=>[j.ref,stamp(j.created),j.pages+' × '+j.copies,money(j.amount),status(j.status),status(j.receipt)])):el('p',t('No orders yet.','ఆర్డర్లు లేవు.'))],'card'),
+    el('details',[el('summary',t('Admin changes · last 50','అడ్మిన్ మార్పులు · చివరి 50')),table(['IST',t('Before','ముందు'),t('After','తరువాత')],changes.map(c=>[stamp(c.time),timeline(c.before),timeline(c.after)]))],'card'));
+  window.scrollTo(0,0);
+}
+$('lang').textContent=t('తెలుగు','English');$('lang').onclick=()=>location.search=te?'?lang=en':'?lang=te';
+$('shops').textContent=t('Shop login','షాపు లాగిన్');$('shops').href='/shops?lang='+t('en','te');
+document.documentElement.lang=t('en','te');
+$('logout').textContent=t('Sign out','లాగౌట్');
+$('logout').onclick=()=>run(async()=>{await call('Logout');location.reload();});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+run(async()=>{const v=await call('State');if(v.authenticated)await load();else entry(v);});

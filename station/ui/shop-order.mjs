@@ -1,0 +1,102 @@
+// Only installed on a published shop route. Document bytes require a second explicit opt-in.
+export async function outlet(slug,isTelugu){
+  const t=(en,te)=>isTelugu()?te:en;
+  const $=id=>document.getElementById(id);
+  const node=(tag,v)=>{const n=document.createElement(tag);if(v)n.textContent=v;return n;};
+  const button=(v,fn)=>{const b=node('button',v);b.type='button';b.onclick=fn;return b;};
+  const send=async(action,fields={})=>{
+    const res=await fetch('/api/shops',{method:'POST',credentials:'omit',cache:'no-store',
+      headers:{'Content-Type':'application/json','X-PnP-Shop':'1'},body:JSON.stringify({action,slug,...fields}),signal:AbortSignal.timeout(45000)});
+    const data=await res.json();
+    if(!res.ok)throw Error(data.error);
+    return data;
+  };
+  const section=node('section');section.className='card';section.id='tracking';section.hidden=true;
+  $('editor').before(section);
+  const container=node('section');container.id='sendPanel';$('passTicket').after(container);
+  document.documentElement.classList.add('outlet');
+  $('editor').hidden=true;
+  let shop,tracking,job;
+  const m=/^#track=(PN-[A-F0-9]{12})\.([A-F0-9]{64})$/.exec(location.hash);
+  if(m){
+    tracking={ref:m[1],token:m[2]};
+    history.replaceState(null,'',location.pathname+location.search);
+  }
+  const problem=()=>t('Cannot check this order. Check your private link or try again.','ఆర్డర్ వివరాలు అందలేదు. మీ ప్రైవేట్ లింక్ సరిచూసి మళ్లీ ప్రయత్నించండి.');
+  const url=()=>location.origin+'/'+slug+'#track='+tracking.ref+'.'+tracking.token;
+  function receipt(root){
+    const state=({waiting:'వేచి ఉంది',printing:'ప్రింటింగ్',ready:'సిద్ధం',collected:'తీసుకున్నారు',cancelled:'రద్దు',unpaid:'చెల్లించలేదు',cash:'నగదు',upi:'UPI',refunded:'తిరిగి ఇచ్చారు'});
+    const label=k=>t(k,state[k]);
+    const text=job.ref+' · '+label(job.status)+' · ₹'+job.amount/100+' · '+label(job.receipt);
+    const input=node('input');input.value=url();input.readOnly=true;input.setAttribute('aria-label','Tracking URL');
+    const copy=button(t('Copy private tracking link','ట్రాకింగ్ లింక్ కాపీ చేయండి'),async()=>{
+      try{await navigator.clipboard.writeText(input.value);copy.textContent=t('Copied','కాపీ అయింది');}catch{input.select();}
+    });
+    root.replaceChildren(node('b',text),node('p',t('Save this private link before leaving. Anyone with it can check or cancel a waiting unpaid order.','వెళ్లే ముందు ఈ లింక్ భద్రపరచండి. లింక్ ఉన్నవారు స్థితి చూడవచ్చు. చెల్లించని, వేచి ఉన్న ఆర్డర్ రద్దు చేయవచ్చు.')),input,copy);
+    if(job.status==='waiting')root.append(node('p',job.fileUntil>Date.now()?
+      t('Encrypted file sent. Save a backup and give the opening code separately to the operator. Keep your PIN private.','ఎన్‌క్రిప్ట్ చేసిన ఫైల్ పంపాం. బ్యాకప్ ఉంచి, పొడవైన కోడ్‌ను విడిగా సిబ్బందికి ఇవ్వండి. పిన్ రహస్యంగా ఉంచండి.'):
+      t('Bring your .pnp file and opening code separately. Keep your PIN private.','.pnp ఫైల్, పొడవైన కోడ్ విడిగా ఇవ్వండి. పిన్ రహస్యంగా ఉంచండి.')));
+    root.append(button(t('Refresh status','స్థితి చూడండి'),()=>check('track')));
+    if(job.status==='waiting'&&job.receipt==='unpaid')root.append(button(t('Cancel order','రద్దు చేయండి'),()=>{
+      if(confirm(t('Cancel this order?','ఆర్డర్ రద్దు చేయాలా?')))check('cancel');
+    }));
+  }
+  async function check(action){
+    const current=tracking;
+    try{
+      const data=await send(action,current);
+      if(tracking===current){job=data.job;paint();if($('portableDialog').open)receipt(container);}
+    }catch{
+      if(tracking===current){
+        section.hidden=false;section.append(node('p',problem()));
+        if(!job)section.append(button(t('Retry','మళ్లీ ప్రయత్నించండి'),()=>check('track')));
+      }
+    }
+  }
+  function paint(){
+    $('mode').textContent=t('Shop order · Pilot','షాపు ఆర్డర్ · ప్రయోగ దశ');
+    $('privacy').textContent=t('Use sample documents only. No automatic payment or printing.','నమూనా ఫైళ్లనే వాడండి. ఆటోమేటిక్ చెల్లింపు, ప్రింటింగ్ లేవు.');
+    document.querySelector('h1').textContent=shop?.name||t('Shop unavailable','షాపు అందుబాటులో లేదు');
+    document.querySelector('.heading p').textContent=shop?.open?
+      'A4 · '+t('Black & white','నలుపు తెలుపు')+' · ₹'+shop.rate/100+t(' per side. Choose files, create a pass and send the order.',' ఒక్కో వైపుకు. ఫైళ్లు ఎంచుకుని పాస్ తయారు చేసి ఆర్డర్ పంపండి.'):
+      t('This link is not accepting new orders. Check the link with the shop.','ఈ లింక్ కొత్త ఆర్డర్లు స్వీకరించడం లేదు. షాపుతో లింక్ సరిచూడండి.');
+    $('editor').hidden=!shop?.open;
+    if(job){section.hidden=false;receipt(section);}
+  }
+  function pass(result,plan){
+    container.replaceChildren();
+    if(!result||!shop?.open)return;
+    const {ref,file}=result;
+    const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+    const opt=node('input');opt.type='checkbox';opt.id='attach';
+    const option=node('label');option.append(opt,t(' Include encrypted .pnp for this shop. Download access lasts up to 24 hours.',' ఈ షాపుకి ఎన్‌క్రిప్ట్ చేసిన .pnp కూడా పంపండి. గరిష్ఠంగా 24 గంటలు డౌన్‌లోడ్ చేయవచ్చు.'));
+    const info=node('p',t('Send the reference, settings and estimate to this shop. The opening code and pickup PIN stay on your device. Only use test files.','ఆర్డర్ నంబర్, సెట్టింగులు, అంచనా ధర ఈ షాపుకి పంపండి. కోడ్, పిన్ మీ దగ్గరే ఉంటాయి. నమూనా ఫైళ్లు మాత్రమే వాడండి.'));
+    const message=node('p');
+    const submit=button(t('Send order to ','ఆర్డర్ పంపండి · ')+shop.name,async()=>{
+      submit.disabled=opt.disabled=$('portableClose').disabled=true;
+      message.textContent=t('Sending…','పంపుతున్నాం…');
+      const stop=e=>e.preventDefault();
+      $('portableDialog').addEventListener('cancel',stop);
+      try{
+        const fields={token,ref,rate:shop.rate,pages:plan.pages,copies:plan.copies,sides:plan.duplex?'double':'single'};
+        if(opt.checked)fields.file=await new Promise((resolve,reject)=>{
+          const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file);
+        });
+        const data=await send('order',fields);
+        tracking={ref,token};job=data.job;paint();receipt(container);
+      }catch(e){
+        message.textContent=e.message==='changed'||e.message==='paused'?t('Shop settings changed. Reload and check the price.','షాపు సెట్టింగులు మారాయి. రీలోడ్ చేసి ధర చూడండి.'):
+          t('Could not confirm. Retry this same pass, or untick file sharing to send details only.','ఆర్డర్ ధృవీకరణ అందలేదు. ఇదే పాస్‌తో మళ్లీ ప్రయత్నించండి లేదా ఫైల్ ఎంపిక తీసేయండి.');
+      }finally{
+        $('portableDialog').removeEventListener('cancel',stop);
+        submit.disabled=opt.disabled=$('portableClose').disabled=false;
+      }
+    });
+    submit.id='submitOrder';submit.className='primary';
+    container.append(info,file.size<=2097152?option:node('p',t('Over 2 MB. Bring the .pnp file separately.','2 MB మించింది. .pnp ఫైల్ విడిగా ఇవ్వండి.')),submit,message);
+  }
+  try{shop=await send('profile');}catch{}
+  if(tracking)await check('track');
+  paint();
+  return {paint,pass,rate:shop?.rate??200};
+}

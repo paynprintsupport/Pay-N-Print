@@ -93,3 +93,15 @@ dialog h2{margin:0}
 #sendPreview {margin-bottom:14px}
 #sendPreview p {margin-top:6px;font-size:13px}
 @media(max-width:480px){#sheet .switch button{font-size:13px;padding:8px 3px}}
+#account{margin:0 0 18px;padding:18px 24px}
+#account details{padding-top:12px;margin-top:12px;border-top:1px solid var(--edge)}
+#account summary{color:var(--blue);cursor:pointer;font-weight:750}
+#account .row{gap:8px}
+#settings{display:grid;grid-template-columns:1fr 1fr auto;gap:16px;align-items:end;margin:16px 0}
+#settings label{margin:0}
+#publicLink{display:flex;flex-wrap:wrap;gap:14px;align-items:center;overflow-wrap:anywhere}
+#publicLink p,#account details .row,#copyKey{margin-top:12px}
+#account b{overflow-wrap:anywhere}
+#jobs article .row button{font-size:13px;padding:8px 12px}
+#jobs article .row{max-width:285px}
+@media(max-width:840px){#settings{grid-template-columns:1fr}#jobs article .row{max-width:100%}#account{padding:16px}}

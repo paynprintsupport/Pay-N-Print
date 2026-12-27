@@ -1,6 +1,24 @@
 import {unpackJob} from '/demo/portable.mjs';
 
+import qrcode from '/demo/qrcode.mjs';
+import {save,ordersCSV} from './report.js';
 const messages = {
+  admin:['Admin','అడ్మిన్'],csv:['Orders CSV ↓','ఆర్డర్లు CSV ↓'],
+  publish:['Shop link, QR and pricing','షాపు లింక్, QR, ధరలు'],
+  publicNote:['Publishing makes your name and price public and lets customers send sample orders. Choose a permanent link with 3–32 lowercase letters, digits or hyphens. Start with a letter.','లింక్ ఇచ్చాక మీ షాపు పేరు, ధర అందరికీ కనిపిస్తాయి. నమూనా ఆర్డర్లు అందుతాయి. చిన్న ఆంగ్ల అక్షరంతో మొదలయ్యే 3–32 అక్షరాలు, అంకెలు లేదా హైఫన్ వాడండి. లింక్ శాశ్వతం.'],
+  slug:['Link after /','లింక్‌లో / తరువాత'],rate:['A4 B&W per side ₹','A4 నలుపు తెలుపు ఒక్కో వైపు ₹'],
+  publishSave:['Publish link & price','లింక్, ధర ప్రచురించండి'],qrSave:['Download shop QR ↓','షాపు QR డౌన్‌లోడ్ ↓'],
+  paused:['This shop is paused or the plan has expired. Contact the owner.','షాపు పాజ్ అయింది లేదా గడువు ముగిసింది. అడ్మిన్‌ను సంప్రదించండి.'],
+  taken:['Link already used. Choose a different one.','ఈ లింక్ వాడుకలో ఉంది. మరొకటి ఎంచుకోండి.'],
+  cash:['Cash','నగదు'],upi:['UPI','UPI'],unpaid:['Unpaid','చెల్లించలేదు'],refunded:['Refunded','తిరిగి ఇచ్చారు'],
+  refund:['Record refund','రిఫండ్ నమోదు'],recordPaid:['Record a payment already received?','ఇప్పటికే అందిన చెల్లింపు నమోదు చేయాలా?'],
+  recordRefund:['Confirm you already returned the full amount.','మొత్తం ఇప్పటికే తిరిగి ఇచ్చారా?'],
+  online:['Online','ఆన్‌లైన్'],download:['Save .pnp ↓','.pnp డౌన్‌లోడ్ ↓'],
+  unknown:['This file is unavailable. Ask the customer for their .pnp.','ఫైల్ అందుబాటులో లేదు. కస్టమర్ నుంచి .pnp తీసుకోండి.'],
+  connect:['Connect Windows Station','Windows స్టేషన్ కనెక్ట్ చేయండి'],
+  pairHint:['Paste this private key only into your Windows Station. It grants read-only access to open order details for 8 hours. Generating a new key revokes the old one.','ఈ రహస్య కీని మీ Windows స్టేషన్‌లో మాత్రమే ఇవ్వండి. 8 గంటలు పెండింగ్ ఆర్డర్ల వివరాలు చూడవచ్చు. కొత్త కీతో పాతది ఆగుతుంది.'],
+  pair:['Create station key','స్టేషన్ కీ తయారు చేయండి'],unpair:['Revoke key','కీ రద్దు'],copyKey:['Copy private key','కీ కాపీ'],
+
   byFile:['Files','ఫైళ్లు'],count:['Count pages','పేజీలు లెక్కించండి'],
   formats:['PDF, photos, Word, Excel, PowerPoint, TXT or CSV. Up to 10 files, 10 MB total. Pages are counted on this device.','PDF, ఫొటోలు, Word, Excel, PowerPoint, TXT లేదా CSV. 10 ఫైళ్లు, మొత్తం 10 MB వరకు. మీ పరికరంలోనే పేజీలు లెక్కిస్తాం.'],
   preview:['Preview and print ↗','ప్రివ్యూ చూసి ప్రింట్ చేయండి ↗'],
@@ -27,7 +45,7 @@ const messages = {
   empty:['Your queue is clear. Add an order or import a pickup pass.','క్యూలో ఆర్డర్లు లేవు. కొత్త ఆర్డర్ లేదా పికప్ పాస్ చేర్చండి.'],
   archived:['Collected and cancelled orders will appear here.','తీసుకున్న, రద్దయిన ఆర్డర్లు ఇక్కడ కనిపిస్తాయి.'],
   retain:['Up to 500 orders per shop. Older closed entries rotate out first. Times shown in IST.','షాపుకు 500 ఆర్డర్ల వరకు ఉంచుతాం. పాత ముగిసిన ఆర్డర్లు ముందుగా తొలగుతాయి. సమయం IST.'],
-  manual:['Manual tracking only. Status changes do not operate a printer or collect payments. Sample rate ₹2 per printed side.','ఆర్డర్ స్థితి మీరే మార్చాలి. దీనివల్ల ప్రింటర్ పనిచేయదు, చెల్లింపులు జరగవు. నమూనా ధర ఒక్కో ప్రింట్ వైపుకు ₹2.'],
+  manual:['Manual tracking only. Status changes do not operate a printer or collect payments. Record only verified payments and refunds.','ఆర్డర్ స్థితి మీరే మార్చాలి. దీనివల్ల ప్రింటర్ పనిచేయదు, చెల్లింపులు జరగవు. ధృవీకరించిన చెల్లింపులు, రిఫండ్‌లు మాత్రమే నమోదు చేయండి.'],
   mismatch:['Passwords do not match.','పాస్‌వర్డ్‌లు సరిపోలలేదు.'],badLogin:['Check your Shop ID and password.','షాపు ఐడీ, పాస్‌వర్డ్ సరిచూడండి.'],
   expired:['Please sign in again.','మళ్లీ లాగిన్ అవ్వండి.'],changed:['The queue or account changed. Refresh before trying again.','క్యూ లేదా ఖాతా మారింది. రిఫ్రెష్ చేసి మళ్లీ ప్రయత్నించండి.'],
   details:['Check the details. Use up to 20,000 printed sides per order.','వివరాలు సరిచూడండి. ఒక్కో ఆర్డర్‌కు గరిష్ఠంగా 20,000 ముద్రిత వైపులు.'],
@@ -75,6 +93,7 @@ function mode(create){
 }
 function render(){
   document.documentElement.lang=en?'en':'te';
+  $('admin').href='/admin?lang='+(en?'en':'te');
   $('tool').href='/demo?lang='+(en?'en':'te');
   write('lang',en?'తెలుగు':'English');
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
@@ -83,9 +102,23 @@ function render(){
   $('dashboard').hidden=$('out').hidden=!shop;
   mode(creating);
   if(!shop){
+    $('settings').reset();$('qr').removeAttribute('src');$('qrSave').removeAttribute('href');$('url').removeAttribute('href');write('url','');write('planInfo','');$('link').value='';
     for(const id of ['jobs','stats','identity','title'])$(id).replaceChildren();
     return;
   }
+  write('planInfo',shop.plan+' · '+(shop.expiry?shop.expiry+' IST · ':'')+money(shop.fee)+'   /   A4 '+money(shop.rate));
+  $('slug').value=shop.slug;$('slug').readOnly=!!shop.slug;
+  $('rate').value=shop.rate/100;
+  $('publicLink').hidden=!shop.slug;
+  if(shop.slug){
+    const url=location.origin+'/'+shop.slug;
+    const qr=qrcode(0,'M');qr.addData(url);qr.make();
+    $('url').href=url;write('url',url);
+    $('qr').src=$('qrSave').href=qr.createDataURL(10,40);
+    $('qrSave').download=shop.slug+'-QR.gif';
+  }
+  $('copyKey').hidden=$('link').hidden=!shop.link;
+  $('link').value=shop.link||'';
   write('identity',shop.id);write('title',shop.name);
   const stages=['waiting','printing','ready','collected'];
   $('stats').replaceChildren(...stages.map(stage=>{
@@ -100,6 +133,18 @@ function render(){
     code.append(node('strong',j.ref),node('span',stamp.format(j.created)));
     details.append(node('b',t('pages')+' '+j.pages+' × '+t('copies')+' '+j.copies),
       node('span',t(j.sides)+' · '+t('sheets')+' '+j.sheets+' · '+t('estimate')+' '+money(j.amount)));
+    code.append(node('span',(j.source==='online'?t('online')+' · ':'')+t(j.receipt)));
+    const receipt=method=>{
+      const b=node('button',t(method==='refunded'?'refund':method));
+      b.onclick=()=>{if(confirm(t(method==='refunded'?'recordRefund':'recordPaid')+' '+money(j.amount)))request('receipt',{ref:j.ref,method});};
+      return b;
+    };
+    if(j.receipt==='unpaid'&&j.status!=='cancelled')buttons.append(receipt('cash'),receipt('upi'));
+    if(['cash','upi'].includes(j.receipt))buttons.append(receipt('refunded'));
+    if(j.fileUntil>Date.now()&&!historyView){
+      const b=node('button',t('download'));
+      b.onclick=()=>request('download',{ref:j.ref});buttons.append(b);
+    }
     const action=(status,style)=>{
       const b=node('button',t(status+'Action'),style);
       b.dataset.next=status;
@@ -163,6 +208,10 @@ async function request(action,fields={}){
       return;
     }
     if(action==='logout'){clear();changedAccount();return;}
+    if(action==='download'){
+      const file=new Blob([Uint8Array.from(atob(data.file),x=>x.charCodeAt(0))],{type:'application/octet-stream'});
+      save(URL.createObjectURL(file),fields.ref+'.pnp');return;
+    }
     shop=data;
     if(action==='register'||action==='login'){
       changedAccount();$('access').reset();$('save').hidden=action!=='register';
@@ -199,7 +248,7 @@ $('out').onclick=()=>request('logout');
 function quote(){
   const p=Number($('pages').value),c=Number($('copies').value);
   const n=Math.ceil(p/($('sides').value==='double'?2:1))*c;
-  write('quote',p*c>20000?t('details'):t('sheets')+' '+n+' · '+t('estimate')+' '+money(p*c*200));
+  write('quote',p*c>20000?t('details'):t('sheets')+' '+n+' · '+t('estimate')+' '+money(p*c*shop.rate));
 }
 let localFile=null,stopPreview=()=>{};
 function clearDocuments(){
@@ -294,5 +343,16 @@ $('job').onsubmit=e=>{
     copies:Number($('copies').value),sides:$('sides').value});
 };
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+$('csv').onclick=()=>ordersCSV(shop);
+$('settings').onsubmit=e=>{
+  e.preventDefault();
+  request('publish',{slug:$('slug').value.trim(),rate:Math.round(Number($('rate').value)*100)});
+};
+$('pair').onclick=()=>request('pair');
+$('unpair').onclick=()=>request('unpair');
+$('copyKey').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('link').value);write('copyKey',t('copied'));}
+  catch{$('link').select();}
+};
 render();
 request('list');

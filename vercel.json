@@ -50,11 +50,19 @@
   ],
   "rewrites": [
     {
+      "source": "/admin",
+      "destination": "/admin/index.html"
+    },
+    {
       "source": "/shops",
       "destination": "/shops/index.html"
     },
     {
       "source": "/demo",
+      "destination": "/demo/index.html"
+    },
+    {
+      "source": "/:outlet([a-z][a-z0-9-]{1,30}[a-z0-9])",
       "destination": "/demo/index.html"
     }
   ]

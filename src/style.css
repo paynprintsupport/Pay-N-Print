@@ -146,3 +146,7 @@ dialog::backdrop{background:#08193577;backdrop-filter:blur(4px)}
 .printerHelp p{margin:0;font-size:14px;color:#4b6082;line-height:1.65}
 .printerHelp .demoButton{margin-left:auto;flex-shrink:0}
 @media(max-width:760px){.printerHelp{display:grid;grid-template-columns:36px 1fr;gap:10px 12px;margin-top:14px;padding:16px}.printerHelp .symbol{width:36px;height:36px;align-self:start}.printerHelp .demoButton{grid-column:1/-1;width:100%;justify-content:center}.printerHelp h2{font-size:17px}.printerHelp p{font-size:13px}}
+#adminLink{font-size:14px;font-weight:750;color:#1d459a;text-decoration:none}
+@media(max-width:760px){nav.wrap{flex-wrap:wrap;height:auto;padding:10px 0;justify-content:space-between;gap:9px}nav .logo{min-width:42%}#adminLink{margin-left:auto}#shopLink{margin-left:0}nav #rates{margin-right:auto}}
+@media(max-width:440px){nav .logo{min-width:auto}#adminLink{font-size:13px}}
+@media print{#adminLink{display:none}}
