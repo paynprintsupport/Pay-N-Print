@@ -1,0 +1,122 @@
+import { parseRange, printFile, sequence } from './print-file.mjs';
+
+export const pageLabels = {
+  selectPages: ['Select pages', 'పేజీలు ఎంచుకోండి'],
+  chosenPages: ['Selected pages', 'ఎంచుకున్న పేజీలు'],
+  sourceCount: ['Pages in PDF', 'PDFలో పేజీలు'],
+  chooseRange: ['Select fewer pages to fit 10 printed sides including copies.', 'కాపీలతో కలిపి 10 పేజీలకు మించకుండా ఎంచుకోండి.'],
+  rangeHint: ['Enter pages in print order, e.g. 2, 4-6. Leave blank for all.', 'ప్రింట్ కావాల్సిన క్రమంలో పేజీలు ఇవ్వండి. ఉదా. 2, 4-6. అన్నింటికీ ఖాళీగా ఉంచండి.'],
+  rangeApply: ['Preview selection', 'ఎంచుకున్నవి చూడండి'],
+  rangeMax: ['Maximum pages per copy', 'ఒక్కో కాపీకి గరిష్ఠ పేజీలు'],
+  rangeInvalid: ['Enter valid page numbers or increasing ranges.', 'సరైన పేజీ నంబర్లు లేదా చిన్న సంఖ్య నుంచి పెద్ద సంఖ్య వరకు ఇవ్వండి.'],
+  rangeRepeat: ['Use each page number only once.', 'ఒకే పేజీ నంబర్ రెండుసార్లు ఇవ్వకండి.'],
+  rangeLong: ['Too many pages for these copies.', 'ఈ కాపీలకు పేజీలు ఎక్కువగా ఉన్నాయి.'],
+  exportA4: ['Download A4 PDF', 'A4 PDF డౌన్‌లోడ్'],
+  exportTitle: ['Print-ready PDF', 'ప్రింట్‌కు సిద్ధమైన PDF'],
+  fileNote: ['This file contains black-and-white images of the selected pages. It has no password. Keep it private.', 'ఎంచుకున్న పేజీలు నలుపు తెలుపు చిత్రాలుగా ఉంటాయి. ఈ PDFకు పాస్‌వర్డ్ లేదు. జాగ్రత్తగా భద్రపరచండి.'],
+  fileCopies: ['All copies are included. In the print dialog choose 1 copy and A4.', 'అన్ని కాపీలు ఈ ఫైల్‌లో ఉన్నాయి. ప్రింట్ చేసేటప్పుడు 1 కాపీ, A4 ఎంచుకోండి.'],
+  fileDuplex: ['Print on both sides and flip on the long edge.', 'రెండు వైపులా ప్రింట్ చేయండి. పొడవాటి అంచున తిప్పేలా ఎంచుకోండి.'],
+  fileSimplex: ['Print on one side only.', 'ఒక వైపు మాత్రమే ప్రింట్ చేయండి.'],
+  fileBlank: ['Keep blank pages between copies so each copy starts on a new sheet.', 'ప్రతి కాపీ కొత్త షీట్‌పై మొదలయ్యేలా మధ్యలో ఖాళీ పేజీలను అలాగే ఉంచండి.'],
+  fileFail: ['Could not prepare the PDF. Try fewer pages in Chrome or Edge.', 'PDF సిద్ధం కాలేదు. Chrome లేదా Edgeలో తక్కువ పేజీలతో ప్రయత్నించండి.'],
+  handoffFailed: ['Choose your PDF here to continue.', 'కొనసాగడానికి ఇక్కడ మీ PDF ఎంచుకోండి.'],
+};
+
+export function pagePanel({ t, read, load, canUse, phone }) {
+  const $ = id => document.getElementById(id);
+  const range = $('rangeDialog'), save = $('pdfDialog'), entry = $('rangeEntry'), link = $('pdfSave');
+  let source = null, showPicker = false, url = null, generation = 0;
+  function release() {
+    generation++;
+    if (url) URL.revokeObjectURL(url);
+    url = null;
+    link.removeAttribute('href');
+    link.hidden = true;
+  }
+  function edit() {
+    if (!source || !canUse()) return;
+    $('rangeMeta').textContent = t('sourceCount') + ' · ' + source.total;
+    $('rangeCap').textContent = t('rangeMax') + ' · ' + Math.floor(10 / read().copies);
+    $('rangeError').textContent = '';
+    entry.value = source.value;
+    range.showModal();
+    entry.select();
+  }
+  $('selectPages').onclick = edit;
+  $('cancelRange').onclick = () => range.close();
+  $('rangeForm').onsubmit = e => {
+    e.preventDefault();
+    if (!source || !canUse()) return;
+    const {copies, duplex} = read();
+    const value = entry.value.trim();
+    try {
+      parseRange(value, source.total, copies);
+    } catch (err) {
+      $('rangeError').textContent = t(err.message);
+      entry.focus();
+      return;
+    }
+    range.close();
+    load(source.file, source.fixture, {value, copies, duplex});
+  };
+  $('pdfClose').onclick = () => save.close();
+  save.onclose = release;
+  window.addEventListener('pagehide', () => {
+    if (save.open) save.close();
+    release();
+  });
+  $('downloadA4').onclick = async () => {
+    const job = read();
+    if (phone || !job.pages || !canUse() || save.open) return;
+    release();
+    const current = generation;
+    const count = sequence(job.pages, job.copies, job.duplex).length;
+    $('fileInfo').textContent = t('sourceCount') + ' · ' + count + '  /  ' + t('sheets') + ' · ' +
+      (job.duplex ? Math.ceil(count / 2) : count);
+    $('fileSettings').textContent = t('fileCopies') + ' ' + t(job.duplex ? 'fileDuplex' : 'fileSimplex');
+    $('fileBlank').hidden = count === job.pages * job.copies;
+    $('fileStatus').textContent = t('transferWait');
+    save.showModal();
+    try {
+      const pdf = await printFile(job);
+      if (generation !== current || !save.open || !canUse() || read().pixels !== job.pixels) return;
+      link.href = url = URL.createObjectURL(pdf);
+      link.hidden = false;
+      $('fileStatus').textContent = '';
+      link.focus();
+    } catch {
+      if (generation === current) $('fileStatus').textContent = t('fileFail');
+    }
+  };
+  return {
+    reset() {
+      source = null;
+      showPicker = false;
+      if (range.open) range.close();
+      if (save.open) save.close();
+      release();
+      entry.value = '';
+      $('selection').textContent = '';
+    },
+    prepare(file, fixture, total, value = '') {
+      source = {file, fixture, total, value};
+      if (!value && total * read().copies > 10) {
+        showPicker = true;
+        return null;
+      }
+      return parseRange(value, total, read().copies);
+    },
+    update() {
+      const {pages} = read();
+      const enabled = canUse();
+      $('rangeTools').hidden = !source || !enabled;
+      $('downloadA4').hidden = phone || !pages || !enabled;
+      $('selection').textContent = !source ? '' : source.value
+        ? t('chosenPages') + ' · ' + source.value : t('sourceCount') + ' · ' + source.total;
+      if (showPicker && enabled) {
+        showPicker = false;
+        edit();
+      }
+    },
+  };
+}

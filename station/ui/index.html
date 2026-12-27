@@ -120,6 +120,10 @@
             <select id="printer"></select>
             <small id="driver"></small>
           </div>
+          <div id="rangeTools" hidden>
+            <small id="selection"></small>
+            <button type="button" id="selectPages" data-i="selectPages"></button>
+          </div>
           <div class="section rules">
             <h2 data-i="setup">Print settings</h2>
             <div class="row">
@@ -140,6 +144,10 @@
             <div><small data-i="estimate">Estimate</small><b id="estimate">–</b></div>
           </div>
           <small id="locked" hidden data-i="locked"></small>
+          <button id="downloadA4" hidden type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5"/></svg>
+            <span data-i="exportA4"></span>
+          </button>
           <div id="transferTools" hidden>
             <input id="portableInput" type="file" accept=".pnp" hidden />
             <button id="pack" disabled>
@@ -188,7 +196,7 @@
           </div>
         </section>
       </div>
-      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.7</span></footer>
+      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.8</span></footer>
     </main>
     <dialog id="phoneDialog" aria-labelledby="wifiTitle">
       <div class="row">
@@ -240,6 +248,28 @@
       </div>
       <p id="inboxStatus" role="status"></p>
       <button id="inboxRestart" hidden class="primary"></button>
+    </dialog>
+    <dialog id="rangeDialog" class="pdfTool" aria-labelledby="rangeTitle">
+      <form id="rangeForm">
+        <h2 id="rangeTitle" data-i="selectPages"></h2>
+        <strong id="rangeMeta"></strong>
+        <p id="rangeCap"></p>
+        <label for="rangeEntry" data-i="rangeHint"></label>
+        <input id="rangeEntry" type="text" placeholder="2, 4-6" maxlength="100" autocomplete="off" autofocus aria-describedby="rangeCap rangeError" />
+        <div id="rangeError" role="alert"></div>
+        <button id="applyRange" class="primary" type="submit" data-i="rangeApply"></button>
+        <button id="cancelRange" class="link" type="button" data-i="close"></button>
+      </form>
+    </dialog>
+    <dialog id="pdfDialog" class="pdfTool" aria-labelledby="pdfTitle">
+      <h2 id="pdfTitle" data-i="exportTitle"></h2>
+      <strong id="fileInfo"></strong>
+      <p id="fileSettings"></p>
+      <p id="fileBlank" data-i="fileBlank"></p>
+      <p id="fileNote" data-i="fileNote"></p>
+      <div id="fileStatus" role="status"></div>
+      <a id="pdfSave" download="PayNPrint-A4.pdf" data-i="exportA4" hidden></a>
+      <button id="pdfClose" class="link" type="button" data-i="close"></button>
     </dialog>
     <dialog id="portableDialog" aria-labelledby="portableTitle">
       <h2 id="portableTitle"></h2>
