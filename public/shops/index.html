@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="te">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>PayNPrint | Shop dashboard</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/shops/desk.css">
+  <script type="module" src="/shops/desk.js"></script>
+</head>
+<body>
+<header><nav class="wrap">
+  <a class="logo" href="/"><img width="33" height="33" src="/icon.svg" alt="">Pay<span>N</span>Print</a>
+  <a id="tool" href="/demo" data-i="tool"></a>
+  <button id="lang">English</button>
+  <button id="out" hidden data-i="out"></button>
+</nav></header>
+<main class="wrap">
+  <p role="alert" id="notice" hidden></p>
+  <p id="wait" role="status">PayNPrint …</p>
+  <section id="entry" hidden>
+    <aside>
+      <small data-i="pilot"></small>
+      <h1 data-i="headline"></h1>
+      <p data-i="intro"></p>
+      <div class="timeline"><b data-i="waiting"></b><span>→</span><b data-i="printing"></b><span>→</span><b data-i="ready"></b></div>
+      <img src="/printer.webp" alt="">
+    </aside>
+    <div class="card">
+      <h2 id="entryTitle"></h2>
+      <div class="switch"><button id="login" data-i="login"></button><button id="register" data-i="register"></button></div>
+      <form id="access" method="post">
+        <label id="idField"><span data-i="id"></span><input id="shopID" maxlength="12" required placeholder="A19B82C7DE34" autocapitalize="characters" autocomplete="username"></label>
+        <label id="nameField" hidden><span data-i="name"></span><input id="shopName" disabled required maxlength="60" autocomplete="organization"></label>
+        <label><span data-i="password"></span><input id="password" type="password" required minlength="10" maxlength="128" autocomplete="current-password"></label>
+        <div id="consent" hidden>
+          <label><span data-i="repeat"></span><input id="repeat" type="password" disabled required minlength="10" maxlength="128" autocomplete="new-password"></label>
+          <label class="agree"><input type="checkbox" id="agree" disabled required><span data-i="terms"></span></label>
+        </div>
+        <button id="submit" class="primary"></button>
+      </form>
+      <p class="muted" data-i="save"></p>
+    </div>
+  </section>
+  <section id="dashboard" hidden>
+    <small data-i="pilot"></small>
+    <div class="row">
+      <div><h1 id="title"></h1><span data-i="id"></span> <strong id="identity"></strong> <button class="link" id="copy" data-i="copy"></button></div>
+      <div class="row"><button data-i="refresh" id="refresh"></button><button id="add" class="primary" data-i="new"></button></div>
+    </div>
+    <p id="save" data-i="save" hidden></p>
+    <section id="stats"></section>
+    <div class="card queue">
+      <div class="row">
+        <h2 data-i="orders"></h2>
+        <div class="switch"><button id="active" data-i="active"></button><button id="closed" data-i="closed"></button></div>
+      </div>
+      <div id="jobs" aria-live="polite"></div>
+    </div>
+    <p class="muted" data-i="retain"></p>
+  </section>
+  <footer data-i="manual"></footer>
+  <noscript>Enable JavaScript to access your shop. జావాస్క్రిప్ట్ ఆన్ చేయండి.</noscript>
+</main>
+<dialog id="sheet" aria-labelledby="jobTitle">
+  <div class="row"><h2 id="jobTitle" data-i="new"></h2><button id="close" aria-label="Close / మూసివేయండి">×</button></div>
+  <div class="switch"><button id="byHand" data-i="byHand"></button><button id="byPass" data-i="byPass"></button></div>
+  <p id="problem" hidden role="alert"></p>
+  <form id="import" hidden method="post" autocomplete="off">
+    <p data-i="privacy"></p>
+    <label><span data-i="pick"></span><input type="file" id="pass" accept=".pnp" required></label>
+    <label><span data-i="key"></span><input id="code" type="password" required autocomplete="off"></label>
+    <button data-i="check"></button>
+  </form>
+  <form id="job" method="post">
+    <strong id="ref"></strong>
+    <div class="pair">
+      <label><span data-i="pages"></span><input id="pages" type="number" value="1" min="1" max="1000" required></label>
+      <label><span data-i="copies"></span><input id="copies" type="number" value="1" min="1" max="500" required></label>
+    </div>
+    <label><span data-i="sides"></span><select id="sides"><option value="single" data-i="single"></option><option value="double" data-i="double"></option></select></label>
+    <p id="quote"></p>
+    <button class="primary" data-i="record"></button>
+  </form>
+</dialog>
+</body>
+</html>

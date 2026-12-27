@@ -1,3 +1,4 @@
+import { prepareFiles } from './formats.mjs';
 import { pagePanel, pageLabels } from './page-tools.mjs';
 import { inboxPanel, inboxLabels } from './inbox.mjs';
 import { transferPanel, transferLabels } from './transfer.mjs';
@@ -10,7 +11,7 @@ import { lineQuote } from './pricing.mjs';
 import * as pdfjs from './pdf.mjs';
 const $ = (id) => document.getElementById(id);
 
-// Public, browser-only version of the v1.9 exercise. No station connection.
+// Public, browser-only version of the v2.0 exercise. No station connection.
 const asset = (path) => new URL(path, import.meta.url).href;
 pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
 Object.assign(labels, pageLabels, inboxLabels, transferLabels, counterLabels, releaseLabels, monitorLabels, paymentLabels, {
@@ -168,6 +169,7 @@ async function loadDocument(file, fixture = false, settings = {}) {
   let task;
   const scratch = document.createElement('canvas');
   try {
+    if (Array.isArray(file)) file = await prepareFiles(file,asset,()=>import('./writer.mjs'));
     if (file?.size > 10 * 1024 * 1024) throw Error('tooLarge');
     const data = new Uint8Array(
       file
@@ -228,7 +230,7 @@ async function loadDocument(file, fixture = false, settings = {}) {
     showPage(0);
   } catch (e) {
     clearJob();
-    status = e.message === 'tooLarge' ? 'tooLarge' : 'badPdf';
+    status = ['tooLarge','officeFailed'].includes(e.message) ? e.message : 'badPdf';
   } finally {
     scratch.width = 0;
     if (task) await task.destroy().catch(() => {});
@@ -247,8 +249,8 @@ $('lang').onclick = () => {
 };
 $('choose').onclick = () => $('file').click();
 $('file').onchange = () => {
-  const f = $('file').files[0];
-  if (f) loadDocument(f);
+  const files = Array.from($('file').files);
+  if (files.length) loadDocument(files);
 };
 $('sample').onclick = () => loadDocument();
 $('duplexFixture').onclick = () => loadDocument(null, true);

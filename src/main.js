@@ -1,4 +1,5 @@
 import './style.css';
+import {prepareFiles} from '../station/ui/formats.mjs';
 import {createIcons,CirclePlay, Bookmark, BookmarkPlus, Printer, Tag, Languages, Calculator, ArrowDown, SlidersHorizontal, RotateCcw, FileUp, ChevronRight, LockKeyhole, X} from 'lucide';
 import {lineQuote,RATES} from './pricing.mjs';
 import {words} from './text.js';
@@ -22,6 +23,7 @@ el('close').onclick=()=>el('dialog').close();
 function applyLanguage(){
  document.documentElement.lang=en?'en':'te';document.title='PayNPrint | '+t('tool');
  all('[data-t]').forEach(n=>n.textContent=t(n.dataset.t));
+ el('shopLink').href='/shops?lang='+(en?'en':'te');
  put('locale',en?'తెలుగు':'English');
  all('a.demoButton').forEach(link=>link.href=en?'/demo?lang=en':'/demo');
  all('[data-step]').forEach(n=>n.setAttribute('aria-label',t(n.dataset.for)+' '+n.textContent));
@@ -88,10 +90,10 @@ el('remove').onclick=()=>{detach();el('pages').value=1;update()};
 el('reset').onclick=()=>restore({pages:1,copies:1,paper:'A4',sides:'single'});
 async function choose(files){
  if(!files.length)return;
- const f=files[0],length=files.length;
+ const batch=Array.from(files);
  detach();const current=token;reading=true;el('pages').value=1;update();
  try{
-  if(length!==1||!f.size||f.size>10485760||!/[.]pdf$/i.test(f.name))throw Error();
+  const f=await prepareFiles(batch,name=>'/demo/'+name,()=>import('pdf-lib'));
   const data=await f.arrayBuffer();
   if(new TextDecoder().decode(data.slice(0,5))!=='%PDF-')throw Error();
   const {PDFDocument}=await import('pdf-lib');
@@ -99,7 +101,7 @@ async function choose(files){
   if(current!==token)return;
   if(count<1||count>1000)throw Error('range');
   pdf=f;el('pages').value=count;
- }catch(e){if(current===token)warn=e.message==='range'?'invalid':'badPdf'}
+ }catch(e){if(current===token)warn=e.message==='range'?'invalid':e.message==='officeFailed'?'officeFailed':'badPdf'}
  finally{if(current===token){reading=false;update()}}
 }
 el('drop').onclick=()=>el('file').click();

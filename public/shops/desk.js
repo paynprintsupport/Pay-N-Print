@@ -1,0 +1,219 @@
+import {unpackJob} from '/demo/portable.mjs';
+
+const messages = {
+  tool:['Print tool ↗','ప్రింట్ టూల్ ↗'], pilot:['Shop dashboard · Pilot','షాపు డ్యాష్‌బోర్డ్ · ప్రయోగ దశ'],
+  headline:['Your print queue, in one place.','మీ షాపు ఆర్డర్లన్నీ ఒకే చోట.'],
+  intro:['Register each shop separately. Sign in from a phone or computer to track jobs through pickup.','ప్రతి షాపుకు విడిగా రిజిస్టర్ చేయండి. ఫోన్ లేదా కంప్యూటర్‌లో లాగిన్ అయి ఆర్డర్ నుంచి పికప్ వరకు నమోదు చేయండి.'],
+  login:['Sign in','లాగిన్'],register:['Register shop','షాపు నమోదు'], welcome:['Shop login','షాపు లాగిన్'],start:['Create a shop account','కొత్త షాపు ఖాతా'],
+  name:['Shop name','షాపు పేరు'],id:['Shop ID','షాపు ఐడీ'],password:['Password · 10+ characters','పాస్‌వర్డ్ · కనీసం 10 అక్షరాలు'],
+  repeat:['Confirm password','పాస్‌వర్డ్ మళ్లీ ఇవ్వండి'],terms:['I agree to store my shop account and order details online. I will use sample jobs without customer information.','షాపు ఖాతా, ఆర్డర్ వివరాలు ఆన్‌లైన్‌లో భద్రపరచడానికి అంగీకరిస్తున్నాను. కస్టమర్ వివరాలు లేని నమూనాలే వాడతాను.'],
+  save:['Save your assigned Shop ID and password securely. Account recovery is not available in this pilot.','షాపు ఐడీ, పాస్‌వర్డ్ జాగ్రత్తగా దాచుకోండి. ఈ దశలో మర్చిపోతే తిరిగి పొందే సదుపాయం లేదు.'],
+  out:['Sign out','లాగౌట్'],copy:['Copy ID','ఐడీ కాపీ'],copied:['Copied','కాపీ అయింది'],refresh:['Refresh','రిఫ్రెష్'],
+  new:['+ Add order','+ కొత్త ఆర్డర్'],byHand:['Enter details','వివరాలు ఇవ్వండి'],byPass:['Pickup pass','పికప్ పాస్'],
+  privacy:['Select the .pnp from Create pickup pass. Only the reference and print settings go to your shop account. The file and long code stay on this device.','పికప్ పాస్‌తో వచ్చిన .pnp ఫైల్ ఎంచుకోండి. నంబర్, ప్రింట్ సెట్టింగులు మాత్రమే ఖాతాకు వెళ్తాయి. ఫైల్, పొడవైన కోడ్ ఈ పరికరంలోనే ఉంటాయి.'],
+  pick:['Pickup file (.pnp)','పికప్ ఫైల్ (.pnp)'],key:['Long opening code (not the pickup PIN)','ఫైల్ తెరిచే పొడవైన కోడ్ (పికప్ పిన్ కాదు)'],
+  check:['Review details','వివరాలు చూడండి'],record:['Add to waiting list','క్యూలో చేర్చండి'],sides:['A4 · Black & white','A4 · నలుపు తెలుపు'],
+  single:['One side','ఒక వైపు'],double:['Both sides','రెండు వైపులు'],pages:['Pages','పేజీలు'],copies:['Copies','కాపీలు'],sheets:['Sheets','షీట్లు'],
+  orders:['Print orders','ప్రింట్ ఆర్డర్లు'],active:['Active','ప్రస్తుత ఆర్డర్లు'],closed:['History','చరిత్ర'],
+  waiting:['Waiting','వేచి ఉన్నాయి'],printing:['Printing','ప్రింట్ అవుతున్నాయి'],ready:['Ready','సిద్ధం'],collected:['Collected','తీసుకున్నారు'],cancelled:['Cancelled','రద్దయింది'],
+  printingAction:['Mark printing','ప్రింట్ మొదలైంది'],readyAction:['Mark ready','సిద్ధమైంది'],collectedAction:['Mark collected','తీసుకున్నారు'],cancelledAction:['Cancel','రద్దు'],
+  confirm:['Cancel this order?','ఈ ఆర్డర్ రద్దు చేయాలా?'],estimate:['Estimate','అంచనా'],
+  empty:['Your queue is clear. Add an order or import a pickup pass.','క్యూలో ఆర్డర్లు లేవు. కొత్త ఆర్డర్ లేదా పికప్ పాస్ చేర్చండి.'],
+  archived:['Collected and cancelled orders will appear here.','తీసుకున్న, రద్దయిన ఆర్డర్లు ఇక్కడ కనిపిస్తాయి.'],
+  retain:['Up to 500 orders per shop. Older closed entries rotate out first. Times shown in IST.','షాపుకు 500 ఆర్డర్ల వరకు ఉంచుతాం. పాత ముగిసిన ఆర్డర్లు ముందుగా తొలగుతాయి. సమయం IST.'],
+  manual:['Manual tracking only. Status changes do not operate a printer or collect payments. Sample rate ₹2 per printed side.','ఆర్డర్ స్థితి మీరే మార్చాలి. దీనివల్ల ప్రింటర్ పనిచేయదు, చెల్లింపులు జరగవు. నమూనా ధర ఒక్కో ప్రింట్ వైపుకు ₹2.'],
+  mismatch:['Passwords do not match.','పాస్‌వర్డ్‌లు సరిపోలలేదు.'],badLogin:['Check your Shop ID and password.','షాపు ఐడీ, పాస్‌వర్డ్ సరిచూడండి.'],
+  expired:['Please sign in again.','మళ్లీ లాగిన్ అవ్వండి.'],changed:['The queue or account changed. Refresh before trying again.','క్యూ లేదా ఖాతా మారింది. రిఫ్రెష్ చేసి మళ్లీ ప్రయత్నించండి.'],
+  details:['Check the details. Use up to 20,000 printed sides per order.','వివరాలు సరిచూడండి. ఒక్కో ఆర్డర్‌కు గరిష్ఠంగా 20,000 ముద్రిత వైపులు.'],
+  duplicate:['This pass is already in the queue or history.','ఈ పాస్ క్యూ లేదా చరిత్రలో ఇప్పటికే ఉంది.'],
+  full:['Close an existing order to make room.','ముందుగా ఒక ఆర్డర్ పూర్తి చేయండి.'],
+  wait:['Too many attempts. Try again in a minute.','ఒక నిమిషం ఆగి మళ్లీ ప్రయత్నించండి.'],
+  invalid:['Check the pickup file and long opening code. Older preview files cannot be imported.','పికప్ పాస్ ఫైల్, పొడవైన కోడ్ సరిచూడండి. పాత ప్రివ్యూ ఫైళ్లు పనిచేయవు.'],
+  unavailable:['Could not reach the shop service. Reload and check the queue before retrying.','షాపు సర్వీస్ అందుబాటులో లేదు. మళ్లీ ప్రయత్నించే ముందు పేజీ రీలోడ్ చేసి క్యూ చూడండి.'],
+};
+const $=id=>document.getElementById(id);
+let lang=new URLSearchParams(location.search).get('lang');
+if(!['te','en'].includes(lang)){
+  try{lang=JSON.parse(localStorage.getItem('pnp.language'));}catch{}
+}
+let en=lang==='en',creating=false,historyView=false,shop=null,busy=false,loading=true;
+const t=k=>(messages[k]||messages.unavailable)[en?0:1];
+const write=(id,value)=>{$(id).textContent=value;};
+const press=(id,value)=>$(id).setAttribute('aria-pressed',String(value));
+const money=paise=>'₹'+(paise/100).toLocaleString('en-IN');
+const stamp=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+function node(tag,value,css=''){
+  const e=document.createElement(tag);
+  e.className=css;
+  if(value!==undefined)e.textContent=value;
+  return e;
+}
+function notify(msg){
+  for(const id of ['notice','problem'])$(id).hidden=true;
+  if(msg){
+    const id=$('sheet').open?'problem':'notice';
+    write(id,t(msg));
+    $(id).hidden=false;
+    $(id).scrollIntoView({block:'nearest'});
+  }
+}
+function mode(create){
+  creating=create;
+  press('login',!creating);press('register',creating);
+  $('nameField').hidden=$('consent').hidden=!creating;
+  $('idField').hidden=$('shopID').disabled=creating;
+  $('agree').disabled=$('repeat').disabled=$('shopName').disabled=!creating;
+  $('password').autocomplete=creating?'new-password':'current-password';
+  write('entryTitle',t(creating?'start':'welcome'));
+  write('submit',t(creating?'register':'login'));
+}
+function render(){
+  document.documentElement.lang=en?'en':'te';
+  $('tool').href='/demo?lang='+(en?'en':'te');
+  write('lang',en?'తెలుగు':'English');
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  $('wait').hidden=!loading;
+  $('entry').hidden=!!shop||loading;
+  $('dashboard').hidden=$('out').hidden=!shop;
+  mode(creating);
+  if(!shop){
+    for(const id of ['jobs','stats','identity','title'])$(id).replaceChildren();
+    return;
+  }
+  write('identity',shop.id);write('title',shop.name);
+  const stages=['waiting','printing','ready','collected'];
+  $('stats').replaceChildren(...stages.map(stage=>{
+    const e=node('div',t(stage));
+    e.append(node('b',shop.jobs.filter(x=>x.status===stage).length));
+    return e;
+  }));
+  press('active',!historyView);press('closed',historyView);
+  const next={waiting:'printing',printing:'ready',ready:'collected'};
+  const rows=shop.jobs.filter(j=>!!next[j.status]!==historyView).map(j=>{
+    const row=node('article'),code=node('div'),details=node('div'),buttons=node('div',undefined,'row');
+    code.append(node('strong',j.ref),node('span',stamp.format(j.created)));
+    details.append(node('b',t('pages')+' '+j.pages+' × '+t('copies')+' '+j.copies),
+      node('span',t(j.sides)+' · '+t('sheets')+' '+j.sheets+' · '+t('estimate')+' '+money(j.amount)));
+    const action=(status,style)=>{
+      const b=node('button',t(status+'Action'),style);
+      b.dataset.next=status;
+      b.onclick=()=>{
+        if(status==='cancelled'&&!confirm(t('confirm')))return;
+        request('move',{ref:j.ref,next:status});
+      };
+      return b;
+    };
+    if(!historyView){
+      if(j.status!=='ready')buttons.append(action('cancelled','link'));
+      buttons.append(action(next[j.status],'primary'));
+    }
+    row.append(code,details,node('em',t(j.status),j.status),buttons);
+    return row;
+  });
+  $('jobs').replaceChildren(...(rows.length?rows:[node('div',t(historyView?'archived':'empty'),'empty')]));
+}
+function lock(value){
+  busy=value;
+  document.querySelectorAll('button').forEach(b=>b.disabled=value);
+  document.body.setAttribute('aria-busy',String(value));
+}
+function clear(){
+  shop=null;historyView=false;creating=false;
+  $('save').hidden=true;
+  $('access').reset();$('sheet').close();
+}
+async function request(action,fields={}){
+  if(busy)return;
+  lock(true);notify();
+  const initial=loading;
+  const body={action,...fields};
+  if(shop)Object.assign(body,{id:shop.id,revision:shop.revision});
+  try{
+    const res=await fetch('/api/shops',{method:'POST',cache:'no-store',
+      headers:{'Content-Type':'application/json','X-PnP-Shop':'1'},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
+    const data=await res.json();
+    if(!res.ok){
+      if(data.error==='expired'||data.error==='changed'){
+        if(data.error==='expired'||action==='list')clear();
+        else $('sheet').close();
+      }
+      if(!(initial&&data.error==='expired'))notify(data.error==='login'?'badLogin':data.error||'unavailable');
+      return;
+    }
+    if(action==='logout'){clear();return;}
+    shop=data;
+    if(action==='register'||action==='login'){
+      $('access').reset();$('save').hidden=action!=='register';
+    }
+    if(action==='add'){historyView=false;$('sheet').close();}
+  }catch{notify('unavailable');}
+  finally{loading=false;render();lock(false);}
+}
+$('lang').onclick=()=>{
+  en=!en;
+  const value=en?'en':'te';
+  try{localStorage.setItem('pnp.language',JSON.stringify(value));}catch{}
+  history.replaceState(null,'','?lang='+value);
+  notify();render();
+};
+for(const id of ['login','register'])$(id).onclick=()=>{
+  notify();$('access').reset();mode(id==='register');
+};
+$('access').onsubmit=e=>{
+  e.preventDefault();
+  const password=$('password').value;
+  if(creating&&password!==$('repeat').value)return notify('mismatch');
+  if(creating)request('register',{name:$('shopName').value,password,agree:$('agree').checked});
+  else request('login',{id:$('shopID').value.trim(),password});
+};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(shop.id);write('copy',t('copied'));}
+  catch{const r=document.createRange();r.selectNodeContents($('identity'));getSelection().removeAllRanges();getSelection().addRange(r);}
+};
+$('active').onclick=()=>{historyView=false;render();};
+$('closed').onclick=()=>{historyView=true;render();};
+$('refresh').onclick=()=>request('list');
+$('out').onclick=()=>request('logout');
+function quote(){
+  const p=Number($('pages').value),c=Number($('copies').value);
+  const n=Math.ceil(p/($('sides').value==='double'?2:1))*c;
+  write('quote',p*c>20000?t('details'):t('sheets')+' '+n+' · '+t('estimate')+' '+money(p*c*200));
+}
+function choose(importPass){
+  notify();$('job').reset();$('import').reset();
+  press('byHand',!importPass);press('byPass',importPass);
+  $('import').hidden=!importPass;
+  $('job').hidden=importPass;
+  for(const id of ['pages','copies','sides'])$(id).disabled=importPass;
+  write('ref','');quote();
+}
+$('add').onclick=()=>{choose(false);$('sheet').showModal();};
+$('close').onclick=()=>$('sheet').close();
+$('sheet').oncancel=e=>{if(busy)e.preventDefault();};
+$('sheet').onclose=()=>{$('import').reset();$('job').reset();write('ref','');};
+$('byPass').onclick=()=>choose(true);
+$('byHand').onclick=()=>choose(false);
+$('import').onsubmit=async e=>{
+  e.preventDefault();
+  if(busy)return;
+  lock(true);notify();
+  try{
+    const job=await unpackJob($('pass').files[0],$('code').value);
+    job.pixels.fill(0);
+    if(!job.verifier||!/^PN-[A-F0-9]{12}$/.test(job.ref))throw Error();
+    $('import').reset();$('import').hidden=true;
+    $('pages').value=job.pages;$('copies').value=job.copies;
+    $('sides').value=job.duplex?'double':'single';
+    write('ref',job.ref);quote();$('job').hidden=false;
+  }catch{notify('invalid');}
+  finally{lock(false);}
+};
+$('job').oninput=quote;
+$('job').onsubmit=e=>{
+  e.preventDefault();
+  request('add',{ref:$('ref').textContent||undefined,pages:Number($('pages').value),
+    copies:Number($('copies').value),sides:$('sides').value});
+};
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+render();
+request('list');

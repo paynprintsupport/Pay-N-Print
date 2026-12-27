@@ -1,3 +1,4 @@
+import {buildFormats} from './build-formats.mjs';
 import { mkdirSync, cpSync, copyFileSync, rmSync, writeFileSync } from 'node:fs';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +10,7 @@ const pdfjs = join(root, 'node_modules/pdfjs-dist');
 rmSync(web, { recursive: true, force: true });
 mkdirSync(web, { recursive: true });
 cpSync(join(here, 'ui'), web, { recursive: true });
+await buildFormats(root,web);
 for (const folder of ['cmaps', 'standard_fonts', 'wasm', 'iccs'])
   cpSync(join(pdfjs, folder), join(web, folder), { recursive: true });
 for (const [from, to] of [

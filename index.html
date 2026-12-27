@@ -9,6 +9,7 @@
 <body>
 <header><nav class="wrap">
 <a class="logo" href="./"><img src="/icon.svg" width="39" height="39" alt="">Pay<span>N</span>Print</a>
+<a href="/shops" id="shopLink" data-t="shops">షాప్ లాగిన్</a>
 <button id="rates"><i data-lucide="tag"></i><span data-t="rates"></span></button>
 <button id="saved"><i data-lucide="bookmark"></i><span data-t="saved"></span><b id="count" hidden></b></button>
 <button id="lang"><i data-lucide="languages"></i><span id="locale"></span></button>
@@ -27,7 +28,7 @@
 <div class="grid" id="calculator">
 <section class="settings">
 <div class="row"><h2><i data-lucide="sliders-horizontal"></i><span data-t="setup"></span></h2><button id="reset"><i data-lucide="rotate-ccw"></i><span data-t="reset"></span></button></div>
-<input type="file" accept=".pdf,application/pdf" hidden id="file">
+<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.bmp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,application/pdf,image/jpeg,image/png" multiple hidden id="file">
 <button type="button" id="drop"><span class="doc"><i data-lucide="file-up"></i></span><span class="dropText"><strong id="filename" data-t="choose"></strong><small id="hint" data-t="hint"></small></span><i data-lucide="chevron-right"></i></button>
 <div class="row privacy"><span><i data-lucide="lock-keyhole"></i><span data-t="privacy"></span></span><a href="/test-page-A4.pdf" download data-t="sample"></a><button id="remove" hidden data-t="remove"></button></div>
 <div class="inputs">
@@ -60,6 +61,7 @@
 <a href="/demo" class="demoButton"><span data-t="demoStart"></span><i data-lucide="chevron-right"></i></a>
 </section>
 <section id="info"><h2 data-t="faq"></h2>
+<details><summary data-t="formats"></summary><p data-t="formatsA"></p></details>
 <details><summary data-t="manual"></summary><p data-t="manualA"></p></details>
 <details><summary data-t="duplex"></summary><p data-t="duplexA"></p></details>
 <details><summary data-t="data"></summary><p data-t="dataA" id="dataA"></p></details>

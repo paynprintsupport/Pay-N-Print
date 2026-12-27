@@ -78,17 +78,18 @@
           <div class="section">
             <h2 data-i="document">Document</h2>
             <div class="pair">
-              <input id="file" type="file" accept=".pdf,application/pdf" hidden />
+              <input id="file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.bmp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,application/pdf,image/jpeg,image/png" multiple hidden />
               <button id="choose">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M3 17v3h18v-3M12 15V3M6 9l6-6 6 6" /></svg
-                ><span data-i="choose">Choose PDF</span>
+                ><span data-i="choose">Choose files</span>
               </button>
               <button id="sample" data-i="sample">Use test page</button>
             </div>
             <button id="duplexFixture" class="link" data-i="duplexSample"></button
-            ><small id="limits" data-i="limits">PDF up to 10 MB · Up to 10 printed sides per job</small>
+            ><small id="limits" data-i="limits">PDF · JPG · PNG · Word · Excel · PowerPoint · TXT</small>
           </div>
+          <small class="formatHelp" data-i="formatHelp"></small>
           <div id="rangeTools" hidden>
             <small id="selection"></small>
             <button type="button" id="selectPages" data-i="selectPages"></button>
@@ -151,7 +152,7 @@
           </div>
         </section>
       </div>
-      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.9</span></footer>
+      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 2.0</span></footer>
     </main>
     <dialog id="inboxDialog" aria-labelledby="inboxTitle">
       <div class="inboxHeader">

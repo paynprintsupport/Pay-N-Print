@@ -134,3 +134,8 @@ dialog::backdrop{background:#08193577;backdrop-filter:blur(4px)}
 #prepare[hidden],#prepareHint[hidden]{display:none}
 #prepareHint{font-size:13px;text-align:center;line-height:1.6;color:#49627b;padding-bottom:6px}
 @media print{#prepare,#prepareHint{display:none}}
+#shopLink{font-weight:700;font-size:14px;color:#1745b6;background:#edf3ff;border:1px solid #d4e2ff;border-radius:10px;padding:9px 14px;white-space:nowrap;text-decoration:none}
+#shopLink:hover{background:#dfebff}
+@media(max-width:820px){nav{gap:10px}#shopLink{font-size:13px;padding:7px 9px}}
+@media(max-width:560px){nav.wrap{flex-wrap:wrap;height:auto;padding:10px 0;justify-content:space-between;gap:8px}nav .logo{min-width:51%}#shopLink{margin-left:auto}nav #rates{margin-right:auto}#saved span{position:static;clip-path:none;height:auto;width:auto}}
+@media print{#shopLink{display:none}}
