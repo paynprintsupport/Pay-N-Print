@@ -1,5 +1,20 @@
 # PayNPrint print station
 
+## Select pages  /  పేజీలు ఎంచుకోండి
+
+Choose a PDF up to 10 MB and 1,000 pages. Try 2, 4-6 for pages 2, 4, 5 and 6.
+Review the preview. Use up to 3 copies and 10 printed sides including copies.
+Download A4 PDF saves a black-and-white image PDF without a password.
+Print it once. For both sides use long-edge flip and keep the blank pages between copies.
+Use the original for future edits. Delete downloaded files from shared devices.
+
+10 MB, 1,000 పేజీల వరకు ఉన్న PDF తెరవండి. 2, 4-6 ఇస్తే 2, 4, 5, 6 పేజీలు వస్తాయి.
+మూడు కాపీల వరకు ఎంచుకోవచ్చు. కాపీలతో కలిపి 10 పేజీలకు మించకూడదు.
+A4 PDF డౌన్‌లోడ్ చేస్తే పాస్‌వర్డ్ లేని నలుపు తెలుపు PDF వస్తుంది.
+అన్ని కాపీలు అందులోనే ఉంటాయి. ప్రింట్ చేసేటప్పుడు 1 కాపీ ఎంచుకోండి.
+రెండు వైపులా అయితే పొడవాటి అంచున తిప్పండి. మధ్యలో ఖాళీ పేజీలను ఉంచండి.
+
+
 [First test in English and Telugu](START-HERE.txt)
 
 A supervised A4 test for an installed Canon MF4150 / MF4100 series Windows driver. Use the sample before trying other test PDFs. The web preview has no printer connection. The desktop process uses the same estimate as the web calculator and can accept test orders from a local tab or a paired test phone. The manual print queue is independent of the optional paperless inbox.
@@ -15,7 +30,7 @@ Orders in this inbox have no native print or export action. Completion updates t
 ## Take a sample from the website to Windows
 
 1. In the [Print ATM demo](https://www.paynprint.shop/demo), choose the three-page sample, two copies and both sides. Choose **Save for Windows**. Copy the file opening code before closing the dialog, then download the .pnp file.
-2. Open **PayNPrint Station 1.7** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
+2. Open **PayNPrint Station 1.8** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
 3. For a paperless pickup test, open the file in the offline demo or the station's customer tab and submit the test order. The six-digit pickup code is separate from the file opening code.
 
 Use sample documents. Keep the file and code separate. Anyone with both can read the page images. The browser does not save the opening code for recovery. Clear the clipboard and remove downloaded copies after testing. The same file can be reopened. Check the queue before submitting again.
@@ -75,7 +90,7 @@ Open the customer screen from the station tab. It receives an expiring, random i
 
 The station holds up to eight active orders with 20 source pages combined. Unused links last 15 minutes. Active orders expire 30 minutes after creation or their latest state transition. The station clears queued raster data on submission, simulation, cancellation and expiry. It retains the final receipt for five minutes so the customer can see the result. A background task removes expired objects every 15 seconds when the station is idle. Restarting ends all sessions. The station cannot cancel jobs already in the Windows spooler.
 
-The browser-only practice screen is at /station/index.html?demo in previews. Run npm run station:offline to build offline/PayNPrint-Pickup-Demo.html for disconnected use. The v1.7 ZIP names the same file PayNPrint-Inbox-Demo-v1.7.html. The standalone version bundles PDF.js, its local rendering support and the sample sheet. It uses an in-page PDF worker fallback and disables network connections. Its simulated pickup code is for practice only.
+The browser-only practice screen is at /station/index.html?demo in previews. Run npm run station:offline to build offline/PayNPrint-Pickup-Demo.html for disconnected use. The v1.8 ZIP names the same file PayNPrint-PDF-Tool-v1.8.html. The standalone version bundles PDF.js, its local rendering support and the sample sheet. It uses an in-page PDF worker fallback and disables network connections. Its simulated pickup code is for practice only.
 
 ## Build on Windows 11 x64
 

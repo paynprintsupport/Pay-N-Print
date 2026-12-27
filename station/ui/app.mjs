@@ -1,3 +1,4 @@
+import { pagePanel, pageLabels } from './page-tools.mjs';
 import { inboxPanel, inboxLabels } from './inbox.mjs';
 import { transferPanel, transferLabels } from './transfer.mjs';
 import { monitorLabels, canInspect, paintMonitor, checkSheets } from './monitor.mjs';
@@ -12,7 +13,7 @@ const embedded = document.documentElement.hasAttribute('data-offline');
 const asset = (path) =>
   embedded ? 'https://offline.invalid/' + path : new URL(path, import.meta.url).href;
 if (!embedded) pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
-Object.assign(labels, inboxLabels, transferLabels, counterLabels, phoneLabels, releaseLabels, monitorLabels);
+Object.assign(labels, pageLabels, inboxLabels, transferLabels, counterLabels, phoneLabels, releaseLabels, monitorLabels);
 const search = new URLSearchParams(location.search);
 const practice = embedded || search.has('demo') || location.protocol === 'file:';
 const phone = !practice && search.has('phone') && location.protocol === 'http:';
@@ -83,11 +84,15 @@ let queues = [],
 let timeout = 0;
 const t = (k) => labels[k][Number(telugu)];
 const quote = () => lineQuote(pages, copies, 'A4', duplex ? 'double' : 'single');
-const updateTransfer = transferPanel({
+const editorTools = {
   t,
   hidden: phone,
   canUse: () => !busy && !changing && !active && !receipt && !terminal && !approval && !ticket,
   read: () => ({ pages, copies, duplex, pixels }),
+};
+const pageTools = pagePanel({ ...editorTools, load: loadDocument, phone: editorTools.hidden });
+const updateTransfer = transferPanel({
+  ...editorTools,
   apply(job) {
     clearJob();
     ({ pages, copies, duplex, pixels } = job);
@@ -143,6 +148,7 @@ function language() {
 }
 function update() {
   updateTransfer();
+  pageTools.update();
   const printer = queues.find((d) => d.id === selected);
   $('printer').replaceChildren(
     new Option(t(queues.length ? 'select' : 'noDevice'), ''),
@@ -245,6 +251,7 @@ function invalidate() {
   job = 0;
 }
 function clearJob() {
+  pageTools.reset();
   active = null;
   $('isSample').checked = false;
   if (pixels) pixels.fill(0);
@@ -272,7 +279,7 @@ function showPage(i) {
   ctx.putImageData(a, 0, 0);
   update();
 }
-async function loadDocument(file, fixture = false) {
+async function loadDocument(file, fixture = false, settings = {}) {
   if (busy || terminal) return;
   clearJob();
   busy = true;
@@ -303,13 +310,22 @@ async function loadDocument(file, fixture = false) {
       useWorkerFetch: !embedded,
     });
     const doc = await task.promise;
-    if (!doc.numPages || doc.numPages > 10) throw Error('tooLarge');
-    pixels = new Uint8Array(doc.numPages * N);
+    if (!doc.numPages || doc.numPages > 1000) throw Error('tooLarge');
+    copies = settings.copies ?? (fixture ? 2 : 1);
+    duplex = settings.duplex ?? fixture;
+    const selection = pageTools.prepare(file, fixture, doc.numPages, settings.value);
+    $('filename').textContent =
+      file?.name || (fixture ? 'PayNPrint-Duplex.pdf' : 'PayNPrint-Test-A4.pdf');
+    if (!selection) {
+      status = 'chooseRange';
+      return;
+    }
+    pixels = new Uint8Array(selection.length * N);
     scratch.width = W;
     scratch.height = H;
     const c = scratch.getContext('2d', { alpha: false, willReadFrequently: true });
-    for (let i = 0; i < doc.numPages; i++) {
-      const page = await doc.getPage(i + 1);
+    for (let i = 0; i < selection.length; i++) {
+      const page = await doc.getPage(selection[i]);
       const initial = page.getViewport({ scale: 1 });
       const scale = Math.min(W / initial.width, H / initial.height);
       if (!Number.isFinite(scale) || scale <= 0) throw Error('badPdf');
@@ -327,13 +343,7 @@ async function loadDocument(file, fixture = false) {
       }
       page.cleanup();
     }
-    pages = doc.numPages;
-    $('filename').textContent =
-      file?.name || (fixture ? 'PayNPrint-Duplex.pdf' : 'PayNPrint-Test-A4.pdf');
-    if (fixture) {
-      copies = 2;
-      duplex = true;
-    }
+    pages = selection.length;
     invalidate();
     showPage(0);
   } catch (e) {
@@ -386,7 +396,7 @@ async function refresh() {
 }
 function record() {
   report = {
-    station: 'PayNPrint 1.7',
+    station: 'PayNPrint 1.8',
     queueState: editorQueue?.state,
     checkedSheets: counted,
     order: active?.id,
