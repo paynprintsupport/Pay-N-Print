@@ -78,12 +78,34 @@
       </details>
       <details><summary data-i="connect"></summary>
         <p class="muted" data-i="pairHint"></p>
-        <div class="row"><button id="pairAgent" class="primary" data-i="pairAgent"></button><button id="pair" data-i="pair"></button><button id="unpair" data-i="unpair"></button></div>
+        <div class="row"><button id="pairRelease" data-i="pairRelease"></button><button id="pairAgent" class="primary" data-i="pairAgent"></button><button id="pair" data-i="pair"></button><button id="unpair" data-i="unpair"></button></div>
         <input id="link" readonly hidden aria-label="Station key">
         <button id="copyKey" hidden data-i="copyKey"></button>
       </details>
     </div>
     <div class="card" id="management">
+      <details id="payments">
+        <summary data-i="paymentTitle"></summary>
+        <p class="muted" data-i="paymentInfo"></p>
+        <div class="row">
+          <label><span data-i="newQR"></span>
+            <select id="strict"><option value="no" data-i="standard"></option><option value="yes" data-i="first"></option></select>
+          </label>
+          <button class="primary" id="paymentRule" data-i="applyRule"></button>
+        </div>
+        <p id="releaseStatus"></p>
+        <details id="testPanel">
+          <summary data-i="testTitle"></summary>
+          <p class="muted" data-i="testInfo"></p>
+          <div class="row">
+            <button id="testState" data-i="testState"></button>
+            <button id="testStart" data-i="testStart" hidden></button>
+            <a id="testLink" target="_blank" rel="noopener noreferrer" data-i="testLink" hidden></a>
+            <button id="testCheck" data-i="testCheck" hidden></button>
+          </div>
+          <p id="testResult" role="status"></p>
+        </details>
+      </details>
       <details id="teamSettings">
         <summary data-i="team"></summary>
         <p data-i="staffHint" class="muted"></p>

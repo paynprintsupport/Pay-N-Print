@@ -1,5 +1,6 @@
 import {createHash, randomBytes, scrypt, timingSafeEqual} from 'node:crypto';
 import {promisify} from 'node:util';
+import {sandbox} from './gateway-test.mjs';
 import {shopQuote} from '../src/pricing.mjs';
 
 const derive = promisify(scrypt);
@@ -17,9 +18,9 @@ async function password(value,salt) {
 }
 const active = j=>!['cancelled','collected'].includes(j.status);
 const paid = j=>['cash','upi'].includes(j.receipt);
-const safeJob = ({ref,pages,copies,sides,sheets,amount,created,updated,status,receipt='unpaid',source='counter',fileUntil=0})=>
-  ({ref,pages,copies,sides,sheets,amount,created,updated,status,receipt,source,fileUntil});
-const rules=r=>({oddSingle:r.oddSingle??!r.duplexRate,maxCopies:r.maxCopies||3,maxSides:r.maxSides||10});
+const safeJob = ({ref,pages,copies,sides,sheets,amount,created,updated,status,receipt='unpaid',source='counter',fileUntil=0,strict=false,claimedAt=0})=>
+  ({ref,pages,copies,sides,sheets,amount,created,updated,status,receipt,source,fileUntil,strict,claimedAt});
+const rules=r=>({strict:!!r.strict,oddSingle:r.oddSingle??!r.duplexRate,maxCopies:r.maxCopies||3,maxSides:r.maxSides||10});
 const account = r=>({...rules(r),id:r.id,name:r.name,revision:r.revision,created:r.created,slug:r.slug||'',rate:r.rate??200,duplexRate:r.duplexRate||0,
   tagline:r.tagline||'',theme:r.theme||'blue',accepting:r.accepting!==false,requireAgent:!!r.requireAgent,
   paused:!!r.paused,plan:r.plan||'Pilot',expiry:r.expiry||'',fee:r.fee||0});
@@ -27,7 +28,7 @@ const ownerJob=j=>({...safeJob(j),confirmedBy:j.confirmedBy||'',refundedBy:j.ref
 const visible = (r,member='')=>member?
   {id:r.id,name:r.name,revision:r.revision,rate:r.rate??200,duplexRate:r.duplexRate||0,...rules(r),member,
     jobs:r.jobs.filter(active).map(safeJob)}:
-  {...account(r),jobs:r.jobs.map(ownerJob),team:(r.team||[]).map(({id,name})=>({id,name}))};
+  {...account(r),releaseUntil:r.device?.release?r.device.until:0,jobs:r.jobs.map(ownerJob),team:(r.team||[]).map(({id,name})=>({id,name}))};
 const summary = r=>({...account(r),count:r.jobs.length,open:r.jobs.filter(active).length,
   done:r.jobs.filter(j=>j.status==='collected').length,cancelled:r.jobs.filter(j=>j.status==='cancelled').length,
   received:r.jobs.filter(paid).reduce((n,j)=>n+j.amount,0),
@@ -109,7 +110,7 @@ async function owner(store,now,b,cookie,setup){
     shop.history=[{time:now,before,after:account(shop)},...(shop.history||[])].slice(0,50);
     await store.write(shop,item.tag);
   }else if(b.action!=='adminDetail')fail('details');
-  return {data:{...summary(shop),agent:await availability(store,shop,now),jobs:shop.jobs.map(ownerJob),history:shop.history||[]}};
+  return {data:{...summary(shop),releaseUntil:shop.device?.release?shop.device.until:0,agent:await availability(store,shop,now),jobs:shop.jobs.map(ownerJob),history:shop.history||[]}};
 }
 
 const ticket = (shop, secret, now,member='') => {
@@ -131,6 +132,7 @@ async function availability(store,shop,now){
 }
 async function mayOrder(store,shop,now){
   if(closed(shop,now)||shop.accepting===false)return {open:false,duplex:false};
+  if(shop.strict&&(!shop.device?.release||shop.device.until<=now))return {open:false,duplex:false};
   if(!shop.requireAgent)return {open:true,duplex:true};
   const a=await availability(store,shop,now);
   return {open:a.state==='ready',duplex:a.duplex};
@@ -141,18 +143,30 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
     const now=clock();
     const {action} = body;
     if(action.startsWith('admin'))return owner(store,now,body,cookie,setup);
-    if(['stationJobs','stationPulse','stationFile'].includes(action)){
+    if(['stationJobs','stationPulse','stationFile','stationClaim'].includes(action)){
       const [id,code,...extra]=String(body.link).split('.');
       if(!checkID(id)||!tokenOK(code)||extra.length)fail('expired',401);
-      const shop=(await store.read(id))?.record;
+      const accountItem=await store.read(id);
+      const shop=accountItem?.record;
       if(!shop?.device||closed(shop,now)||shop.device.until<=now||shop.device.key!==hash(code))fail('expired',401);
       let state='manual',duplex=false;
       if(action!=='stationJobs'){
         if(!shop.device.agent)fail('expired',401);
+        if(action==='stationClaim'){
+          const j=shop.jobs.find(j=>j.ref===body.ref);
+          if(!shop.device.release||!j?.strict||!paid(j)||j.status!=='waiting'||j.claimedAt||j.fileUntil<=now||
+            !j.fileKey||body.binding!==hash(j.fileKey)||body.pages!==j.pages||body.copies!==j.copies||
+            body.sides!==j.sides||body.amount!==j.amount||!tokenOK(body.attempt))fail('held',409);
+          // Commit once before allowing the Windows call. A lost reply stays in review.
+          j.status='printing';j.claimedAt=now;j.updated=now;shop.revision++;
+          await store.write(shop,accountItem.tag);
+          return {data:{ref:j.ref,attempt:body.attempt,permitted:true}};
+        }
         if(action==='stationFile'){
           const j=shop.jobs.find(j=>j.ref===body.ref);
           if(!j?.fileKey||j.status!=='waiting'||j.fileUntil<=now)fail('unknown',404);
-          return {data:{file:await store.file(shop.id,j.fileKey)}};
+          if(j.strict&&(!paid(j)||!shop.device.release||body.protocol!==2))fail('held',409);
+          return {data:{file:await store.file(shop.id,j.fileKey),binding:j.strict?hash(j.fileKey):undefined}};
         }
         state=body.state;
         if(!['ready','offline','busy','attention','stopped'].includes(state)||typeof body.duplex!=='boolean')fail('details');
@@ -185,6 +199,11 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
         if(shop.jobs.filter(j=>j.source==='online'&&active(j)).length>=100)fail('full',409);
         job=addJob(shop,body,now);
         job.source='online';job.tracking=tracking;
+        if(!!body.strict!==!!shop.strict)fail('changed',409);
+        if(shop.strict){
+          if(!body.file)fail('fileRequired');
+          job.strict=true;
+        }
         if(body.file!==undefined){
           if(typeof body.file!=='string'||body.file.length>2800000)fail('details');
           const buf=Buffer.from(body.file,'base64');
@@ -266,7 +285,14 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
       return {data:{},session:''};
     }
     if(body.revision!==shop.revision)fail('changed',409);
-    if(action==='teamAdd'){
+    if(['testState','testStart','testCheck'].includes(action)){
+      try{return {data:await sandbox(store,shop.id,action,now)};}
+      catch(e){if(e instanceof ShopError)throw e;fail('testError',503);}
+    }
+    if(action==='paymentRule'){
+      if(typeof body.strict!=='boolean')fail('details');
+      shop.strict=body.strict;
+    }else if(action==='teamAdd'){
       const name=typeof body.name==='string'?body.name.trim():'';
       if(!name||name.length>40||/[<>\x00-\x1f\x7f]/.test(name))fail('details');
       shop.team??=[];
@@ -300,22 +326,25 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
       Object.assign(shop,{rate,duplexRate,oddSingle,maxCopies,maxSides,tagline:tagline.trim(),theme,accepting,requireAgent});
     }else if(action==='pair'||action==='unpair'){
       const code=fresh(32);
-      shop.device=action==='pair'?{key:hash(code),until:now+8*3600000,agent:body.agent===true}:null;
+      shop.device=action==='pair'?{key:hash(code),until:now+8*3600000,agent:body.agent===true,release:body.agent===true&&body.release===true}:null;
       shop.revision++;
       await store.write(shop,found.tag);
       return {data:{...visible(shop),agent:await availability(store,shop,now),link:shop.device?shop.id+'.'+code:''}};
     }else if(action==='download'){
       const j=shop.jobs.find(j=>j.ref===body.ref);
+      if(j?.strict)fail('held',409);
       if(!j?.fileKey||!active(j)||j.fileUntil<=now)fail('unknown',404);
       return {data:{file:await store.file(shop.id,j.fileKey)}};
     }else if(action==='receipt'){
       const j=shop.jobs.find(j=>j.ref===body.ref);
+      if(j?.strict&&(j.status==='printing'||(j.fileUntil<=now&&!paid(j))))fail('held',409);
       if(!j||!(paid(j)?body.method==='refunded':!j.receipt&&j.status!=='cancelled'&&['cash','upi'].includes(body.method)))fail('changed',409);
       if(body.method==='refunded')j.refundedBy='Owner';
       else j.confirmedBy=staff?staff.name+' · '+staff.id:'Owner';
       j.receipt=body.method;j.updated=now;
     }else if(action==='move'){
       const job=shop.jobs.find(j=>j.ref===body.ref);
+      if(job?.strict&&body.next==='printing')fail('held',409);
       if(!job || !transitions[job.status]?.includes(body.next))fail('changed',409);
       job.status=body.next;
       job.updated=now;

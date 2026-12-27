@@ -11,7 +11,7 @@ import { lineQuote, shopQuote } from './pricing.mjs';
 import * as pdfjs from './pdf.mjs';
 const $ = (id) => document.getElementById(id);
 
-// Public, browser-only version of the v2.3 exercise. No station connection.
+// Public, browser-only version of the v2.4 exercise. No station connection.
 const asset = (path) => new URL(path, import.meta.url).href;
 pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
 Object.assign(labels, pageLabels, inboxLabels, transferLabels, counterLabels, releaseLabels, monitorLabels, paymentLabels, {

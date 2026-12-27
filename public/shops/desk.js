@@ -4,6 +4,24 @@ import qrcode from '/demo/qrcode.mjs';
 import {save,ordersCSV} from './report.js';
 import {shopQuote} from '/demo/pricing.mjs';
 const messages = {
+  paymentTitle:['Payment before printing','ప్రింట్‌కు ముందు చెల్లింపు'],
+  paymentInfo:['Applies only to new QR orders. Payment first requires an encrypted .pnp up to 2 MB and an active payment key under Connect Windows Station. Confirm cash or UPI received at the counter. Station 2.4 checks the receipt after operator approval. If interrupted, inspect the printer and queue before closing the order. Manual files are separate.','కొత్త QR ఆర్డర్లకే ఈ నియమం. ముందుగా చెల్లింపు ఎంచుకుంటే 2 MB లోపు ఎన్‌క్రిప్ట్ చేసిన .pnp, Windows స్టేషన్‌లో చెల్లింపు కీ అవసరం. నగదు లేదా UPI అందాకే నమోదు చేయండి. ఆపరేటర్ అనుమతి ఇచ్చాక స్టేషన్ 2.4 రసీదును తనిఖీ చేస్తుంది. మధ్యలో ఆగితే ప్రింటర్, క్యూ పరిశీలించండి. మాన్యువల్ ఫైళ్లకు ఈ నియమం వర్తించదు.'],
+  newQR:['New QR orders','కొత్త QR ఆర్డర్లు'],standard:['Standard','సాధారణం'],first:['Payment first','ముందుగా చెల్లింపు'],applyRule:['Save rule','నియమం సేవ్ చేయండి'],
+  pairRelease:['Create payment key · 2.4','చెల్లింపు కీ తయారు చేయండి · 2.4'],
+  releaseWarn:['Replace the current key? This station can open encrypted orders and request one print authorization per paid order.','ఇప్పటి కీని మార్చాలా? ఈ స్టేషన్ ఎన్‌క్రిప్ట్ చేసిన ఆర్డర్లు తెరిచి, చెల్లించిన ఆర్డర్‌కు ఒకసారి ప్రింట్ అనుమతి పొందగలదు.'],
+  releaseOff:['No active payment key. Payment-first orders are paused until you create one.','చెల్లింపు కీ లేదు. కొత్త కీ తయారు చేసే వరకు ముందుగా చెల్లించే QR ఆర్డర్లు ఆగుతాయి.'],
+  releaseOn:['Payment key valid until','చెల్లింపు కీ గడువు'],held:['Print on hold. Refresh and check the receipt, file expiry and station.','ప్రింట్ నిలిపాం. రిఫ్రెష్ చేసి రసీదు, ఫైల్ గడువు, స్టేషన్ తనిఖీ చేయండి.'],
+  stationOnly:['Payment recorded · use Station 2.4','చెల్లింపు నమోదైంది · స్టేషన్ 2.4 వాడండి'],
+  expiredFile:['File expired · review at counter','ఫైల్ గడువు ముగిసింది · కౌంటర్‌లో తనిఖీ చేయండి'],
+  claimed:['Print authorized · check paper','అనుమతి ఇచ్చాం · ప్రింట్ పరిశీలించండి'],
+  testTitle:['Razorpay · test mode only','Razorpay · టెస్ట్ మాత్రమే'],
+  testInfo:['Owner test only. Use test details. The ₹10 test link expires in 30 minutes. It cannot pay an order, change sales or release a print.','యజమాని పరీక్షకు మాత్రమే. టెస్ట్ వివరాలే వాడండి. ₹10 టెస్ట్ లింక్ గడువు 30 నిమిషాలు. ఆర్డర్ల చెల్లింపులు, వసూళ్లు, ప్రింటింగ్‌పై ప్రభావం ఉండదు.'],
+  testState:['Check setup','సెటప్ చూడండి'],testStart:['Create ₹10 test link','₹10 టెస్ట్ లింక్ సృష్టించండి'],testLink:['Open test link ↗','టెస్ట్ లింక్ తెరవండి ↗'],testCheck:['Verify test','టెస్ట్ ధృవీకరించండి'],
+  test_disabled:['Test keys are not configured on the server for this shop.','ఈ షాపు టెస్ట్ కీలు సర్వర్‌లో లేవు.'],
+  test_idle:['Ready for a test.','పరీక్షకు సిద్ధం.'],test_starting:['Creating link. Check setup again.','లింక్ తయారవుతోంది. మళ్లీ సెటప్ చూడండి.'],
+  test_pending:['Waiting for test payment.','టెస్ట్ చెల్లింపు కోసం వేచి ఉంది.'],test_verified:['Test capture verified. No shop receipt created.','టెస్ట్ చెల్లింపు ధృవీకరించాం. షాపు రసీదు నమోదు కాలేదు.'],
+  test_review:['Test unconfirmed. Review in Razorpay test mode.','టెస్ట్ ధృవీకరణ కాలేదు. Razorpay టెస్ట్ మోడ్‌లో చూడండి.'],
+  testError:['Unable to confirm test status. Check setup again.','టెస్ట్ స్థితి తెలియలేదు. మళ్లీ సెటప్ చూడండి.'],
   loginID:['Shop ID or staff login ID','షాపు ఐడీ లేదా సిబ్బంది లాగిన్ ఐడీ'],
   team:['Team & staff access','సిబ్బంది లాగిన్లు'],
   staffName:['Staff name','సిబ్బంది పేరు'],addStaff:['Create staff login','సిబ్బంది లాగిన్ ఇవ్వండి'],
@@ -70,7 +88,7 @@ const messages = {
   empty:['Your queue is clear. Add an order or import a pickup pass.','క్యూలో ఆర్డర్లు లేవు. కొత్త ఆర్డర్ లేదా పికప్ పాస్ చేర్చండి.'],
   archived:['Collected and cancelled orders will appear here.','తీసుకున్న, రద్దయిన ఆర్డర్లు ఇక్కడ కనిపిస్తాయి.'],
   retain:['Up to 500 orders per shop. Older closed entries rotate out first. Times shown in IST.','షాపుకు 500 ఆర్డర్ల వరకు ఉంచుతాం. పాత ముగిసిన ఆర్డర్లు ముందుగా తొలగుతాయి. సమయం IST.'],
-  manual:['Manual tracking only. Status changes do not operate a printer or collect payments. Record only verified payments and refunds.','ఆర్డర్ స్థితి మీరే మార్చాలి. దీనివల్ల ప్రింటర్ పనిచేయదు, చెల్లింపులు జరగవు. ధృవీకరించిన చెల్లింపులు, రిఫండ్‌లు మాత్రమే నమోదు చేయండి.'],
+  manual:['Record only verified payments and refunds. For payment-first orders, refresh after printing and check the paper before marking ready.','నిర్ధారించిన చెల్లింపులు, రిఫండ్లు మాత్రమే నమోదు చేయండి. ప్రింట్ అయ్యాక రిఫ్రెష్ చేసి పేపర్ చూసి సిద్ధమైందని నమోదు చేయండి.'],
   mismatch:['Passwords do not match.','పాస్‌వర్డ్‌లు సరిపోలలేదు.'],badLogin:['Check your Shop ID and password.','షాపు ఐడీ, పాస్‌వర్డ్ సరిచూడండి.'],
   expired:['Please sign in again.','మళ్లీ లాగిన్ అవ్వండి.'],changed:['The queue or account changed. Refresh before trying again.','క్యూ లేదా ఖాతా మారింది. రిఫ్రెష్ చేసి మళ్లీ ప్రయత్నించండి.'],
   details:['Check the details. Use up to 20,000 printed sides per order.','వివరాలు సరిచూడండి. ఒక్కో ఆర్డర్‌కు గరిష్ఠంగా 20,000 ముద్రిత వైపులు.'],
@@ -116,6 +134,16 @@ function mode(create){
   write('entryTitle',t(creating?'start':'welcome'));
   write('submit',t(creating?'register':'login'));
 }
+let diagnostic=null;
+function testView(){
+  const state=diagnostic?.state;
+  $('testStart').hidden=state!=='idle';
+  $('testCheck').hidden=!['pending','verified','review'].includes(state);
+  const link=$('testLink');
+  link.hidden=true;link.removeAttribute('href');
+  if(state==='pending'&&diagnostic.url){link.href=diagnostic.url;link.hidden=false;}
+  write('testResult',state?t('test_'+state):'');
+}
 function render(){
   document.documentElement.lang=en?'en':'te';
   $('admin').href='/admin?lang='+(en?'en':'te');
@@ -127,6 +155,8 @@ function render(){
   $('dashboard').hidden=$('out').hidden=!shop;
   mode(creating);
   $('account').hidden=$('management').hidden=$('closed').hidden=!!shop?.member;
+  if(!shop||shop.member)diagnostic=null;
+  testView();
   if(!shop||shop.member){
     $('invite').reset();$('members').replaceChildren();$('totals').replaceChildren();
     $('settings').reset();$('qr').removeAttribute('src');$('qrSave').removeAttribute('href');$('url').removeAttribute('href');write('url','');write('planInfo','');$('link').value='';
@@ -138,6 +168,8 @@ function render(){
   if(shop.member)historyView=false;
   else{
   renderManagement();
+  $('strict').value=shop.strict?'yes':'no';
+  write('releaseStatus',shop.releaseUntil>Date.now()?t('releaseOn')+' '+stamp.format(shop.releaseUntil)+' IST':shop.strict?t('releaseOff'):'');
   $('maxSides').value=shop.maxSides;$('maxCopies').value=shop.maxCopies;
   $('oddSingle').value=shop.oddSingle?'yes':'no';
   write('planInfo',shop.plan+' · '+(shop.expiry?shop.expiry+' IST · ':'')+money(shop.fee)+'   /   A4 '+money(shop.rate));
@@ -180,10 +212,12 @@ function render(){
       b.onclick=()=>{if(confirm(t(method==='refunded'?'recordRefund':'recordPaid')+' '+money(j.amount)))request('receipt',{ref:j.ref,method});};
       return b;
     };
-    if(j.receipt==='unpaid'&&j.status!=='cancelled')buttons.append(receipt('cash'),receipt('upi'));
+    const expired=j.strict&&j.status==='waiting'&&j.fileUntil<=Date.now();
+    if(j.strict)details.append(node('span',j.claimedAt?t('claimed')+' · '+stamp.format(j.claimedAt):t(expired?'expiredFile':['cash','upi'].includes(j.receipt)&&j.status==='waiting'?'stationOnly':'first')));
+    if(!expired&&j.receipt==='unpaid'&&j.status!=='cancelled')buttons.append(receipt('cash'),receipt('upi'));
     if(j.confirmedBy)code.append(node('span',t('operator')+' · '+j.confirmedBy));
-    if(!shop.member&&['cash','upi'].includes(j.receipt))buttons.append(receipt('refunded'));
-    if(j.fileUntil>Date.now()&&!historyView){
+    if(!(j.strict&&j.status==='printing')&&!shop.member&&['cash','upi'].includes(j.receipt))buttons.append(receipt('refunded'));
+    if(!j.strict&&j.fileUntil>Date.now()&&!historyView){
       const b=node('button',t('download'));
       b.onclick=()=>request('download',{ref:j.ref});buttons.append(b);
     }
@@ -198,7 +232,7 @@ function render(){
     };
     if(!historyView){
       if(j.status!=='ready'&&!(shop.member&&['cash','upi'].includes(j.receipt)))buttons.append(action('cancelled','link'));
-      buttons.append(action(next[j.status],'primary'));
+      if(!j.strict||j.status!=='waiting')buttons.append(action(next[j.status],'primary'));
     }
     row.append(code,details,node('em',t(j.status),j.status),buttons);
     return row;
@@ -250,6 +284,7 @@ async function request(action,fields={}){
       return;
     }
     if(action==='logout'){clear();changedAccount();return;}
+    if(action.startsWith('test')){diagnostic=data;return;}
     if(action==='download'){
       const file=new Blob([Uint8Array.from(atob(data.file),x=>x.charCodeAt(0))],{type:'application/octet-stream'});
       save(URL.createObjectURL(file),fields.ref+'.pnp');return;
@@ -423,6 +458,9 @@ $('settings').onsubmit=e=>{
     duplexRate:Math.round(Number($('duplexRate').value)*100),tagline:$('tagline').value,theme:$('theme').value,
     accepting:$('availability').value!=='stop',requireAgent:$('availability').value==='auto'});
 };
+$('pairRelease').onclick=()=>{if(confirm(t('releaseWarn')))request('pair',{agent:true,release:true});};
+$('paymentRule').onclick=()=>request('paymentRule',{strict:$('strict').value==='yes'});
+for(const action of ['testState','testStart','testCheck'])$(action).onclick=()=>{diagnostic=null;testView();request(action);};
 $('pairAgent').onclick=()=>{if(confirm(t('rekey')))request('pair',{agent:true});};
 $('pair').onclick=()=>request('pair');
 $('unpair').onclick=()=>request('unpair');

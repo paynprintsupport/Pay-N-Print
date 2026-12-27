@@ -77,6 +77,7 @@ export default async function handler(req,res) {
     const ip=(req.headers['x-vercel-forwarded-for']||req.headers['x-forwarded-for']||'unknown').split(',')[0];
     if(limited(ip,120)||(body.action==='register'&&limited('new-'+ip,5))||
       (body.action==='order'&&limited('order-'+ip,10))||
+      (['testCheck','testStart'].includes(body.action)&&limited('test-'+ip,10))||
       (['login','adminLogin','adminSetup','adminPassword'].includes(body.action)&&limited('auth-'+ip,20)))return reply(429,{error:'wait'});
     const admin=body.action.startsWith('admin');
     const cookie=admin?((req.headers.cookie||'').match(/(?:^|;\s*)__Host-pnpOwner=([A-F0-9]{64})(?:;|$)/)?.[1]||''):(req.headers.cookie||'').match(/(?:^|;\s*)__Host-pnpShop=([A-F0-9.]+)(?:;|$)/)?.[1]||'';

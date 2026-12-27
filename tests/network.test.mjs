@@ -120,7 +120,7 @@ test('agent is opt-in, expires safely, restricts duplex and never reprices an ex
   await assert.rejects(run({...pulse,link:basic}),/expired/);
   const link=(await edit('pair',3,{agent:true})).data.link;
   await run({...pulse,link});
-  assert.deepEqual(await profile(),{slug:order.slug,duplexRate:475,oddSingle:false,maxCopies:3,maxSides:10,rate:350,name:register.name,tagline:'My print shop',theme:'teal',open:true,duplex:false});
+  assert.deepEqual(await profile(),{slug:order.slug,strict:false,duplexRate:475,oddSingle:false,maxCopies:3,maxSides:10,rate:350,name:register.name,tagline:'My print shop',theme:'teal',open:true,duplex:false});
   const request={...order,duplexRate:475};
   await assert.rejects(run(request),/paused/);
   await run({...pulse,link,duplex:true});
@@ -153,7 +153,7 @@ test('staff can process the active queue but cannot change access or see staff, 
   const send=(action,revision,fields={})=>run({id,action,revision,...fields},staff.session);
   assert.equal(staff.data.member,member);
   for(const k of ['team','plan','fee','agent','sessions','history'])assert.ok(!(k in staff.data));
-  for(const act of ['pair','teamAdd','teamRemove','publish','unpair'])await assert.rejects(send(act,2),/restricted/);
+  for(const act of ['paymentRule','testState','testStart','testCheck','pair','teamAdd','teamRemove','publish','unpair'])await assert.rejects(send(act,2),/restricted/);
   await send('add',2,{pages:1,copies:1,sides:'single',ref:order.ref});
   await send('receipt',3,{ref:order.ref,method:'cash'});
   await assert.rejects(send('receipt',4,{ref:order.ref,method:'refunded'}),/restricted/);
@@ -174,4 +174,73 @@ test('odd-page pricing, copies, limits and updated quotes are enforced by the sh
   await assert.rejects(run({...valid,pages:4}),/limit/);
   const {data:{job}}=await run(valid);
   assert.equal(job.amount,1650);assert.equal(job.sheets,4);
+});
+
+async function heldOrder(method){
+  const {run,advance,records}=fixture();
+  const {session,data:{id}}=await run(register);
+  const ref=order.ref;
+  const owner=async(action,fields={})=> (await run({id,action,revision:records.get(id).record.revision,...fields},session)).data;
+  await run({...publish,id},session);
+  await owner('paymentRule',{strict:true});
+  const profile=async()=>(await run({action:'profile',slug:publish.slug})).data;
+  assert.equal((await profile()).open,false);
+  const pair=async()=>(await owner('pair',{agent:true,release:true})).link;
+  await pair();
+  assert.equal((await profile()).strict,true);
+  await assert.rejects(run(order),/changed/);
+  await assert.rejects(run({...order,strict:true}),/fileRequired/);
+  const file=Buffer.concat([Buffer.from('PNP2'),Buffer.from(ref.slice(3),'hex'),randomBytes(90)]).toString('base64');
+  const submit={...order,file,strict:true};
+  const {data:{job}}=await run(submit);
+  assert.equal(job.strict,true);
+  await owner('paymentRule',{strict:false});
+  assert.equal((await run(submit)).data.job.strict,true);
+  const old=(await owner('pair',{agent:true})).link;
+  const get={action:'stationFile',link:old,ref,protocol:2};
+  await assert.rejects(run(get),/held/);
+  await owner('receipt',{ref,method});
+  await assert.rejects(run(get),/held/);
+  const link=await pair();
+  await assert.rejects(run({...get,link,protocol:1}),/held/);
+  await assert.rejects(owner('move',{ref,next:'printing'}),/held/);
+  await assert.rejects(owner('download',{ref}),/held/);
+  const {data}=await run({...get,link});
+  assert.equal(data.file,file);assert.match(data.binding,/^[a-f0-9]{64}$/);
+  assert.ok(!JSON.stringify(await owner('list')).includes(data.binding));
+  const claim={action:'stationClaim',link,ref,attempt:secret(),binding:data.binding,amount:job.amount,pages:job.pages,copies:job.copies,sides:job.sides};
+  return {run,claim,advance,owner,ref,pair,id,records};
+}
+test('one conditional payment-first dispatch across concurrent agents and restarts',async()=>{
+  const {run,claim,owner,ref}=await heldOrder('upi');
+  for(const fields of [{binding:secret()},{attempt:'bad'},{amount:10},{copies:1},{pages:1},{sides:'single'}])
+    await assert.rejects(run({...claim,...fields}),/held/);
+  const result=await Promise.allSettled([run(claim),run({...claim,attempt:secret()})]);
+  assert.equal(result.filter(x=>x.status==='fulfilled').length,1);
+  assert.equal(result.find(x=>x.status==='fulfilled').value.data.permitted,true);
+  await assert.rejects(run(claim),/held/);
+  const [j]=(await owner('list')).jobs;
+  assert.ok(j.claimedAt>0);assert.equal(j.status,'printing');
+  await assert.rejects(owner('receipt',{ref,method:'refunded'}),/held/);
+  await owner('move',{ref,next:'ready'});
+  await owner('move',{ref,next:'collected'});
+  await assert.rejects(run(claim),/held/);
+});
+test('revoke, refund, expired file, pause and cancellation stop authorization',async()=>{
+  const {run,claim,owner,ref,pair,records,id}=await heldOrder('cash');
+  await owner('unpair');
+  await assert.rejects(run(claim),/expired/);
+  const link=await pair();
+  await assert.rejects(run(claim),/expired/);
+  const r=records.get(id).record;
+  r.paused=true;
+  await assert.rejects(run({...claim,link}),/expired/);
+  r.paused=false;
+  const until=r.jobs[0].fileUntil;r.jobs[0].fileUntil=1;
+  await assert.rejects(run({...claim,link}),/held/);
+  r.jobs[0].fileUntil=until;
+  await owner('receipt',{ref,method:'refunded'});
+  await assert.rejects(run({...claim,link}),/held/);
+  await owner('move',{ref,next:'cancelled'});
+  await assert.rejects(run({...claim,link}),/held/);
 });

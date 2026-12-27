@@ -117,8 +117,8 @@ function dashboard(){
       el('p',rows.size?t('No shops match.','షాపులు కనబడలేదు.'):t('Registered shops will appear here.','నమోదైన షాపులు ఇక్కడ కనిపిస్తాయి.'),'empty'));
   }
   search.oninput=()=>{query=search.value;display();};
-  const exportAll=()=>report('PayNPrint-shops',[['Shop','ID','Link','Status','Plan','Through','Plan fee (INR)','A4 (INR)','Orders','Open','Collected','Cancelled','Receipts (INR)','Refunds (INR)'],
-    ...filtered().map(s=>[s.name,s.id,s.slug,state(s),s.plan,s.expiry,s.fee/100,s.rate/100,s.count,s.open,s.done,s.cancelled,s.received/100,s.refunded/100])]);
+  const exportAll=()=>report('PayNPrint-shops',[['Shop','ID','Link','Status','Plan','Through','Plan fee (INR)','A4 (INR)','Orders','Open','Collected','Cancelled','Receipts (INR)','Refunds (INR)','Payment first'],
+    ...filtered().map(s=>[s.name,s.id,s.slug,state(s),s.plan,s.expiry,s.fee/100,s.rate/100,s.count,s.open,s.done,s.cancelled,s.received/100,s.refunded/100,s.strict?'Yes':'No'])]);
   const more=btn(t('Load more shops','మరిన్ని షాపులు'),()=>run(()=>load(true)));more.id='more';more.hidden=!cursor;
   view.replaceChildren(el('div',[el('div',[el('small','Super Admin'),el('h1',t('Network overview','అన్ని షాపుల వివరాలు'))]),
     btn(t('Refresh','రిఫ్రెష్'),()=>run(()=>load()))],'row'),metrics,el('section',[
@@ -152,14 +152,15 @@ function show(s){
   view.replaceChildren(btn(t('← All shops','← అన్ని షాపులు'),()=>{notice();dashboard();}),
     el('div',[el('h1',s.name),btn(t('Refresh','రిఫ్రెష్'),()=>run(()=>open(s.id)))],'row'),
     el('p',[t('Printer agent','ప్రింటర్ ఏజెంట్')+' · '+(s.agent?.state||'—')+' · '+(s.agent?.seen?stamp(s.agent.seen)+' IST':'—')+
-      '   /   '+t('Online orders','ఆన్‌లైన్ ఆర్డర్లు')+' · '+(s.accepting===false?t('paused','పాజ్'):s.requireAgent?t('printer ready only','ప్రింటర్ సిద్ధంగా ఉన్నప్పుడే'):t('open','అనుమతి ఉంది'))+
+      '   /   '+t('Online orders','ఆన్‌లైన్ ఆర్డర్లు')+' · '+(s.accepting===false||s.paused||(s.strict&&!(s.releaseUntil>Date.now()))?t('paused','పాజ్'):s.requireAgent?t('printer ready only','ప్రింటర్ సిద్ధంగా ఉన్నప్పుడే'):t('open','అనుమతి ఉంది'))+
+      (s.strict?' · '+t('Payment first','ముందుగా చెల్లింపు')+(s.releaseUntil>Date.now()?' · '+t('Key valid until ','కీ గడువు ')+stamp(s.releaseUntil)+' IST':' · '+t('No key · QR paused','కీ లేదు · QR ఆపివేశారు')):'')+
       (s.duplexRate?' · '+money(s.duplexRate)+t(' per duplex sheet',' రెండు వైపుల షీట్‌కు'):'')]),
     el('div',[s.id+' · '+status(state(s))+' · ',s.slug?link:t('No public link','లింక్ లేదు')]),
     summary([[t('Orders','ఆర్డర్లు'),s.count],[t('Picked up','తీసుకున్నారు'),s.done],[t('Received','వసూలు'),money(s.received)],[t('Refunds','తిరిగి ఇచ్చినవి'),money(s.refunded)]]),
     el('section',[el('h2',t('Shop settings','షాపు సెట్టింగులు')),form],'card'),
     el('section',[el('div',[el('h2',t('Orders','ఆర్డర్లు')),btn('CSV ↓',()=>ordersCSV(s))],'row'),
-      jobs.length?table([t('Order','ఆర్డర్'),'IST',t('Pages × copies','పేజీలు × కాపీలు'),t('Estimate','అంచనా'),t('Status','స్థితి'),t('Receipt','వసూలు'),t('Confirmed by','నమోదు చేసినవారు')],
-        jobs.map(j=>[j.ref,stamp(j.created),j.pages+' × '+j.copies,money(j.amount),status(j.status),status(j.receipt),j.confirmedBy||'—'])):el('p',t('No orders yet.','ఆర్డర్లు లేవు.'))],'card'),
+      jobs.length?table([t('Order','ఆర్డర్'),'IST',t('Pages × copies','పేజీలు × కాపీలు'),t('Estimate','అంచనా'),t('Status','స్థితి'),t('Receipt','వసూలు'),t('Confirmed by','నమోదు చేసినవారు'),t('Print authorization · IST','ప్రింట్ అనుమతి · IST')],
+        jobs.map(j=>[j.ref,stamp(j.created),j.pages+' × '+j.copies,money(j.amount),status(j.status),status(j.receipt),j.confirmedBy||'—',j.claimedAt?stamp(j.claimedAt):j.strict?t('Not issued','ఇవ్వలేదు'):'—'])):el('p',t('No orders yet.','ఆర్డర్లు లేవు.'))],'card'),
     el('details',[el('summary',t('Admin changes · last 50','అడ్మిన్ మార్పులు · చివరి 50')),table(['IST',t('Before','ముందు'),t('After','తరువాత')],changes.map(c=>[stamp(c.time),timeline(c.before),timeline(c.after)]))],'card'));
   window.scrollTo(0,0);
 }

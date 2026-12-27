@@ -33,7 +33,8 @@ export async function outlet(slug,isTelugu){
       try{await navigator.clipboard.writeText(input.value);copy.textContent=t('Copied','కాపీ అయింది');}catch{input.select();}
     });
     root.replaceChildren(node('b',text),node('p',t('Save this private link before leaving. Anyone with it can check or cancel a waiting unpaid order.','వెళ్లే ముందు ఈ లింక్ భద్రపరచండి. లింక్ ఉన్నవారు స్థితి చూడవచ్చు. చెల్లించని, వేచి ఉన్న ఆర్డర్ రద్దు చేయవచ్చు.')),input,copy);
-    if(job.status==='waiting')root.append(node('p',job.fileUntil>Date.now()?
+    if(job.strict&&job.status==='waiting'&&job.fileUntil<=Date.now())root.append(node('p',t('File expired. Check with the shop before paying.','ఫైల్ గడువు ముగిసింది. చెల్లించే ముందు షాపులో అడగండి.')));
+    else if(job.status==='waiting')root.append(node('p',job.fileUntil>Date.now()?
       t('Encrypted file sent. Save a backup and give the opening code separately to the operator. Keep your PIN private.','ఎన్‌క్రిప్ట్ చేసిన ఫైల్ పంపాం. బ్యాకప్ ఉంచి, పొడవైన కోడ్‌ను విడిగా సిబ్బందికి ఇవ్వండి. పిన్ రహస్యంగా ఉంచండి.'):
       t('Bring your .pnp file and opening code separately. Keep your PIN private.','.pnp ఫైల్, పొడవైన కోడ్ విడిగా ఇవ్వండి. పిన్ రహస్యంగా ఉంచండి.')));
     root.append(button(t('Refresh status','స్థితి చూడండి'),()=>check('track')));
@@ -60,6 +61,7 @@ export async function outlet(slug,isTelugu){
         t('Duplex per sheet ₹','రెండు వైపుల షీట్ ధర ₹')+shop.duplexRate/100:shop.open&&!shop.duplex?t('Single-sided only','ఒక వైపు మాత్రమే'):'');
       if(shop.open&&shop.duplex&&shop.duplexRate&&shop.oddSingle)brand.textContent+=t(' · Odd last page at the single-sided rate',' · చివరి బేసి పేజీకి ఒక వైపు ధర');
       if(shop.open)brand.textContent+=(brand.textContent?' · ':'')+t('Maximum ','గరిష్ఠంగా ')+shop.maxCopies+t(' copies and ',' కాపీలు, ')+shop.maxSides+t(' printed sides per order',' ప్రింట్ వైపులు');
+      if(shop.open&&shop.strict)brand.textContent+=t(' · Pay at the counter before printing. Encrypted .pnp required, up to 2 MB.',' · ప్రింట్‌కు ముందు కౌంటర్‌లో చెల్లించండి. 2 MB లోపు ఎన్‌క్రిప్ట్ చేసిన .pnp తప్పనిసరి.');
       brand.hidden=!brand.textContent;
     }else brand.hidden=true;
     $('mode').textContent=t('Shop order · Pilot','షాపు ఆర్డర్ · ప్రయోగ దశ');
@@ -78,18 +80,22 @@ export async function outlet(slug,isTelugu){
       container.append(node('p',t('This order exceeds the shop limit. Reduce copies or select fewer pages, or ask at the counter.','షాపు పరిమితి మించింది. కాపీలు లేదా పేజీలు తగ్గించండి లేదా కౌంటర్‌లో అడగండి.')));return;
     }
     const {ref,file}=result;
+    const required=t('Select the encrypted file option to send this order. Pay at the counter before printing.','ఆర్డర్ పంపడానికి ఎన్‌క్రిప్ట్ చేసిన ఫైల్ ఎంపికను టిక్ చేయండి. ప్రింట్‌కు ముందు కౌంటర్‌లో చెల్లించండి.');
+    if(shop.strict&&file.size>2097152){container.append(node('p',t('This shop requires an encrypted pass up to 2 MB. Select fewer pages or speak to staff.','ఈ షాపుకు 2 MB లోపు పాస్ అవసరం. తక్కువ పేజీలు ఎంచుకోండి లేదా సిబ్బందిని అడగండి.')));return;}
     const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
     const opt=node('input');opt.type='checkbox';opt.id='attach';
     const option=node('label');option.append(opt,t(' Include encrypted .pnp for this shop. Download access lasts up to 24 hours.',' ఈ షాపుకి ఎన్‌క్రిప్ట్ చేసిన .pnp కూడా పంపండి. గరిష్ఠంగా 24 గంటలు డౌన్‌లోడ్ చేయవచ్చు.'));
     const info=node('p',t('Send the reference, settings and estimate to this shop. The opening code and pickup PIN stay on your device. Only use test files.','ఆర్డర్ నంబర్, సెట్టింగులు, అంచనా ధర ఈ షాపుకి పంపండి. కోడ్, పిన్ మీ దగ్గరే ఉంటాయి. నమూనా ఫైళ్లు మాత్రమే వాడండి.'));
     const message=node('p');
     const submit=button(t('Send order to ','ఆర్డర్ పంపండి · ')+shop.name,async()=>{
+      if(shop.strict&&!opt.checked){message.textContent=required;return;}
       submit.disabled=opt.disabled=$('portableClose').disabled=true;
       message.textContent=t('Sending…','పంపుతున్నాం…');
       const stop=e=>e.preventDefault();
       $('portableDialog').addEventListener('cancel',stop);
       try{
         const fields={token,ref,rate:shop.rate,pages:plan.pages,copies:plan.copies,sides:plan.duplex?'double':'single'};
+        if(shop.strict)fields.strict=true;
         if(plan.duplex&&shop.duplexRate){fields.duplexRate=shop.duplexRate;fields.oddSingle=shop.oddSingle;}
         if(opt.checked)fields.file=await new Promise((resolve,reject)=>{
           const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file);
@@ -98,6 +104,7 @@ export async function outlet(slug,isTelugu){
         tracking={ref,token};job=data.job;paint();receipt(container);
       }catch(e){
         message.textContent=e.message==='changed'||e.message==='paused'||e.message==='limit'?t('Shop settings changed. Reload and check the price.','షాపు సెట్టింగులు మారాయి. రీలోడ్ చేసి ధర చూడండి.'):
+          shop.strict?t('Cannot confirm. Retry this same pass or check with staff.','ధృవీకరణ అందలేదు. ఇదే పాస్‌తో మళ్లీ ప్రయత్నించండి లేదా సిబ్బందిని అడగండి.'):
           t('Could not confirm. Retry this same pass, or untick file sharing to send details only.','ఆర్డర్ ధృవీకరణ అందలేదు. ఇదే పాస్‌తో మళ్లీ ప్రయత్నించండి లేదా ఫైల్ ఎంపిక తీసేయండి.');
       }finally{
         $('portableDialog').removeEventListener('cancel',stop);
@@ -105,6 +112,7 @@ export async function outlet(slug,isTelugu){
       }
     });
     submit.id='submitOrder';submit.className='primary';
+    if(shop.strict)container.append(node('b',required));
     container.append(info,file.size<=2097152?option:node('p',t('Over 2 MB. Bring the .pnp file separately.','2 MB మించింది. .pnp ఫైల్ విడిగా ఇవ్వండి.')),submit,message);
   }
   try{shop=await send('profile');}catch{}
