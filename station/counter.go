@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"crypto/rand"
-	"crypto/subtle"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -18,6 +17,8 @@ import (
 // Counter state is process-local. All accesses use the station lock, including
 // the native dialog and submission. A cancelled job cannot race a print.
 type order struct {
+	Pass                 bool `json:"pass,omitempty"`
+	verifier             [32]byte
 	Queue                *jobWatch    `json:"queue,omitempty"`
 	Release              *releaseInfo `json:"release,omitempty"`
 	Reason               string       `json:"reason,omitempty"`
@@ -34,6 +35,7 @@ type order struct {
 	expires, lockedUntil time.Time
 }
 type counter struct {
+	imports map[string]struct{}
 	invites map[string]time.Time
 	orders  []*order
 	serial  int
@@ -52,6 +54,7 @@ func (o *order) finish(state string, now time.Time) {
 	o.expires = now.Add(30 * time.Minute)
 	if !o.active() {
 		o.pin = ""
+		clear(o.verifier[:])
 		o.expires = now.Add(5 * time.Minute)
 	}
 }
@@ -80,6 +83,7 @@ func (s *Station) purge() {
 			clear(o.pixels)
 			o.pixels = nil
 			o.pin = ""
+			clear(o.verifier[:])
 			o.guest = ""
 		}
 	}
@@ -117,14 +121,7 @@ func (s *Station) guestRequest(w http.ResponseWriter, r *http.Request, action, k
 			fail(w, 400, "invalid")
 			return
 		}
-		n, used := 0, 0
-		for _, v := range s.counter.orders {
-			if v.active() {
-				n++
-			}
-			used += len(v.pixels)
-		}
-		if n >= 8 || len(s.counter.orders) >= 100 || used+p.Pages*pageBytes > 20*pageBytes {
+		if s.counter.full(p.Pages) {
 			fail(w, 409, "full")
 			return
 		}
@@ -177,6 +174,10 @@ func (s *Station) counterRequest(w http.ResponseWriter, r *http.Request) {
 	key := r.Header.Get("X-PayNPrint-Key")
 	if !same(s.Key, key) {
 		s.guestRequest(w, r, action, key)
+		return
+	}
+	if action == "import-pass" {
+		s.admitPass(w, r)
 		return
 	}
 	if strings.HasPrefix(action, "phone-") {
@@ -256,7 +257,7 @@ func (s *Station) counterRequest(w http.ResponseWriter, r *http.Request) {
 			fail(w, 429, "waitPin")
 			return
 		}
-		if subtle.ConstantTimeCompare([]byte(o.pin), []byte(r.Header.Get("X-PayNPrint-Code"))) != 1 {
+		if !o.acceptsPickup(r.Header.Get("X-PayNPrint-Code")) {
 			o.attempts++
 			if o.attempts >= 5 {
 				o.attempts = 0

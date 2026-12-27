@@ -1,5 +1,30 @@
-PayNPrint  /  Windows 11 x64  /  Print Station 1.8 pilot
+PayNPrint  /  Windows 11 x64  /  Print Station 1.9 pilot
 Canon imageCLASS MF4150  •  English + తెలుగు
+
+Counter pickup pass  /  కౌంటర్ పికప్ పాస్
+
+1. Open https://www.paynprint.shop/demo or the offline HTML. Choose a sample PDF,
+   check the page selection and copies, then choose Create pickup pass.
+2. Download the .pnp file, copy its long opening code and save the private PNG.
+   Give the file and opening code separately to trusted staff. Keep the six-digit
+   pickup code to yourself until collection. Close the dialog on a shared device.
+3. In Station 1.9 on the operator PC select Open .pnp file. Enter the long code,
+   check the reference and settings, then choose Add to counter queue.
+4. Select Review pages, then Simulate print for a paperless test. Confirm pickup
+   using the six digits on the private pass. Remove the downloaded test files.
+
+The website does not send an order or take payment. A pass cannot confirm
+payment or identity. Anyone with the file and opening code can read the job.
+Use samples only. Check for earlier output manually after restarting the station.
+The running station rejects a repeated reference until it exits. Jobs expire
+30 minutes after creation or the last qualifying state change. A new pass gets a new reference.
+Save for Windows still makes the older preview file without a pickup code.
+
+1. నమూనా PDF ఎంచుకుని పికప్ పాస్ తయారు చేయండి. .pnp ఫైల్, పాస్ చిత్రం సేవ్ చేయండి.
+2. ఫైల్, పొడవైన కోడ్ నమ్మకమైన సిబ్బందికి వేరువేరుగా ఇవ్వండి. ఆరు అంకెలు మీ దగ్గరే ఉంచుకోండి.
+3. ఆపరేటర్ కంప్యూటర్‌లో .pnp తెరిచి నంబర్ చూసి క్యూలో చేర్చండి. ప్రింట్ పరీక్ష చేయండి.
+4. తీసుకునేటప్పుడు ఆరు అంకెల కోడ్ చెప్పండి. పాస్ చెల్లింపుకు రుజువు కాదు.
+   స్టేషన్ మళ్లీ ప్రారంభించిన తర్వాత ఇదివరకే ప్రింట్ అయిందేమో సరిచూడండి.
 
 Select pages  /  పేజీలు ఎంచుకోండి
 
@@ -19,13 +44,13 @@ A4 PDF డౌన్‌లోడ్ చేస్తే పాస్‌వర్�
 
 https://www.paynprint.shop/demo?lang=te&inbox=1
 
-ZIP నుంచి అన్ని ఫైళ్లు Extract All చేయండి. PayNPrint-PDF-Tool-v1.8.html
+ZIP నుంచి అన్ని ఫైళ్లు Extract All చేయండి. PayNPrint-Counter-Pass-v1.9.html
 ఫైల్‌ను Edge లేదా Chromeలో తెరవండి. తెలుగు ఎంచుకోండి.
 “స్టేషన్ ఇన్‌బాక్స్ డెమో” నొక్కండి. “తరువాతి పేజీ” రెండుసార్లు నొక్కండి.
 మూడు పేజీలు చూశాక “ప్రింట్ లేకుండా పరీక్ష ముగించండి” నొక్కండి.
 రెండు కాపీలకు నాలుగు A4 షీట్లు. అంచనా ₹12. చెల్లింపు ₹0.
 
-Open PayNPrint-PDF-Tool-v1.8.html and select Try station inbox.
+Open PayNPrint-Counter-Pass-v1.9.html and select Try station inbox.
 Choose Next page twice, then Finish paperless test. The sample has
 three pages and two duplex copies. Check four sheets and a ₹12 estimate.
 No payment or printer is involved. The offline file needs no installation.
@@ -43,7 +68,7 @@ https://www.paynprint.shop/demo
 
 1. 3 పేజీల పరీక్ష ఎంచుకుని “Windows కోసం సేవ్” నొక్కండి.
 2. కోడ్ కాపీ చేసి వేరుగా ఉంచండి. .pnp ఫైల్ డౌన్‌లోడ్ చేయండి.
-3. ZIP ఫైల్‌ను Extract All చేసి PayNPrint-PDF-Tool-v1.8.html తెరవండి.
+3. ZIP ఫైల్‌ను Extract All చేసి PayNPrint-Counter-Pass-v1.9.html తెరవండి.
    తెలుగు ఎంచుకోండి. “.pnp ఫైల్ తెరవండి” నొక్కి ఆ ఫైల్ ఎంచుకోండి.
    కోడ్ ఇచ్చి “పేజీలు చూడండి” నొక్కండి. 4 షీట్లు, ₹12 అంచనా చూడండి.
 4. ఫైల్, కోడ్ రెండూ ఉన్నవారు పేజీలు చూడగలరు. కోడ్ పోతే మళ్లీ సేవ్ చేయండి.
@@ -51,7 +76,7 @@ https://www.paynprint.shop/demo
 
 1. Choose the three-page duplex sample. Select Save for Windows.
 2. Copy the opening code before closing the window. Download the .pnp file.
-3. Extract the ZIP. Open PayNPrint-PDF-Tool-v1.8.html in Chrome or Edge.
+3. Extract the ZIP. Open PayNPrint-Counter-Pass-v1.9.html in Chrome or Edge.
    Choose Open .pnp file. Select the file, paste the code and click Open preview.
    Check 3 pages, 2 copies, both sides, 4 A4 sheets and the ₹12 sample estimate.
 4. Keep the code separate. Anyone with both can see the pages. Save a new
@@ -65,7 +90,7 @@ No Windows or Canon hardware was available for testing this build.
 
 మొదట ఈ నమూనా ప్రయత్నించండి  /  Start here  •  ₹0
 
-ZIP ఫైల్‌ను Extract All చేయండి. PayNPrint-PDF-Tool-v1.8.html
+ZIP ఫైల్‌ను Extract All చేయండి. PayNPrint-Counter-Pass-v1.9.html
 ఫైల్‌ను Edge లేదా Chromeలో తెరిచి తెలుగు ఎంచుకోండి.
 ఈ పరీక్షలో డబ్బు, కాగితం వాడరు. ప్రింటర్ అవసరం లేదు.
 
@@ -77,7 +102,7 @@ ZIP ఫైల్‌ను Extract All చేయండి. PayNPrint-PDF-Tool-v1.
    4 నమోదు చేసి నమూనా లెక్క నిర్ధారించండి నొక్కండి.
 4. డెలివరీ నిర్ధారించండి నొక్కి ఆరు అంకెల కోడ్ ఇవ్వండి.
 
-Extract all files. Open PayNPrint-PDF-Tool-v1.8.html in Edge or Chrome.
+Extract all files. Open PayNPrint-Counter-Pass-v1.9.html in Edge or Chrome.
 This offline exercise uses no money, paper or printer.
 
 1. Choose Try 3 pages · 2 copies · both sides. Choose Send test order · ₹0.
@@ -106,12 +131,12 @@ local order does not stop Windows printing. Check the queue first.
 
 మరో నమూనా పరీక్ష  /  Practice starting a job as the customer
 
-ZIP ఫైల్‌ను Extract All చేసి PayNPrint-PDF-Tool-v1.8.html తెరవండి.
+ZIP ఫైల్‌ను Extract All చేసి PayNPrint-Counter-Pass-v1.9.html తెరవండి.
 తెలుగు ఎంచుకోండి. టెస్ట్ ఆర్డర్ పంపండి · ₹0 నొక్కి ఆరు అంకెల కోడ్ చూడండి.
 కస్టమర్ ప్రింట్ పరీక్ష → రెండు నిమిషాల్లో టెస్ట్ ప్రింట్ ప్రారంభించండి →
 డెలివరీ నిర్ధారించండి నొక్కి ఆ కోడ్ నమోదు చేయండి. డబ్బు, కాగితం అవసరం లేదు.
 
-Extract the ZIP. Open PayNPrint-PDF-Tool-v1.8.html in Edge or Chrome.
+Extract the ZIP. Open PayNPrint-Counter-Pass-v1.9.html in Edge or Chrome.
 Choose Send test order · ₹0. Note the six digits. Select Practice customer
 release, then Release test print within two minutes. Choose Confirm pickup
 and enter all six digits. This file works offline and never uses a printer.

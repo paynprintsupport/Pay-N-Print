@@ -58,3 +58,19 @@ test('rejects inconsistent declared size even when the container is readable', a
     await assert.rejects(unpackJob(new Blob([header, iv, box]), code));
   }
 });
+
+test('pickup pass is opt-in, binds a private collection code to one reference and preserves settings', async () => {
+  const result = await packJob(job, true);
+  assert.match(result.pin, /^[0-9]{6}$/);
+  assert.match(result.ref, /^PN-[A-F0-9]{12}$/);
+  const restored = await unpackJob(result.file, result.code);
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('PNP2/'+result.ref+'/'+result.pin));
+  assert.deepEqual(restored, {...job,ref:result.ref,verifier:Buffer.from(digest).toString('hex')});
+  const old = await packJob(job);
+  assert.equal(old.pin,undefined);
+  const modified = new Uint8Array(await result.file.arrayBuffer());
+  modified[3] = 49;
+  await assert.rejects(unpackJob(new Blob([modified]),result.code));
+  await assert.rejects(unpackJob(result.file,result.pin));
+  await assert.rejects(unpackJob(result.file,old.code));
+});

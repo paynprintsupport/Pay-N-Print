@@ -114,3 +114,18 @@ A 204 response acknowledges a recorded, duplicate, expired or unrelated event ty
 ### Runtime compatibility
 
 The preview uses Node 24 with Firebase Admin 13.10.0. Keep the uuid 11.1.1 override for its Google client dependencies. The build runs an API import check with CommonJS loading of ES modules disabled because the hosted function failed to start with the original Firebase Admin 14.7.0 dependency chain. Repeat the emulator and preview API checks after any version change.
+
+## Station 1.9 payment rechecks
+
+The private test API fetches the bound Razorpay test payment again before staff release,
+agent simulation, delivery to the station inbox and completion of the inbox review.
+The order, charge, document, settings and amount must still match at commit.
+If a lookup fails, the action fails and the operator can retry later.
+A mismatched or refunded payment pauses the order and revokes its inbox claim.
+Staff can use **Recheck payment** to verify the same charge again. A resumed paid
+order still needs release. A resumed queued order requires a fresh claim.
+A completed or collected order is never reprinted by this check.
+
+These checks run only in the private pilot. The file-based pickup pass carries no
+payment assertion. It requires a separate operator import. The public calculator
+does not connect to a payment provider or a station.
