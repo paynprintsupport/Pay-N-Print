@@ -54,6 +54,32 @@ npx.cmd firebase-tools@14.27.0 emulators:exec --only auth,firestore --project de
 
 The automated check exercises the actual Auth and Firestore emulators, the pilot HTTP handler and a separate dry-run agent. Razorpay API responses are fixtures. The test makes no real merchant requests.
 
+## Station inbox
+
+The connected inbox is an optional paperless route. The public demo and standalone HTML have no connection to the sandbox. Configure only a dedicated test environment. A single station token is scoped to this sandbox. It grants access to all released, explicitly opted-in samples there. This is not multi-shop routing.
+
+For a local trial, start the Auth and Firestore emulators as described above. Build the matching Windows executable in the station directory. From the repository root, start both processes from the same PowerShell session. The command creates a temporary random credential in memory. It never prints the value.
+
+~~~powershell
+$env:PNP_STATION_TOKEN = node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"
+$env:PNP_STATION_ORIGIN = "http://127.0.0.1:5173"
+try {
+  Start-Process -FilePath .\station\PayNPrint-Station.exe
+  node tools/local-pilot.mjs --manual
+} finally {
+  Remove-Item Env:PNP_STATION_TOKEN, Env:PNP_STATION_ORIGIN -ErrorAction SilentlyContinue
+}
+~~~
+
+1. Once the local web server is ready, open the operator's **Station inbox**. It should be listening. If it shows the built-in sample, check the station launch configuration.
+2. In the local pilot choose Test customer, select the five-page sample and two duplex copies on A4. Check the two consent boxes for the test server and the receiving station. The second option appears only for A4 with up to three copies and ten printed sides.
+3. Create the test order and simulate payment. Switch to staff and release it. The station should receive the PDF automatically. Check the order number, five pages, six sheets and ₹20 sample estimate. View each page, finish the test, then refresh the pilot and mark the order collected.
+4. Stop both local processes and emulators when finished. Use samples only. The server cannot prove a human has read every page. The preview controls track which pages the client displayed.
+
+A private hosted pilot requires an authorized HTTPS sandbox origin and matching server and device PNP_STATION_TOKEN values, distinct from PNP_AGENT_TOKEN. Use 32 random bytes encoded in hexadecimal, stored only in a secret manager. Set PNP_STATION_ORIGIN on the station, never take it from an order. Review the stationReady / expires index before use. Do not disable preview protection. Use the emulator if protected hosting blocks the station.
+
+An opted-in order is excluded from the old dry-run worker. A transaction reserves a released job for one session. A ten-minute lease allows recovery after disconnection. A stale session cannot finish a reassigned job. Retrying completion on the same session preserves the final state. The server verifies the PDF digest and page count and deletes the payload on confirmed simulation. The desktop also checks the digest, size, A4 pricing and sheet count. No gateway credentials, customer accounts or pickup PINs enter the station response.
+
 ## Private test configuration
 
 Use a dedicated, access-controlled Firebase sandbox. Keep all emulator variables absent in a hosted environment. The API checks Firebase ID tokens, requires a verified Google identity, and grants staff access only by UID. Keep staff and customer UIDs distinct. The demo role switch does not grant server permissions.

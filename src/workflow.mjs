@@ -33,6 +33,6 @@ export function advance(row,actor,action,now=Date.now()){
   return {...row,state,updated:now,history:[...row.history,{state,at:now}]};
 }
 export function publicRow(row){
-  const {owner,hash,external,reserved,payment,expireAt,...safe}=row;
+  const {owner,hash,external,reserved,payment,expireAt,stationSession,stationUntil,stationReady,...safe}=row;
   return {...safe,checkoutStarted:!!(external||reserved)};
 }

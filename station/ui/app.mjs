@@ -1,3 +1,4 @@
+import { inboxPanel, inboxLabels } from './inbox.mjs';
 import { transferPanel, transferLabels } from './transfer.mjs';
 import { monitorLabels, canInspect, paintMonitor, checkSheets } from './monitor.mjs';
 import { releaseLabels } from './release-labels.mjs';
@@ -11,7 +12,7 @@ const embedded = document.documentElement.hasAttribute('data-offline');
 const asset = (path) =>
   embedded ? 'https://offline.invalid/' + path : new URL(path, import.meta.url).href;
 if (!embedded) pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
-Object.assign(labels, transferLabels, counterLabels, phoneLabels, releaseLabels, monitorLabels);
+Object.assign(labels, inboxLabels, transferLabels, counterLabels, phoneLabels, releaseLabels, monitorLabels);
 const search = new URLSearchParams(location.search);
 const practice = embedded || search.has('demo') || location.protocol === 'file:';
 const phone = !practice && search.has('phone') && location.protocol === 'http:';
@@ -385,7 +386,7 @@ async function refresh() {
 }
 function record() {
   report = {
-    station: 'PayNPrint 1.6',
+    station: 'PayNPrint 1.7',
     queueState: editorQueue?.state,
     checkedSheets: counted,
     order: active?.id,
@@ -1123,3 +1124,19 @@ if (customer && !practice) {
 }
 if (secret) setInterval(syncCounter, 1800);
 setInterval(tickRelease, 500);
+
+async function readInbox(action, session, id) {
+  const headers = { 'X-PayNPrint-Key': secret };
+  if (session) headers['X-PnP-Session'] = session;
+  if (id) headers['X-PnP-Review'] = id;
+  const res = await fetch('/device/inbox-' + action, {
+    method:'POST', headers, credentials:'omit', redirect:'error', signal:AbortSignal.timeout(22000),
+  });
+  if (!res.ok) throw Error('inbox');
+  return res.json();
+}
+if (local) {
+  $('inboxStart').dataset.i = 'inbox';
+  $('inboxStart').textContent = t('inbox');
+}
+inboxPanel({t,pdfjs,asset,remote:local ? readInbox : null,allowed:local || practice});
