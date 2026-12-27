@@ -91,7 +91,7 @@ const editorTools = {
   canUse: () => !busy && !changing && !active && !receipt && !terminal && !approval && !ticket,
   read: () => ({ pages, copies, duplex, pixels }),
 };
-const pageTools = pagePanel({ ...editorTools, load: loadDocument, phone: editorTools.hidden });
+const pageTools = pagePanel({ ...editorTools, browserPrint:embedded, load: loadDocument, phone: editorTools.hidden });
 const updateTransfer = transferPanel({
   ...editorTools,
   admit: local ? admitPass : null,
@@ -123,6 +123,7 @@ function language() {
   $('privacy').textContent = t(local ? 'privacyPC' : 'privacy');
   $('device').hidden = !local;
   $('desk').hidden = !local;
+  if(embedded) $('outputLabel').textContent=t('openOutput');
   $('trial').hidden = customer || local;
   $('duplexFixture').hidden = !customer;
   if (customer) {
@@ -158,9 +159,10 @@ function update() {
   );
   $('printer').value = selected;
   $('driver').textContent = printer
-    ? printer.driver + (printer.status === 'ready' ? '' : ' · ' + t(printer.status))
+    ? printer.driver + ' · ' + t(printer.status === 'ready' ? (printer.duplex ? 'canDuplex' : 'oneOnly') : printer.status)
     : '';
   $('driver').hidden = !printer;
+  $('driver').classList.toggle('problem',!!printer && (printer.status!=='ready' || (duplex&&!printer.duplex)));
   for (const id of [
     'choose',
     'sample',
@@ -174,6 +176,7 @@ function update() {
   ])
     $(id).disabled = busy || terminal;
   $('printer').disabled ||= !queues.length;
+  if (printer?.status==='ready' && !printer.duplex) $('double').disabled=true;
   $('clear').disabled = busy;
   $('copies').textContent = copies;
   $('minus').disabled ||= copies === 1 || !pages;
@@ -399,7 +402,7 @@ async function refresh() {
 }
 function record() {
   report = {
-    station: 'PayNPrint 2.0',
+    station: 'PayNPrint 2.1',
     queueState: editorQueue?.state,
     checkedSheets: counted,
     order: active?.id,
@@ -477,6 +480,9 @@ $('run').onclick = run;
 $('printer').onchange = () => {
   selected = $('printer').value;
   invalidate();
+  const d=queues.find(q=>q.id===selected);
+  if (d && d.status!=='ready') status=d.status;
+  else if(d && duplex && !d.duplex) status='simplex';
   update();
 };
 $('minus').onclick = () => {

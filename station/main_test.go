@@ -197,7 +197,7 @@ func TestDriverAndStatus(t *testing.T) {
 		{"Canon MF4150", "FILE:", 0, 0, 0, "virtual"},
 		{"Microsoft Print to PDF", "USB001", 0, 0, 0, "virtual"},
 		{"Canon MF4150 Fax", "USB001", 0, 0, 0, "virtual"},
-		{"Other", "USB001", 0, 0, 0, "model"},
+		{"Other", "USB001", 0, 0, 0, "ready"},
 		{"Canon MF4150", "USB001", 0, 1, 0, "paused"},
 		{"Canon MF4150", "USB001", 0, 8, 0, "paper"},
 		{"Canon MF4150", "USB001", 0, 128, 0, "offline"},

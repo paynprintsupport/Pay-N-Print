@@ -1,5 +1,33 @@
 # PayNPrint print station
 
+## Printing with different printers  /  వివిధ ప్రింటర్ల వాడకం
+
+The online print tool and offline HTML use the system print dialog. Choose a
+printer already set up on your phone or computer, including USB, Wi-Fi and
+shared printers. Start with the test page. Select Print or save PDF, choose
+your paper size and select Open print dialog. Confirm the correct device,
+matching paper, one copy and the intended one-sided or two-sided setting.
+All requested copies are already included. Use the preview to check the
+margins and orientation. The driver may override the chosen paper. If a
+device ignores the size, download the A4 PDF and select Fit in a PDF reader.
+
+The Windows station has no brand or model list. It checks the selected
+printer and its Windows graphics driver before requesting approval.
+The native station uses grayscale A4 with optional long-edge duplex. It
+does not drive a printer that only accepts text or printer-specific raw
+commands. The browser paper setting changes the output scale only.
+Pickup passes and downloaded copies retain their A4 format. A printer
+must support the selected paper and print options. Test each real model
+with one sheet before processing jobs. No print is triggered by login.
+
+మీ ఫోన్ లేదా కంప్యూటర్‌లో ముందుగా ప్రింటర్ సెటప్ చేయండి. ప్రింట్ టూల్‌లో టెస్ట్
+పేజీతో మొదలుపెట్టండి. ప్రింట్ / PDF సేవ్ నొక్కి పేపర్ సైజు ఎంచుకోండి.
+ప్రింట్ డైలాగ్‌లో ప్రింటర్ పేరు, పేపర్ సైజు సరిచూడండి. కాపీలన్నీ ఇంతకుముందే
+లెక్కించాం కనుక డైలాగ్‌లో కాపీలు 1 ఉంచండి. రెండు వైపులా ప్రింట్ సదుపాయం
+ఉంటేనే ఆ ఎంపిక వాడండి. ముందుగా ఒక్క షీట్‌పై పరీక్షించండి.
+Windows స్టేషన్ నేరుగా నలుపు తెలుపు A4 పనులకు మాత్రమే. వేరే పేపర్‌కు
+వెబ్ లేదా ఆఫ్‌లైన్ టూల్ వాడండి. PDF డౌన్‌లోడ్ చేస్తే అది A4లోనే ఉంటుంది.
+
 ## Documents and photos  /  డాక్యుమెంట్లు, ఫొటోలు
 
 Choose up to 10 files, 10 MB in total. Supported formats are PDF, JPG/JPEG,
@@ -39,7 +67,7 @@ are replaced first. Estimates are examples. There is no payment collection.
 2. Download the .pnp file, copy its long opening code and save the private PNG.
    Give the file and opening code separately to trusted staff. Keep the six-digit
    pickup code to yourself until collection. Close the dialog on a shared device.
-3. In Station 2.0 on the operator PC select Open .pnp file. Enter the long code,
+3. In Station 2.1 on the operator PC select Open .pnp file. Enter the long code,
    check the reference and settings, then choose Add to counter queue.
 4. Select Review pages, then Simulate print for a paperless test. Confirm pickup
    using the six digits on the private pass. Remove the downloaded test files.
@@ -74,7 +102,7 @@ A4 PDF డౌన్‌లోడ్ చేస్తే పాస్‌వర్�
 
 [First test in English and Telugu](START-HERE.txt)
 
-A supervised A4 test for an installed Canon MF4150 / MF4100 series Windows driver. Use the sample before trying other test PDFs. The web preview has no printer connection. The desktop process uses the same estimate as the web calculator and can accept test orders from a local tab or a paired test phone. The manual print queue is independent of the optional paperless inbox.
+A supervised A4 test for an installed Windows graphics printer. Use the sample before trying other test PDFs. The web tool opens a browser print dialog and cannot dispatch a station job. The desktop process uses the same estimate as the web calculator and can accept test orders from a local tab or a paired test phone. The manual print queue is independent of the optional paperless inbox.
 
 ## Try the station inbox
 
@@ -87,7 +115,7 @@ Orders in this inbox have no native print or export action. Completion updates t
 ## Take a sample from the website to Windows
 
 1. In the [Print ATM demo](https://www.paynprint.shop/demo), choose the three-page sample, two copies and both sides. Choose **Save for Windows**. Copy the file opening code before closing the dialog, then download the .pnp file.
-2. Open **PayNPrint Station 2.0** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
+2. Open **PayNPrint Station 2.1** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
 3. For a paperless pickup test, open the file in the offline demo or the station's customer tab and submit the test order. The six-digit pickup code is separate from the file opening code.
 
 Use sample documents. Keep the file and code separate. Anyone with both can read the page images. The browser does not save the opening code for recovery. Clear the clipboard and remove downloaded copies after testing. The same file can be reopened. Check the queue before submitting again.
@@ -117,7 +145,7 @@ Start with the paperless test. In the browser demo select **Send test order · �
 
 For a physical test, start with one sample sheet on a supervised Windows PC. Validate the printer first using the acceptance checks below.
 
-1. Open a fresh order in the customer tab or on one paired test phone. On the PC match the order number, choose **Review pages** and inspect every page. Select the Canon queue and **Check job**.
+1. Open a fresh order in the customer tab or on one paired test phone. On the PC match the order number, choose **Review pages** and inspect every page. Select the desired physical printer and **Check job**.
 2. Choose **Let customer start this job**. Read the Windows prompt. **No** cancels the approval. **Yes** allows this customer to start one job for up to two minutes. Stay at the PC with the original approving tab open and active. The separate **Print with Windows confirmation** action sends the job directly after confirmation.
 3. The customer checks the copies and sheets, taps **Print now** and confirms real paper use. The PC then submits the approved job automatically. **Withdraw approval** is available until dispatch starts. An accepted job cannot be recalled here.
 4. Inspect the output before **Output correct** and **Confirm pickup**. If the result is unclear, inspect the Windows queue and paper tray before another attempt. The station never retries a submission automatically.
@@ -147,7 +175,7 @@ Open the customer screen from the station tab. It receives an expiring, random i
 
 The station holds up to eight active orders with 20 source pages combined. Unused links last 15 minutes. Active orders expire 30 minutes after creation or their latest state transition. The station clears queued raster data on submission, simulation, cancellation and expiry. It retains the final receipt for five minutes so the customer can see the result. A background task removes expired objects every 15 seconds when the station is idle. Restarting ends all sessions. The station cannot cancel jobs already in the Windows spooler.
 
-The browser-only practice screen is at /station/index.html?demo in previews. Run npm run station:offline to build offline/PayNPrint-Pickup-Demo.html for disconnected use. The v2.0 ZIP names the same file PayNPrint-Print-Tool-v2.0.html. The standalone version bundles PDF.js, its local rendering support and the sample sheet. It uses an in-page PDF worker fallback and disables network connections. Its simulated pickup code is for practice only.
+The browser-only practice screen is at /station/index.html?demo in previews. Run npm run station:offline to build offline/PayNPrint-Pickup-Demo.html for disconnected use. The v2.1 ZIP names the same file PayNPrint-Print-Tool-v2.1.html. The standalone version bundles PDF.js, its local rendering support and the sample sheet. It uses an in-page PDF worker fallback and disables network connections. Its simulated pickup code is for practice only.
 
 ## Build on Windows 11 x64
 
@@ -172,7 +200,7 @@ For a cross-build, set GOOS to windows for the build and Windows vet step only. 
 
 - A random loopback port and a per-start key restrict access to this browser session. The URL fragment is removed after launch. Keep the console address private. This pilot assumes a trusted Windows account and browser.
 - PDF.js renders the PDF in the browser. The local process receives fixed-size grayscale pages only. At 1600 × 2264 pixels, each source page uses about 3.6 MB before display or driver overhead. Proofread all pages, especially forms and fine text.
-- Windows enumerates installed local queues. Pick the correct printer explicitly. The app checks driver, port, reported status, pending jobs and duplex capability. Driver status can be stale. Confirm the physical device and the paper yourself.
+- Windows enumerates installed local and connected network queues. Pick the correct printer explicitly. The app checks driver, port, reported status, pending jobs and duplex capability. Driver status can be stale. Confirm the physical device and the paper yourself.
 - A one-use ticket binds the page pixels and settings for five minutes. It is consumed before Windows confirmation. A second status check follows approval. The job uses a private per-job DEVMODE, a random spool title and Windows GDI. No driver defaults are saved.
 - The station collates copies and inserts a blank back between odd-length duplex copies. Disable blank-page suppression and multi-page layout in the printer preferences. The driver may override settings. Confirm physical output.
 - The server does not intentionally write PDFs, raster pages or session secrets to disk. Windows, the browser, spooler and printer have their own retention policies. Clear each job and close the station after use. The optional local JSON report contains counts, status, time and any returned job number.
@@ -180,10 +208,10 @@ For a cross-build, set GOOS to windows for the build and Windows vet step only. 
 ## Acceptance checks
 
 1. Start with the built-in sample and no printer selected. Check the estimate without spending paper.
-2. Select the correct Canon queue. Check the job and cancel at the Windows dialog. Confirm the queue remains empty.
+2. Select the correct printer queue. Check the job and cancel at the Windows dialog. Confirm the queue remains empty.
 3. Check again and approve one test sheet. Verify borders, grayscale, small text and orientation. Record the result.
 4. If duplex is supported, test two copies of a three-page numbered PDF. Verify four sheets with each copy beginning on its own front.
 5. In a fresh order, withdraw an approval and check that the customer sees the order back in the queue. Approve a one-page sample again, let the customer start it and verify exactly one sheet.
 6. Review any missing output in the Windows queue before starting a new job. Check that an unavailable status never makes a job ready by itself. The app cannot sense paper in the tray or resume an interrupted job.
 
-Go and browser tests use a simulated queue. Confirm the job status messages and behavior on the actual driver. Keep the operator screen open throughout the test. Hardware acceptance on Windows 11 with the actual Canon is still pending. Do not use this unsigned pilot as an unattended public kiosk.
+Go and browser tests use a simulated queue. Confirm the job status messages and behavior on the actual driver. Keep the operator screen open throughout the test. Hardware acceptance on Windows 11 with the intended printer is still pending. Do not use this unsigned pilot as an unattended public kiosk.

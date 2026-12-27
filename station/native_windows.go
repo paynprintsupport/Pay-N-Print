@@ -47,11 +47,26 @@ func readName(b []byte, p *uint16) string {
 	}
 	return syscall.UTF16ToString(unsafe.Slice(p, (uintptr(len(b))-offset)/2))
 }
+
+const (
+	enumLocal       = 0x2
+	enumConnections = 0x4
+)
+
 func (native) Printers() ([]Printer, error) {
+	list, err := enumerate(enumLocal | enumConnections)
+	if err != nil {
+		// A disconnected share should not hide USB and local TCP/IP queues.
+		return enumerate(enumLocal)
+	}
+	return list, nil
+}
+
+func enumerate(flags uintptr) ([]Printer, error) {
 	enum := spool.NewProc("EnumPrintersW")
 	caps := spool.NewProc("DeviceCapabilitiesW")
 	var size, count uint32
-	ok, _, _ := enum.Call(2, 0, 2, 0, 0, uintptr(unsafe.Pointer(&size)), uintptr(unsafe.Pointer(&count)))
+	ok, _, _ := enum.Call(flags, 0, 2, 0, 0, uintptr(unsafe.Pointer(&size)), uintptr(unsafe.Pointer(&count)))
 	if ok != 0 && size == 0 {
 		return nil, nil
 	}
@@ -59,16 +74,18 @@ func (native) Printers() ([]Printer, error) {
 		return nil, failed
 	}
 	b := make([]byte, size)
-	ok, _, _ = enum.Call(2, 0, 2, uintptr(unsafe.Pointer(&b[0])), uintptr(len(b)), uintptr(unsafe.Pointer(&size)), uintptr(unsafe.Pointer(&count)))
+	ok, _, _ = enum.Call(flags, 0, 2, uintptr(unsafe.Pointer(&b[0])), uintptr(len(b)), uintptr(unsafe.Pointer(&size)), uintptr(unsafe.Pointer(&count)))
 	if ok == 0 || uintptr(count)*unsafe.Sizeof(printerInfo{}) > uintptr(len(b)) {
 		return nil, failed
 	}
 	var list []Printer
+	seen := make(map[string]bool)
 	for _, v := range unsafe.Slice((*printerInfo)(unsafe.Pointer(&b[0])), count) {
 		name, driver, port := readName(b, v.name), readName(b, v.driver), readName(b, v.port)
-		if name == "" {
+		if name == "" || seen[name] {
 			continue
 		}
+		seen[name] = true
 		state := statusCode(name, driver, port, v.attrs, v.status, v.jobs)
 		two := false
 		if state == "ready" {
@@ -128,12 +145,41 @@ type docInfo struct {
 	name, output, datatype *uint16
 	flags                  uint32
 }
-type grayBitmap struct {
+type rgbBitmap struct {
 	size                                            uint32
 	w, h                                            int32
 	planes, bits                                    uint16
 	compression, bytes, xppm, yppm, used, important uint32
-	palette                                         [256]uint32
+}
+
+// Creating a private DC tests the driver settings without changing Windows
+// defaults or sending any document to the spooler.
+func (native) CanRender(d Printer, p Plan) bool {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	dc := printerDC(wide(d.Name), p.Duplex)
+	if dc == 0 {
+		return false
+	}
+	defer gdi.NewProc("DeleteDC").Call(dc)
+	_, _, _, _, ok := imageArea(dc)
+	return ok
+}
+
+func imageArea(dc uintptr) (x, y, w, h uintptr, ok bool) {
+	cap := func(i uintptr) float64 { v, _, _ := gdi.NewProc("GetDeviceCaps").Call(dc, i); return float64(int32(v)) }
+	pw, ph, dx, dy := cap(8), cap(10), cap(88), cap(90)
+	if pw < 1 || ph < 1 || dx < 1 || dy < 1 || pw/dx >= ph/dy {
+		return
+	}
+	// Some drivers accept an A4 DEVMODE but silently revert to a different
+	// form. Verify physical size when the driver reports it.
+	if !a4Dimensions(cap(110), cap(111), dx, dy) {
+		return
+	}
+	ratio := math.Min(pw/dx/width, ph/dy/height)
+	w, h = uintptr(math.Min(pw, width*ratio*dx)), uintptr(math.Min(ph, height*ratio*dy))
+	return (uintptr(pw) - w) / 2, (uintptr(ph) - h) / 2, w, h, w > 0 && h > 0
 }
 
 func (native) Print(d Printer, p Plan, data []byte, title string) (int, error) {
@@ -147,18 +193,15 @@ func (native) Print(d Printer, p Plan, data []byte, title string) (int, error) {
 		return 0, failed
 	}
 	defer gdi.NewProc("DeleteDC").Call(dc)
-	cap := func(i uintptr) float64 { v, _, _ := gdi.NewProc("GetDeviceCaps").Call(dc, i); return float64(int32(v)) }
-	pw, ph, dx, dy := cap(8), cap(10), cap(88), cap(90)
-	if pw < 1 || ph < 1 || dx < 1 || dy < 1 || pw/dx >= ph/dy {
+	x, y, w, h, fits := imageArea(dc)
+	if !fits {
 		return 0, failed
 	}
-	ratio := math.Min(pw/dx/width, ph/dy/height)
-	w, h := uintptr(width*ratio*dx), uintptr(height*ratio*dy)
-	x, y := (uintptr(pw)-w)/2, (uintptr(ph)-h)/2
-	info := grayBitmap{size: 40, w: width, h: -height, planes: 1, bits: 8, bytes: pageBytes, used: 256}
-	for i := range info.palette {
-		info.palette[i] = uint32(i) * 0x10101
-	}
+	// A conventional 24-bit bottom-up bitmap also works with drivers that
+	// cannot scale indexed, top-down grayscale bitmaps.
+	info := rgbBitmap{size: 40, w: width, h: height, planes: 1, bits: 24, bytes: 3 * pageBytes}
+	rgb := make([]byte, 3*pageBytes)
+	defer clear(rgb)
 	doc := docInfo{size: int32(unsafe.Sizeof(docInfo{})), name: wide(title)}
 	job, _, _ := gdi.NewProc("StartDocW").Call(dc, uintptr(unsafe.Pointer(&doc)))
 	if int32(job) <= 0 {
@@ -176,9 +219,10 @@ func (native) Print(d Printer, p Plan, data []byte, title string) (int, error) {
 			return 0, failed
 		}
 		if i >= 0 {
+			fillRGB(rgb, data[i*pageBytes:(i+1)*pageBytes], width, height)
 			gdi.NewProc("SetStretchBltMode").Call(dc, 4)
 			gdi.NewProc("SetBrushOrgEx").Call(dc, 0, 0, 0)
-			n, _, _ := gdi.NewProc("StretchDIBits").Call(dc, x, y, w, h, 0, 0, width, height, uintptr(unsafe.Pointer(&data[i*pageBytes])), uintptr(unsafe.Pointer(&info)), 0, 0x00CC0020)
+			n, _, _ := gdi.NewProc("StretchDIBits").Call(dc, x, y, w, h, 0, 0, width, height, uintptr(unsafe.Pointer(&rgb[0])), uintptr(unsafe.Pointer(&info)), 0, 0x00CC0020)
 			if int32(n) <= 0 {
 				return 0, failed
 			}

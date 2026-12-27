@@ -66,12 +66,48 @@ func acceptsMode(buf []byte, twoSided bool) bool {
 		return false
 	}
 	mask := le.Uint32(buf[72:])
-	if mask&paperSize == 0 || le.Uint16(buf[78:]) != 9 || le.Uint16(buf[76:]) != 1 ||
-		le.Uint16(buf[86:]) != 1 || mask&scale != 0 && le.Uint16(buf[84:]) != 100 {
+	// Drivers may return a named A4 form or an equivalent custom size.
+	// A value with no corresponding dmFields bit is not a requested setting.
+	dimensions := mask & (paperWidth | paperLength)
+	if dimensions != 0 {
+		if dimensions != paperWidth|paperLength || le.Uint16(buf[80:]) != 2970 || le.Uint16(buf[82:]) != 2100 {
+			return false
+		}
+	} else if mask&paperSize == 0 || le.Uint16(buf[78:]) != 9 {
+		return false
+	}
+	if mask&orientation != 0 && le.Uint16(buf[76:]) != 1 ||
+		mask&copies != 0 && le.Uint16(buf[86:]) != 1 ||
+		mask&color != 0 && le.Uint16(buf[92:]) != 1 ||
+		mask&scale != 0 && le.Uint16(buf[84:]) != 100 {
 		return false
 	}
 	if twoSided {
 		return mask&duplex != 0 && le.Uint16(buf[94:]) == 2
 	}
 	return mask&duplex == 0 || le.Uint16(buf[94:]) == 1
+}
+
+// Some class drivers omit the physical dimensions. In that case the
+// validated DEVMODE and printable rectangle are the available checks.
+func a4Dimensions(w, h, dx, dy float64) bool {
+	if dx <= 0 || dy <= 0 {
+		return false
+	}
+	if w <= 0 || h <= 0 {
+		return true
+	}
+	mmW, mmH := w*25.4/dx, h*25.4/dy
+	return mmW >= 208 && mmW <= 212 && mmH >= 295 && mmH <= 299
+}
+
+// A 1600-pixel scanline is DWORD-aligned for a 24-bit DIB.
+func fillRGB(dst, src []byte, w, h int) {
+	for y := 0; y < h; y++ {
+		base := (h - 1 - y) * w * 3
+		for x, g := range src[y*w : (y+1)*w] {
+			i := base + 3*x
+			dst[i], dst[i+1], dst[i+2] = g, g, g
+		}
+	}
 }

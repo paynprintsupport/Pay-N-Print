@@ -1,5 +1,33 @@
-PayNPrint  /  Windows 11 x64  /  Print Station 2.0 pilot
-Canon imageCLASS MF4150  •  English + తెలుగు
+PayNPrint  /  Windows 11 x64  /  Print Station 2.1 pilot
+USB, Wi-Fi and shared Windows printers  •  English + తెలుగు
+
+## Printing with different printers  /  వివిధ ప్రింటర్ల వాడకం
+
+The online print tool and offline HTML use the system print dialog. Choose a
+printer already set up on your phone or computer, including USB, Wi-Fi and
+shared printers. Start with the test page. Select Print or save PDF, choose
+your paper size and select Open print dialog. Confirm the correct device,
+matching paper, one copy and the intended one-sided or two-sided setting.
+All requested copies are already included. Use the preview to check the
+margins and orientation. The driver may override the chosen paper. If a
+device ignores the size, download the A4 PDF and select Fit in a PDF reader.
+
+The Windows station has no brand or model list. It checks the selected
+printer and its Windows graphics driver before requesting approval.
+The native station uses grayscale A4 with optional long-edge duplex. It
+does not drive a printer that only accepts text or printer-specific raw
+commands. The browser paper setting changes the output scale only.
+Pickup passes and downloaded copies retain their A4 format. A printer
+must support the selected paper and print options. Test each real model
+with one sheet before processing jobs. No print is triggered by login.
+
+మీ ఫోన్ లేదా కంప్యూటర్‌లో ముందుగా ప్రింటర్ సెటప్ చేయండి. ప్రింట్ టూల్‌లో టెస్ట్
+పేజీతో మొదలుపెట్టండి. ప్రింట్ / PDF సేవ్ నొక్కి పేపర్ సైజు ఎంచుకోండి.
+ప్రింట్ డైలాగ్‌లో ప్రింటర్ పేరు, పేపర్ సైజు సరిచూడండి. కాపీలన్నీ ఇంతకుముందే
+లెక్కించాం కనుక డైలాగ్‌లో కాపీలు 1 ఉంచండి. రెండు వైపులా ప్రింట్ సదుపాయం
+ఉంటేనే ఆ ఎంపిక వాడండి. ముందుగా ఒక్క షీట్‌పై పరీక్షించండి.
+Windows స్టేషన్ నేరుగా నలుపు తెలుపు A4 పనులకు మాత్రమే. వేరే పేపర్‌కు
+వెబ్ లేదా ఆఫ్‌లైన్ టూల్ వాడండి. PDF డౌన్‌లోడ్ చేస్తే అది A4లోనే ఉంటుంది.
 
 ## Documents and photos  /  డాక్యుమెంట్లు, ఫొటోలు
 
@@ -40,7 +68,7 @@ Counter pickup pass  /  కౌంటర్ పికప్ పాస్
 2. Download the .pnp file, copy its long opening code and save the private PNG.
    Give the file and opening code separately to trusted staff. Keep the six-digit
    pickup code to yourself until collection. Close the dialog on a shared device.
-3. In Station 2.0 on the operator PC select Open .pnp file. Enter the long code,
+3. In Station 2.1 on the operator PC select Open .pnp file. Enter the long code,
    check the reference and settings, then choose Add to counter queue.
 4. Select Review pages, then Simulate print for a paperless test. Confirm pickup
    using the six digits on the private pass. Remove the downloaded test files.
@@ -76,13 +104,13 @@ A4 PDF డౌన్‌లోడ్ చేస్తే పాస్‌వర్�
 
 https://www.paynprint.shop/demo?lang=te&inbox=1
 
-ZIP నుంచి అన్ని ఫైళ్లు Extract All చేయండి. PayNPrint-Print-Tool-v2.0.html
+ZIP నుంచి అన్ని ఫైళ్లు Extract All చేయండి. PayNPrint-Print-Tool-v2.1.html
 ఫైల్‌ను Edge లేదా Chromeలో తెరవండి. తెలుగు ఎంచుకోండి.
 “స్టేషన్ ఇన్‌బాక్స్ డెమో” నొక్కండి. “తరువాతి పేజీ” రెండుసార్లు నొక్కండి.
 మూడు పేజీలు చూశాక “ప్రింట్ లేకుండా పరీక్ష ముగించండి” నొక్కండి.
 రెండు కాపీలకు నాలుగు A4 షీట్లు. అంచనా ₹12. చెల్లింపు ₹0.
 
-Open PayNPrint-Print-Tool-v2.0.html and select Try station inbox.
+Open PayNPrint-Print-Tool-v2.1.html and select Try station inbox.
 Choose Next page twice, then Finish paperless test. The sample has
 three pages and two duplex copies. Check four sheets and a ₹12 estimate.
 No payment or printer is involved. The offline file needs no installation.
@@ -100,7 +128,7 @@ https://www.paynprint.shop/demo
 
 1. 3 పేజీల పరీక్ష ఎంచుకుని “Windows కోసం సేవ్” నొక్కండి.
 2. కోడ్ కాపీ చేసి వేరుగా ఉంచండి. .pnp ఫైల్ డౌన్‌లోడ్ చేయండి.
-3. ZIP ఫైల్‌ను Extract All చేసి PayNPrint-Print-Tool-v2.0.html తెరవండి.
+3. ZIP ఫైల్‌ను Extract All చేసి PayNPrint-Print-Tool-v2.1.html తెరవండి.
    తెలుగు ఎంచుకోండి. “.pnp ఫైల్ తెరవండి” నొక్కి ఆ ఫైల్ ఎంచుకోండి.
    కోడ్ ఇచ్చి “పేజీలు చూడండి” నొక్కండి. 4 షీట్లు, ₹12 అంచనా చూడండి.
 4. ఫైల్, కోడ్ రెండూ ఉన్నవారు పేజీలు చూడగలరు. కోడ్ పోతే మళ్లీ సేవ్ చేయండి.
@@ -108,7 +136,7 @@ https://www.paynprint.shop/demo
 
 1. Choose the three-page duplex sample. Select Save for Windows.
 2. Copy the opening code before closing the window. Download the .pnp file.
-3. Extract the ZIP. Open PayNPrint-Print-Tool-v2.0.html in Chrome or Edge.
+3. Extract the ZIP. Open PayNPrint-Print-Tool-v2.1.html in Chrome or Edge.
    Choose Open .pnp file. Select the file, paste the code and click Open preview.
    Check 3 pages, 2 copies, both sides, 4 A4 sheets and the ₹12 sample estimate.
 4. Keep the code separate. Anyone with both can see the pages. Save a new
@@ -118,11 +146,11 @@ https://www.paynprint.shop/demo
 The Windows station also opens the file. Use the local customer tab for a
 paperless trial with staff release. Only confirm an actual print on a
 supervised Windows PC if you intend to use paper. This executable is unsigned.
-No Windows or Canon hardware was available for testing this build.
+No Windows or printer hardware was available for testing this build.
 
 మొదట ఈ నమూనా ప్రయత్నించండి  /  Start here  •  ₹0
 
-ZIP ఫైల్‌ను Extract All చేయండి. PayNPrint-Print-Tool-v2.0.html
+ZIP ఫైల్‌ను Extract All చేయండి. PayNPrint-Print-Tool-v2.1.html
 ఫైల్‌ను Edge లేదా Chromeలో తెరిచి తెలుగు ఎంచుకోండి.
 ఈ పరీక్షలో డబ్బు, కాగితం వాడరు. ప్రింటర్ అవసరం లేదు.
 
@@ -134,7 +162,7 @@ ZIP ఫైల్‌ను Extract All చేయండి. PayNPrint-Print-Tool-v
    4 నమోదు చేసి నమూనా లెక్క నిర్ధారించండి నొక్కండి.
 4. డెలివరీ నిర్ధారించండి నొక్కి ఆరు అంకెల కోడ్ ఇవ్వండి.
 
-Extract all files. Open PayNPrint-Print-Tool-v2.0.html in Edge or Chrome.
+Extract all files. Open PayNPrint-Print-Tool-v2.1.html in Edge or Chrome.
 This offline exercise uses no money, paper or printer.
 
 1. Choose Try 3 pages · 2 copies · both sides. Choose Send test order · ₹0.
@@ -163,12 +191,12 @@ local order does not stop Windows printing. Check the queue first.
 
 మరో నమూనా పరీక్ష  /  Practice starting a job as the customer
 
-ZIP ఫైల్‌ను Extract All చేసి PayNPrint-Print-Tool-v2.0.html తెరవండి.
+ZIP ఫైల్‌ను Extract All చేసి PayNPrint-Print-Tool-v2.1.html తెరవండి.
 తెలుగు ఎంచుకోండి. టెస్ట్ ఆర్డర్ పంపండి · ₹0 నొక్కి ఆరు అంకెల కోడ్ చూడండి.
 కస్టమర్ ప్రింట్ పరీక్ష → రెండు నిమిషాల్లో టెస్ట్ ప్రింట్ ప్రారంభించండి →
 డెలివరీ నిర్ధారించండి నొక్కి ఆ కోడ్ నమోదు చేయండి. డబ్బు, కాగితం అవసరం లేదు.
 
-Extract the ZIP. Open PayNPrint-Print-Tool-v2.0.html in Edge or Chrome.
+Extract the ZIP. Open PayNPrint-Print-Tool-v2.1.html in Edge or Chrome.
 Choose Send test order · ₹0. Note the six digits. Select Practice customer
 release, then Release test print within two minutes. Choose Confirm pickup
 and enter all six digits. This file works offline and never uses a printer.
@@ -178,7 +206,7 @@ estimate. The test charges ₹0.
 ఒక ఆర్డర్‌కు మాత్రమే ప్రింట్ అనుమతి  /  One supervised paper test
 
 మొదట కింద ఉన్న సూచనలతో ప్రింటర్ పరీక్షించండి. నమూనా పేజీ మాత్రమే వాడండి.
-కొత్త ఆర్డర్‌లో పేజీలు చూడండి → Canon ఎంచుకోండి → వివరాలు సరిచూడండి →
+కొత్త ఆర్డర్‌లో పేజీలు చూడండి → ప్రింటర్ ఎంచుకోండి → వివరాలు సరిచూడండి →
 ఈ పనికి కస్టమర్‌కు అనుమతి ఇవ్వండి నొక్కండి. విండోస్‌లో ప్రింటర్, కాపీలు,
 షీట్లు సరిచూసి, నిజంగా ప్రింట్ కావాలంటేనే Yes నొక్కండి. ఆపాలంటే No నొక్కండి.
 ఆ ట్యాబ్ తెరిచి ఉంచి కంప్యూటర్ దగ్గరే ఉండండి. రెండు నిమిషాల్లో కస్టమర్
@@ -188,7 +216,7 @@ estimate. The test charges ₹0.
 మళ్లీ పంపకుండా విండోస్ ప్రింట్ క్యూ, ట్రే చూడండి.
 
 Only after the printer test below, try a fresh single-page sample order.
-On the PC select Review pages → choose the Canon → Check job →
+On the PC select Review pages → choose the printer → Check job →
 Let customer start this job. Check the Windows prompt and choose No to
 cancel or Yes to allow one job. Keep that tab open and active. Stay nearby.
 The customer has up to two minutes to press Print now and confirm real
@@ -295,7 +323,7 @@ Troubleshooting
 4. కాగితం వాడకుండా పరీక్షించడానికి ప్రింట్ పరీక్ష ఎంచుకోండి.
    డెలివరీ నిర్ధారించండి నొక్కి రెండో ట్యాబ్‌లోని కోడ్ నమోదు చేయండి.
 5. కాగితంపై ప్రింట్ కావాలంటే కొత్త ఆర్డర్ ఇవ్వండి. పేజీలు చూడండి నొక్కండి.
-   Canon ప్రింటర్ ఎంచుకోండి. వివరాలు సరిచూడండి నొక్కండి. ప్రింట్ కోసం
+   సరైన ప్రింటర్ ఎంచుకోండి. వివరాలు సరిచూడండి నొక్కండి. ప్రింట్ కోసం
    విండోస్ సందేశంలో Yes నొక్కండి. పేపర్ బయటకు వచ్చాక మాత్రమే
    ప్రింట్ సరిగా వచ్చింది నొక్కండి. తర్వాత డెలివరీ కోడ్ నమోదు చేయండి.
 6. పేపర్ రాకపోతే మళ్లీ ప్రయత్నించే ముందు Windows క్యూ, ట్రే చూడండి.
@@ -334,9 +362,9 @@ Windows setup and one-sheet printer test
    Leave Windows security enabled. If your PC blocks the app, ask your
    technician to review the source and the included checksums.
 
-2. Power on the Canon, load A4 and open Windows Settings →
-   Bluetooth & devices → Printers & scanners. Look for the Canon MF4150
-   or MF4100 series driver. Start with an empty print queue.
+2. Power on your printer, load A4 and open Windows Settings →
+   Bluetooth & devices → Printers & scanners. Check that the correct Windows
+   printer driver is installed. Start with an empty print queue.
    Set normal printing, one page per sheet, with no watermark, booklet,
    scaling, secure release or blank-page skipping in the driver.
 
@@ -364,13 +392,13 @@ Windows setup and one-sheet printer test
    the browser tab and press Ctrl+C in the console.
 
 If the printer list is empty
-   Check the USB connection and installed Canon driver. Click Refresh.
+   Check USB or Wi-Fi and the installed Windows driver. Click Refresh.
    A virtual printer, offline or paused queue, pending job, paper error
-   or unrecognized driver blocks printing. Choose One side when duplex
+   or incompatible driver blocks printing. Choose One side when duplex
    is unavailable. The sample PDF can also be inspected separately.
 
 Pilot limits
-   Use trusted test PDFs. Up to 10 MB, 1–3 copies, 10 printed sides total.
+   Use trusted sample files. Up to 10 MB, 1–3 copies, 10 printed sides total.
    Grayscale A4, fit to the printable area. Two-sided jobs use the long
    edge when supported. Check odd-page duplex copies on your own driver
    before relying on the sheet count. No cloud orders or unattended mode.

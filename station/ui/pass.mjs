@@ -2,8 +2,8 @@ export const passLabels = {
   makePass: ['Create pickup pass', 'పికప్ పాస్ తయారు చేయండి'],
   passTitle: ['Counter pickup pass', 'కౌంటర్ పికప్ పాస్'],
   passSend: [
-    'Give the .pnp file to a trusted operator using Station 2.0. Share the long opening code separately. Anyone with both can view the pages.',
-    'స్టేషన్ 2.0 వాడే నమ్మకమైన సిబ్బందికి .pnp ఫైల్ ఇవ్వండి. పొడవైన కోడ్ వేరుగా ఇవ్వండి. రెండూ ఉంటే పేజీలు చూడవచ్చు.',
+    'Give the .pnp file to a trusted operator using Station 2.1. Share the long opening code separately. Anyone with both can view the pages.',
+    'స్టేషన్ 2.1 వాడే నమ్మకమైన సిబ్బందికి .pnp ఫైల్ ఇవ్వండి. పొడవైన కోడ్ వేరుగా ఇవ్వండి. రెండూ ఉంటే పేజీలు చూడవచ్చు.',
   ],
   passKeep: ['Keep these six digits for collection. Closing this screen clears them.', 'ఈ ఆరు అంకెలు పికప్ కోసం దాచుకోండి. ఈ స్క్రీన్ మూసేస్తే అవి పోతాయి.'],
   passPin: ['Your pickup code', 'మీ పికప్ కోడ్'],

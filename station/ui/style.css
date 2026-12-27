@@ -1265,3 +1265,30 @@ html[lang='te'] p {
 #portableStatus,.orderRow b {overflow-wrap:anywhere}
 
 .formatHelp {display:block;font-size:12px;color:var(--muted);line-height:1.6;margin:8px 0 14px}
+
+#manualPrint {margin-bottom:10px}
+#printStack {display:none}
+
+@media print {
+  html:has(#printStack),body:has(#printStack) {
+    display:block!important;margin:0!important;padding:0!important;background:white!important;
+    width:100%!important;height:auto!important;overflow:visible!important
+  }
+  body:has(#printStack)>:not(#printStack),body:has(#printStack) dialog::backdrop {display:none!important}
+  #printStack {display:block!important}
+  #printStack canvas {
+    display:block!important;margin:0 auto!important;padding:0!important;
+    width:209.8mm!important;height:296.7mm!important;break-after:page;break-inside:avoid
+  }
+  #printStack canvas:last-child {break-after:auto}
+}
+
+
+/* Paper and driver controls */
+#paperSettings{background:#f2f6ff;border:1px solid #dce7ff;border-radius:12px;padding:12px 14px;margin:12px 0;font-weight:650}
+#paperSettings select,#otherSize input{display:block;width:100%;max-width:100%;height:42px;margin:6px 0;padding:7px 10px;font:inherit;font-size:16px;border:1px solid #bccce9;color:#102248;background:white;border-radius:9px}
+#paperSettings small,.printerNote{display:block;font-weight:500;font-size:13px;line-height:1.55;color:#435577}
+#otherSize{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#otherSize label{min-width:0}
+#driver.problem{color:#a64319}
+.pdfTool{max-height:90dvh;overflow:auto}

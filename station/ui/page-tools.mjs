@@ -11,10 +11,18 @@ export const pageLabels = {
   rangeInvalid: ['Enter valid page numbers or increasing ranges.', 'సరైన పేజీ నంబర్లు లేదా చిన్న సంఖ్య నుంచి పెద్ద సంఖ్య వరకు ఇవ్వండి.'],
   rangeRepeat: ['Use each page number only once.', 'ఒకే పేజీ నంబర్ రెండుసార్లు ఇవ్వకండి.'],
   rangeLong: ['Too many pages for these copies.', 'ఈ కాపీలకు పేజీలు ఎక్కువగా ఉన్నాయి.'],
+  openOutput: ['Print or save PDF', 'ప్రింట్ / PDF సేవ్'],
+  printSize: ['Printer paper size', 'ప్రింటర్ పేపర్ సైజు'],
+  printerHint: ['Choose the same paper and one copy in the print dialog. The preview scales to fit. Downloaded PDFs remain A4.', 'ప్రింట్ డైలాగ్‌లో ఇదే పేపర్ సైజు, ఒక కాపీ ఎంచుకోండి. పేజీ పేపర్‌కు సరిపోయేలా మారుతుంది. డౌన్‌లోడ్ PDF మాత్రం A4.'],
+  customSize: ['Custom size', 'ఇతర సైజు'],
+  widthMM: ['Width (mm)', 'వెడల్పు (mm)'],
+  heightMM: ['Height (mm)', 'ఎత్తు (mm)'],
+  printError: ['Check the paper size or download the A4 PDF and choose Fit in your PDF reader.', 'పేపర్ సైజు సరిచూడండి లేదా A4 PDF డౌన్‌లోడ్ చేసి PDF రీడర్‌లో Fit ఎంచుకోండి.'],
+  manualPrint: ['Open print dialog', 'ప్రింట్ డైలాగ్ తెరవండి'],
   exportA4: ['Download A4 PDF', 'A4 PDF డౌన్‌లోడ్'],
   exportTitle: ['Print-ready PDF', 'ప్రింట్‌కు సిద్ధమైన PDF'],
   fileNote: ['This file contains black-and-white images of the selected pages. It has no password. Keep it private.', 'ఎంచుకున్న పేజీలు నలుపు తెలుపు చిత్రాలుగా ఉంటాయి. ఈ PDFకు పాస్‌వర్డ్ లేదు. జాగ్రత్తగా భద్రపరచండి.'],
-  fileCopies: ['All copies are included. In the print dialog choose 1 copy and A4.', 'అన్ని కాపీలు ఈ ఫైల్‌లో ఉన్నాయి. ప్రింట్ చేసేటప్పుడు 1 కాపీ, A4 ఎంచుకోండి.'],
+  fileCopies: ['All copies are included. Set the printer to 1 copy.', 'అన్ని కాపీలు ఇందులో ఉన్నాయి. ప్రింటర్‌లో 1 కాపీ ఎంచుకోండి.'],
   fileDuplex: ['Print on both sides and flip on the long edge.', 'రెండు వైపులా ప్రింట్ చేయండి. పొడవాటి అంచున తిప్పేలా ఎంచుకోండి.'],
   fileSimplex: ['Print on one side only.', 'ఒక వైపు మాత్రమే ప్రింట్ చేయండి.'],
   fileBlank: ['Keep blank pages between copies so each copy starts on a new sheet.', 'ప్రతి కాపీ కొత్త షీట్‌పై మొదలయ్యేలా మధ్యలో ఖాళీ పేజీలను అలాగే ఉంచండి.'],
@@ -22,12 +30,76 @@ export const pageLabels = {
   handoffFailed: ['Choose your PDF here to continue.', 'కొనసాగడానికి ఇక్కడ మీ PDF ఎంచుకోండి.'],
 };
 
-export function pagePanel({ t, read, load, canUse, phone }) {
+export function pagePanel({ t, read, load, canUse, phone, browserPrint = true }) {
   const $ = id => document.getElementById(id);
   const range = $('rangeDialog'), save = $('pdfDialog'), entry = $('rangeEntry'), link = $('pdfSave');
+  const printButton = $('manualPrint');
+  const media = $('media');
+  const presets = new Map([
+    ['A4',[210,297]],['Letter',[215.9,279.4]],['Legal',[215.9,355.6]],['A3',[297,420]],
+    ['A5',[148,210]],['A6',[105,148]],['4x6',[101.6,152.4]],['5x7',[127,177.8]]
+  ]);
+  media.onchange = () => { $('otherSize').hidden = media.value !== 'custom'; };
+  let stack, printStyle;
+  function discardSheets() {
+    printStyle?.remove();
+    printStyle=null;
+    if (!stack) return;
+    for (const canvas of stack.children) canvas.width = canvas.height = 0;
+    stack.remove();
+    stack = null;
+  }
+  window.addEventListener('afterprint', discardSheets);
+  printButton.onclick = () => {
+    const job = read();
+    if (!browserPrint || !save.open || !url || !job.pixels || !canUse()) return;
+    if(media.value==='custom' && (!$('mediaWidth').reportValidity() || !$('mediaHeight').reportValidity()))return;
+    const [width,height] = presets.get(media.value) || [$('mediaWidth').valueAsNumber,$('mediaHeight').valueAsNumber];
+    if (![width,height].every(n=>Number.isFinite(n)&&n>=40&&n<=1200))return;
+    $('fileStatus').textContent='';
+    discardSheets();
+    try {
+      // Render only the selected raster pages, including blank duplex backs.
+      // The user must still confirm the destination in the browser.
+      stack = document.createElement('div');
+      stack.id = 'printStack';
+      const w = 1600, h = 2264;
+      for (const index of sequence(job.pages,job.copies,job.duplex)) {
+        const sheet = document.createElement('canvas');
+        sheet.width = w;
+        sheet.height = h;
+        const ctx = sheet.getContext('2d', {alpha:false});
+        if (index == null) {
+          ctx.fillStyle='white';
+          ctx.fillRect(0,0,w,h);
+        } else {
+          const image = ctx.createImageData(w,h);
+          for(let j=0, k=index*w*h; j<image.data.length; j+=4,k++){
+            image.data[j]=image.data[j+1]=image.data[j+2]=job.pixels[k];
+            image.data[j+3]=255;
+          }
+          ctx.putImageData(image,0,0);
+        }
+        stack.append(sheet);
+      }
+      // Only validated numeric dimensions reach this stylesheet.
+      printStyle = document.createElement('style');
+      printStyle.textContent = '@page{size:'+width+'mm '+height+'mm;margin:0}'+
+        '@media print{#printStack canvas{width:'+(width-0.3)+'mm!important;height:'+(height-0.4)+'mm!important;object-fit:contain}}';
+      document.head.append(printStyle);
+      document.body.append(stack);
+      window.print();
+    } catch {
+      discardSheets();
+      $('fileStatus').textContent=t('printError');
+    }
+  };
   let source = null, showPicker = false, url = null, generation = 0;
   function release() {
     generation++;
+    discardSheets();
+    printButton.hidden = true;
+    $('paperSettings').hidden=true;
     if (url) URL.revokeObjectURL(url);
     url = null;
     link.removeAttribute('href');
@@ -82,8 +154,10 @@ export function pagePanel({ t, read, load, canUse, phone }) {
       if (generation !== current || !save.open || !canUse() || read().pixels !== job.pixels) return;
       link.href = url = URL.createObjectURL(pdf);
       link.hidden = false;
+      printButton.hidden = !browserPrint || typeof window.print !== 'function';
+      $('paperSettings').hidden = printButton.hidden;
       $('fileStatus').textContent = '';
-      link.focus();
+      (printButton.hidden ? link : printButton).focus({preventScroll:true});
     } catch {
       if (generation === current) $('fileStatus').textContent = t('fileFail');
     }

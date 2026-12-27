@@ -81,19 +81,30 @@ func displayID(name, driver, port string) string {
 	return hex.EncodeToString(sum[:])
 }
 func statusCode(name, driver, port string, attrs, status, jobs uint32) string {
+	// Detect known virtual destinations, not the printer manufacturer. XPS,
+	// IPP and class drivers can all drive a real printer.
 	upper := strings.ToUpper(name + " " + driver)
-	for _, v := range []string{"PDF", "ONENOTE", "FAX", "XPS", "DOCUMENT WRITER", "VIRTUAL"} {
+	for _, v := range []string{"PDF", "ONENOTE", "FAX", "XPS DOCUMENT WRITER", "DOCUMENT WRITER", "VIRTUAL", "PRINT TO FILE", "PRINT TO XPS"} {
 		if strings.Contains(upper, v) {
 			return "virtual"
 		}
 	}
-	port = strings.ToUpper(strings.TrimSpace(port))
-	if port == "" || strings.Contains(port, "FILE:") || strings.Contains(port, "PORTPROMPT:") || strings.HasPrefix(port, "NUL") {
+	if attrs&0x4000 != 0 {
 		return "virtual"
+	} // PRINTER_ATTRIBUTE_FAX
+	for _, raw := range strings.Split(port, ",") {
+		p := strings.ToUpper(strings.TrimSpace(raw))
+		if p == "" || strings.Contains(p, "FILE:") || strings.Contains(p, "PORTPROMPT:") ||
+			strings.HasPrefix(p, "NUL") || strings.HasPrefix(p, "XPSPORT") ||
+			strings.HasPrefix(p, "SHRFAX") || strings.Contains(p, "PDF") || strings.Contains(p, "ONENOTE") {
+			return "virtual"
+		}
 	}
-	driverCode := strings.ToUpper(strings.ReplaceAll(driver, " ", ""))
-	if !strings.Contains(driverCode, "CANON") || !(strings.Contains(driverCode, "MF4100") || strings.Contains(driverCode, "MF4150")) {
-		return "model"
+	if strings.TrimSpace(driver) == "" || strings.TrimSpace(name) == "" {
+		return "driverMissing"
+	}
+	if strings.EqualFold(strings.TrimSpace(driver), "Generic / Text Only") {
+		return "settings"
 	}
 	if attrs&0x400 != 0 || status&0x80 != 0 {
 		return "offline"
@@ -107,7 +118,8 @@ func statusCode(name, driver, port string, attrs, status, jobs uint32) string {
 	if jobs > 0 {
 		return "busy"
 	}
-	if status != 0 {
+	// Power-save and low-toner are informational without an error flag.
+	if status&^uint32(0x01000000|0x00020000) != 0 {
 		return "attention"
 	}
 	return "ready"
@@ -129,6 +141,11 @@ func (s *Station) check(p Plan) (Printer, string) {
 		}
 		if p.Duplex && !d.Duplex {
 			return d, "simplex"
+		}
+		// Validate the requested job against the selected driver before
+		// issuing a ticket. This never starts a spool job.
+		if check, ok := s.OS.(interface{ CanRender(Printer, Plan) bool }); ok && !check.CanRender(d, p) {
+			return d, "settings"
 		}
 		return d, "ready"
 	}
@@ -326,7 +343,7 @@ func main() {
 	os.Unsetenv("PNP_STATION_TOKEN")
 	url := "http://" + s.Host + "/#" + s.Key
 	server := http.Server{Handler: s.handler(), ReadHeaderTimeout: 6 * time.Second, ReadTimeout: 45 * time.Second, IdleTimeout: 45 * time.Second, MaxHeaderBytes: 16384}
-	fmt.Println("PayNPrint  |  Windows print station  |  2.0 pilot")
+	fmt.Println("PayNPrint  |  Windows print station  |  2.1 pilot")
 	fmt.Println("Phone access starts off. Keep this window open. Press Ctrl+C to exit when the printer is idle.")
 	fmt.Println("If the browser does not open, paste this private address into Edge on this computer:")
 	fmt.Println(url)
