@@ -151,6 +151,9 @@ function show(s){
   const link=el('a','/'+s.slug);link.href='/'+s.slug;link.target='_blank';link.rel='noopener noreferrer';
   view.replaceChildren(btn(t('← All shops','← అన్ని షాపులు'),()=>{notice();dashboard();}),
     el('div',[el('h1',s.name),btn(t('Refresh','రిఫ్రెష్'),()=>run(()=>open(s.id)))],'row'),
+    el('p',[t('Printer agent','ప్రింటర్ ఏజెంట్')+' · '+(s.agent?.state||'—')+' · '+(s.agent?.seen?stamp(s.agent.seen)+' IST':'—')+
+      '   /   '+t('Online orders','ఆన్‌లైన్ ఆర్డర్లు')+' · '+(s.accepting===false?t('paused','పాజ్'):s.requireAgent?t('printer ready only','ప్రింటర్ సిద్ధంగా ఉన్నప్పుడే'):t('open','అనుమతి ఉంది'))+
+      (s.duplexRate?' · '+money(s.duplexRate)+t(' per duplex sheet',' రెండు వైపుల షీట్‌కు'):'')]),
     el('div',[s.id+' · '+status(state(s))+' · ',s.slug?link:t('No public link','లింక్ లేదు')]),
     summary([[t('Orders','ఆర్డర్లు'),s.count],[t('Picked up','తీసుకున్నారు'),s.done],[t('Received','వసూలు'),money(s.received)],[t('Refunds','తిరిగి ఇచ్చినవి'),money(s.refunded)]]),
     el('section',[el('h2',t('Shop settings','షాపు సెట్టింగులు')),form],'card'),

@@ -7,11 +7,11 @@ import { monitorLabels, canInspect, paintMonitor, checkSheets } from './monitor.
 import { releaseLabels } from './release-labels.mjs';
 import { counterLabels } from './counter-labels.mjs';
 import { labels } from './labels.mjs';
-import { lineQuote } from './pricing.mjs';
+import { lineQuote, shopQuote } from './pricing.mjs';
 import * as pdfjs from './pdf.mjs';
 const $ = (id) => document.getElementById(id);
 
-// Public, browser-only version of the v2.2 exercise. No station connection.
+// Public, browser-only version of the v2.3 exercise. No station connection.
 const asset = (path) => new URL(path, import.meta.url).href;
 pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
 Object.assign(labels, pageLabels, inboxLabels, transferLabels, counterLabels, releaseLabels, monitorLabels, paymentLabels, {
@@ -70,7 +70,7 @@ const outlet=slug&&slug!=='demo' ? await (await import('./shop-order.mjs')).outl
 if(outlet)labels.passWarning=['Pickup code only · Check order status separately','పికప్ పిన్ మాత్రమే · ఆర్డర్ స్థితి విడిగా చూడండి'];
 const pricedMedia =()=>outlet?'A4':normalMedia();
 const normalMedia = () => ['A4','Letter','Legal'].includes($('media').value)?$('media').value:'A4';
-const quote = () => lineQuote(pages, copies, pricedMedia(), duplex ? 'double' : 'single',outlet?{A4:outlet.rate}:undefined);
+const quote = () => outlet?shopQuote(pages,copies,duplex?'double':'single',outlet):lineQuote(pages,copies,pricedMedia(),duplex?'double':'single');
 const editorTools = {
   t,
   hidden: false,
@@ -118,6 +118,7 @@ function update() {
   pageTools.update();
   for (const id of ['choose', 'sample', 'duplexFixture', 'single', 'double', 'clear'])
     $(id).disabled = busy;
+  if(outlet&&!outlet.duplex){$('double').disabled=true;$('duplexFixture').hidden=true;}
   $('minus').disabled = busy || copies === 1 || !pages;
   $('plus').disabled = busy || copies >= 3 || !pages || pages * (copies + 1) > 10;
   $('copies').textContent = copies;

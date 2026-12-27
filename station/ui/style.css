@@ -1363,3 +1363,10 @@ html[lang='te'] p {
 #sendPanel input[readonly],#tracking input{width:100%;font:inherit;padding:8px}
 .outlet .heading h1{overflow-wrap:anywhere}
 @media print{#tracking,#sendPanel{display:none!important}}
+#outletBrand{padding:14px 20px;border-radius:14px;color:white;background:#1744a6;margin-bottom:17px;font-weight:700;overflow-wrap:anywhere}
+#outletBrand[data-theme=teal]{background:#00675d}
+#outletBrand[data-theme=plum]{background:#693772}
+#outletBrand[data-theme=rust]{background:#9a3720}
+.outlet main:has(#outletBrand[data-theme=teal]) #makePass{background:#00675d}
+.outlet main:has(#outletBrand[data-theme=plum]) #makePass{background:#693772}
+.outlet main:has(#outletBrand[data-theme=rust]) #makePass{background:#9a3720}

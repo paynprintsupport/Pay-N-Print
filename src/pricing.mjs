@@ -15,3 +15,13 @@ export function lineQuote(pages, copies, paper, sides, rates=RATES) {
 export function canTransition(from,to) {
   return ({RECEIVED:['ACCEPTED','CANCELLED'],ACCEPTED:['READY','CANCELLED'],READY:['COLLECTED','CANCELLED'],COLLECTED:[],CANCELLED:[]}[from]||[]).includes(to);
 }
+
+// Optional shop duplex tariff is per physical sheet, including the final odd page of each copy.
+export function shopQuote(pages,copies,sides,shop){
+  const q=lineQuote(pages,copies,'A4',sides,{A4:shop.rate??200});
+  if(sides==='double'&&shop.duplexRate){
+    if(!Number.isInteger(shop.duplexRate)||shop.duplexRate<50||shop.duplexRate>20000)throw Error('Invalid duplex tariff');
+    q.amount=q.sheets*shop.duplexRate;
+  }
+  return q;
+}

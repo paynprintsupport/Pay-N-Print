@@ -105,3 +105,7 @@ dialog h2{margin:0}
 #jobs article .row button{font-size:13px;padding:8px 12px}
 #jobs article .row{max-width:285px}
 @media(max-width:840px){#settings{grid-template-columns:1fr}#jobs article .row{max-width:100%}#account{padding:16px}}
+#agentInfo{color:#244679;font-size:14px;margin:8px 0 0}
+#settings{grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr))}
+#settings .muted{grid-column:1/-1;margin:0}
+#settings button{width:fit-content}

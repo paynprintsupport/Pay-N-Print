@@ -1,5 +1,5 @@
 import { passLabels, passImage } from './pass.mjs';
-import { lineQuote } from './pricing.mjs';
+import { lineQuote,shopQuote } from './pricing.mjs';
 import { packJob, unpackJob } from './portable.mjs';
 
 export const transferLabels = {
@@ -9,8 +9,8 @@ export const transferLabels = {
   transferTitle: ['Take this job to Windows', 'Windowsలో ఈ పనిని తెరవండి'],
   transferWait: ['Preparing the file…', 'ఫైల్ సిద్ధమవుతోంది…'],
   transferSteps: [
-    'Keep the code separately. On the PC, choose Open .pnp file in PayNPrint Station 2.2 and enter this code.',
-    'కోడ్‌ను వేరుగా ఉంచండి. PCలో PayNPrint Station 2.2 తెరిచి .pnp ఫైల్ ఎంచుకుని ఈ కోడ్ ఇవ్వండి.',
+    'Keep the code separately. On the PC, choose Open .pnp file in PayNPrint Station 2.3 and enter this code.',
+    'కోడ్‌ను వేరుగా ఉంచండి. PCలో PayNPrint Station 2.3 తెరిచి .pnp ఫైల్ ఎంచుకుని ఈ కోడ్ ఇవ్వండి.',
   ],
   transferPrivacy: [
     'Anyone with both can view the pages. Closing this window clears the code. No payment or print is authorized.',
@@ -51,7 +51,7 @@ export function transferPanel({ t, canUse, read, apply, hidden, admit, outlet })
   const passButton = $('makePass'), card = $('passSave'), confirm = $('passImport');
   let prepared = null, cardURL = '';
   function details(job) {
-    const q = lineQuote(job.pages, job.copies, 'A4', job.duplex ? 'double' : 'single',outlet?{A4:outlet.rate}:undefined);
+    const q = outlet?shopQuote(job.pages,job.copies,job.duplex?'double':'single',outlet):lineQuote(job.pages,job.copies,'A4',job.duplex?'double':'single');
     const plan = 'A4 · ' + job.pages + ' × ' + job.copies + ' · ' + t(job.duplex ? 'two' : 'one');
     const price = t('sheets') + ' · ' + q.sheets + '   /   ' + t('estimate') + ' ₹' + q.amount / 100;
     return {plan, price};

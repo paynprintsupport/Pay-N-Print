@@ -1,6 +1,6 @@
 import {createHash, randomBytes, scrypt, timingSafeEqual} from 'node:crypto';
 import {promisify} from 'node:util';
-import {lineQuote} from '../src/pricing.mjs';
+import {shopQuote} from '../src/pricing.mjs';
 
 const derive = promisify(scrypt);
 const idPattern = /^[A-F0-9]{12}$/;
@@ -19,7 +19,8 @@ const active = j=>!['cancelled','collected'].includes(j.status);
 const paid = j=>['cash','upi'].includes(j.receipt);
 const safeJob = ({ref,pages,copies,sides,sheets,amount,created,updated,status,receipt='unpaid',source='counter',fileUntil=0})=>
   ({ref,pages,copies,sides,sheets,amount,created,updated,status,receipt,source,fileUntil});
-const account = r=>({id:r.id,name:r.name,revision:r.revision,created:r.created,slug:r.slug||'',rate:r.rate??200,
+const account = r=>({id:r.id,name:r.name,revision:r.revision,created:r.created,slug:r.slug||'',rate:r.rate??200,duplexRate:r.duplexRate||0,
+  tagline:r.tagline||'',theme:r.theme||'blue',accepting:r.accepting!==false,requireAgent:!!r.requireAgent,
   paused:!!r.paused,plan:r.plan||'Pilot',expiry:r.expiry||'',fee:r.fee||0});
 const visible = r=>({...account(r),jobs:r.jobs.map(safeJob)});
 const summary = r=>({...account(r),count:r.jobs.length,open:r.jobs.filter(active).length,
@@ -103,7 +104,7 @@ async function owner(store,now,b,cookie,setup){
     shop.history=[{time:now,before,after:account(shop)},...(shop.history||[])].slice(0,50);
     await store.write(shop,item.tag);
   }else if(b.action!=='adminDetail')fail('details');
-  return {data:{...summary(shop),jobs:shop.jobs.map(safeJob),history:shop.history||[]}};
+  return {data:{...summary(shop),agent:await availability(store,shop,now),jobs:shop.jobs.map(safeJob),history:shop.history||[]}};
 }
 
 const ticket = (shop, secret, now) => {
@@ -115,18 +116,48 @@ const transitions = {
 };
 const checkID = value => typeof value==='string' && idPattern.test(value);
 
+async function availability(store,shop,now){
+  const idle={state:'disconnected',duplex:false,seen:0};
+  if(!shop.device?.agent||shop.device.until<=now||closed(shop,now))return idle;
+  const r=(await store.read('_pulse_'+shop.id).catch(()=>null))?.record;
+  if(!r||r.key!==shop.device.key)return idle;
+  const fresh=now-r.time<150000&&now>=r.time;
+  return {state:fresh?r.state:'stale',duplex:fresh&&r.duplex,seen:r.time};
+}
+async function mayOrder(store,shop,now){
+  if(closed(shop,now)||shop.accepting===false)return {open:false,duplex:false};
+  if(!shop.requireAgent)return {open:true,duplex:true};
+  const a=await availability(store,shop,now);
+  return {open:a.state==='ready',duplex:a.duplex};
+}
 // All reads outside the active account use a separate, scoped credential.
 export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_SETUP_SHA256) {
   return async (body, cookie='')=>{
     const now=clock();
     const {action} = body;
     if(action.startsWith('admin'))return owner(store,now,body,cookie,setup);
-    if(action==='stationJobs'){
+    if(['stationJobs','stationPulse','stationFile'].includes(action)){
       const [id,code,...extra]=String(body.link).split('.');
       if(!checkID(id)||!tokenOK(code)||extra.length)fail('expired',401);
       const shop=(await store.read(id))?.record;
       if(!shop?.device||closed(shop,now)||shop.device.until<=now||shop.device.key!==hash(code))fail('expired',401);
-      return {data:{name:shop.name,until:shop.device.until,jobs:shop.jobs.filter(active).map(safeJob)}};
+      let state='manual',duplex=false;
+      if(action!=='stationJobs'){
+        if(!shop.device.agent)fail('expired',401);
+        if(action==='stationFile'){
+          const j=shop.jobs.find(j=>j.ref===body.ref);
+          if(!j?.fileKey||j.status!=='waiting'||j.fileUntil<=now)fail('unknown',404);
+          return {data:{file:await store.file(shop.id,j.fileKey)}};
+        }
+        state=body.state;
+        if(!['ready','offline','busy','attention','stopped'].includes(state)||typeof body.duplex!=='boolean')fail('details');
+        duplex=state==='ready'&&body.duplex;
+        const pulseId='_pulse_'+id;
+        const old=await store.read(pulseId);
+        if(old?.record.key===shop.device.key&&old.record.time>now)fail('changed',409);
+        await store.write({id:pulseId,state,duplex,time:now,key:shop.device.key},old?.tag);
+      }
+      return {data:{name:shop.name,until:shop.device.until,state,duplex,jobs:shop.jobs.filter(active).map(safeJob)}};
     }
     if(['profile','order','track','cancel'].includes(action)){
       if(!slugOK(body.slug))fail('unknown',404);
@@ -134,13 +165,15 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
       const item=checkID(alias?.shop)?await store.read(alias.shop):null;
       const shop=item?.record;
       if(!shop||shop.slug!==body.slug)fail('unknown',404);
-      if(action==='profile')return {data:{name:shop.name,slug:shop.slug,rate:shop.rate??200,open:!closed(shop,now)}};
+      if(action==='profile')return {data:{name:shop.name,slug:shop.slug,rate:shop.rate??200,
+        duplexRate:shop.duplexRate||0,theme:shop.theme||'blue',tagline:shop.tagline||'',...await mayOrder(store,shop,now)}};
       if(!tokenOK(body.token)||typeof body.ref!=='string'||!/^PN-[A-F0-9]{12}$/.test(body.ref))fail('details');
       let job=shop.jobs.find(j=>j.ref===body.ref);
       const tracking=hash(body.token);
       if(action==='order'&&!job){
-        if(closed(shop,now))fail('paused',403);
-        if(body.rate!==(shop.rate??200))fail('changed',409);
+        const permission=await mayOrder(store,shop,now);
+        if(!permission.open||body.sides==='double'&&!permission.duplex)fail('paused',403);
+        if(body.rate!==(shop.rate??200)||body.sides==='double'&&(body.duplexRate||0)!==(shop.duplexRate||0))fail('changed',409);
         if(body.copies>3||body.pages*body.copies>10)fail('details');
         if(shop.jobs.filter(j=>j.source==='online'&&active(j)).length>=100)fail('full',409);
         job=addJob(shop,body,now);
@@ -173,7 +206,7 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
       const shop={id,name,salt,verifier,sessions:[],jobs:[],revision:1,fails:0,locked:0,created:now};
       const session=ticket(shop,fresh(32),now);
       await store.write(shop);
-      return {data:visible(shop),session};
+      return {data:{...visible(shop),agent:await availability(store,shop,now)},session};
     }
     if(action==='login'){
       const id=typeof body.id==='string'?body.id.trim().toUpperCase():'';
@@ -194,7 +227,7 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
       shop.locked=0;
       const session=ticket(shop,fresh(32),now);
       await store.write(shop,found.tag);
-      return {data:visible(shop),session};
+      return {data:{...visible(shop),agent:await availability(store,shop,now)},session};
     }
     const [id,secret,extra]=cookie.split('.');
     if(!checkID(id)||!secret||!/^[A-F0-9]{64}$/.test(secret)||extra!==undefined)fail('expired',401);
@@ -204,7 +237,7 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
     if(!shop || shop.id!==id || !shop.sessions.some(s=>s.until>now&&s.key===digest))fail('expired',401);
     if(closed(shop,now))fail('expired',401);
     if(body.id!==undefined&&body.id!==id)fail('changed',409);
-    if(action==='list')return {data:visible(shop)};
+    if(action==='list')return {data:{...visible(shop),agent:await availability(store,shop,now)}};
     if(body.id!==id)fail('changed',409);
     if(action==='logout'){
       shop.sessions=shop.sessions.filter(s=>s.key!==digest&&s.until>now);
@@ -215,7 +248,11 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
     if(action==='add'){
       addJob(shop,body,now);
     }else if(action==='publish'){
-      const {slug,rate}=body;
+      const {slug,rate,duplexRate=shop.duplexRate||0,tagline=shop.tagline||'',theme=shop.theme||'blue',
+        accepting=shop.accepting!==false,requireAgent=!!shop.requireAgent}=body;
+      if(duplexRate!==0&&!rateOK(duplexRate)||typeof tagline!=='string'||tagline.length>90||
+        /[<>\x00-\x1f\x7f]/.test(tagline)||!['blue','teal','plum','rust'].includes(theme)||
+        typeof accepting!=='boolean'||typeof requireAgent!=='boolean')fail('details');
       if(!rateOK(rate)||!slugOK(slug)||shop.slug&&shop.slug!==slug)fail('details');
       if(!shop.slug){
         const id='_url_'+slug;
@@ -224,13 +261,13 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
         if(!alias)await store.write({id,shop:shop.id});
         shop.slug=slug;
       }
-      shop.rate=rate;
+      Object.assign(shop,{rate,duplexRate,tagline:tagline.trim(),theme,accepting,requireAgent});
     }else if(action==='pair'||action==='unpair'){
       const code=fresh(32);
-      shop.device=action==='pair'?{key:hash(code),until:now+8*3600000}:null;
+      shop.device=action==='pair'?{key:hash(code),until:now+8*3600000,agent:body.agent===true}:null;
       shop.revision++;
       await store.write(shop,found.tag);
-      return {data:{...visible(shop),link:shop.device?shop.id+'.'+code:''}};
+      return {data:{...visible(shop),agent:await availability(store,shop,now),link:shop.device?shop.id+'.'+code:''}};
     }else if(action==='download'){
       const j=shop.jobs.find(j=>j.ref===body.ref);
       if(!j?.fileKey||!active(j)||j.fileUntil<=now)fail('unknown',404);
@@ -247,14 +284,14 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
     }else fail('details');
     shop.revision++;
     await store.write(shop,found.tag);
-    return {data:visible(shop)};
+    return {data:{...visible(shop),agent:await availability(store,shop,now)}};
   };
 }
 
 function addJob(shop,body,now){
   const {pages,copies,sides}=body;
   let q;
-  try {q=lineQuote(pages,copies,'A4',sides,{A4:shop.rate??200});}catch{fail('details');}
+  try {q=shopQuote(pages,copies,sides,shop);}catch{fail('details');}
   const ref=body.ref||'PN-'+fresh(6);
   if(typeof ref!=='string'||!/^PN-[A-F0-9]{12}$/.test(ref))fail('details');
   if(shop.jobs.some(job=>job.ref===ref))fail('duplicate',409);

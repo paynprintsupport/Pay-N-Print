@@ -54,12 +54,18 @@
     <section id="stats"></section>
     <div class="card" id="account">
       <div class="row"><b id="planInfo"></b><button id="csv" data-i="csv"></button></div>
+      <p id="agentInfo" role="status"></p>
       <details id="publish">
         <summary data-i="publish"></summary>
         <p class="muted" data-i="publicNote"></p>
         <form id="settings">
           <label><span data-i="slug"></span><input required id="slug" minlength="3" maxlength="32" pattern="[a-z][a-z0-9\-]{1,30}[a-z0-9]" placeholder="srisailam-print" autocapitalize="off"></label>
           <label><span data-i="rate"></span><input id="rate" type="number" min="0.50" step="0.01" max="200" required></label>
+          <label><span data-i="duplexRate"></span><input id="duplexRate" type="number" min="0.50" step="0.01" max="200"></label>
+          <label><span data-i="tagline"></span><input id="tagline" maxlength="90"></label>
+          <label><span data-i="theme"></span><select id="theme"><option value="blue" data-i="blue"></option><option value="teal" data-i="teal"></option><option value="plum" data-i="plum"></option><option value="rust" data-i="rust"></option></select></label>
+          <label><span data-i="availability"></span><select id="availability"><option value="open" data-i="open"></option><option value="auto" data-i="auto"></option><option value="stop" data-i="stop"></option></select></label>
+          <p class="muted" data-i="rules"></p>
           <button data-i="publishSave" class="primary"></button>
         </form>
         <div id="publicLink" hidden>
@@ -69,7 +75,7 @@
       </details>
       <details><summary data-i="connect"></summary>
         <p class="muted" data-i="pairHint"></p>
-        <div class="row"><button id="pair" data-i="pair"></button><button id="unpair" data-i="unpair"></button></div>
+        <div class="row"><button id="pairAgent" class="primary" data-i="pairAgent"></button><button id="pair" data-i="pair"></button><button id="unpair" data-i="unpair"></button></div>
         <input id="link" readonly hidden aria-label="Station key">
         <button id="copyKey" hidden data-i="copyKey"></button>
       </details>

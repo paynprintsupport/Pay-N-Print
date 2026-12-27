@@ -12,7 +12,7 @@ export async function outlet(slug,isTelugu){
     return data;
   };
   const section=node('section');section.className='card';section.id='tracking';section.hidden=true;
-  $('editor').before(section);
+  const brand=node('div');brand.id='outletBrand';$('editor').before(brand,section);
   const container=node('section');container.id='sendPanel';$('passTicket').after(container);
   document.documentElement.classList.add('outlet');
   $('editor').hidden=true;
@@ -54,6 +54,12 @@ export async function outlet(slug,isTelugu){
     }
   }
   function paint(){
+    if(shop){
+      brand.dataset.theme=shop.theme;
+      brand.textContent=(shop.tagline?shop.tagline+'  ·  ':'')+(shop.duplex&&shop.duplexRate?
+        t('Duplex per sheet ₹','రెండు వైపుల షీట్ ధర ₹')+shop.duplexRate/100:shop.open&&!shop.duplex?t('Single-sided only','ఒక వైపు మాత్రమే'):'');
+      brand.hidden=!brand.textContent;
+    }else brand.hidden=true;
     $('mode').textContent=t('Shop order · Pilot','షాపు ఆర్డర్ · ప్రయోగ దశ');
     $('privacy').textContent=t('Use sample documents only. No automatic payment or printing.','నమూనా ఫైళ్లనే వాడండి. ఆటోమేటిక్ చెల్లింపు, ప్రింటింగ్ లేవు.');
     document.querySelector('h1').textContent=shop?.name||t('Shop unavailable','షాపు అందుబాటులో లేదు');
@@ -79,6 +85,7 @@ export async function outlet(slug,isTelugu){
       $('portableDialog').addEventListener('cancel',stop);
       try{
         const fields={token,ref,rate:shop.rate,pages:plan.pages,copies:plan.copies,sides:plan.duplex?'double':'single'};
+        if(plan.duplex&&shop.duplexRate)fields.duplexRate=shop.duplexRate;
         if(opt.checked)fields.file=await new Promise((resolve,reject)=>{
           const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file);
         });
@@ -98,5 +105,5 @@ export async function outlet(slug,isTelugu){
   try{shop=await send('profile');}catch{}
   if(tracking)await check('track');
   paint();
-  return {paint,pass,rate:shop?.rate??200};
+  return {paint,pass,rate:shop?.rate??200,duplexRate:shop?.duplexRate||0,duplex:!!shop?.duplex};
 }

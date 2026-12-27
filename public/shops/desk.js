@@ -2,7 +2,19 @@ import {unpackJob} from '/demo/portable.mjs';
 
 import qrcode from '/demo/qrcode.mjs';
 import {save,ordersCSV} from './report.js';
+import {shopQuote} from '/demo/pricing.mjs';
 const messages = {
+  tagline:['Tagline for customers','షాపు పరిచయం'],theme:['Shop colour','షాపు పేజీ రంగు'],
+  blue:['Blue','నీలం'],teal:['Teal','ఆకుపచ్చ'],plum:['Plum','ఊదా'],rust:['Rust','ఎరుపు'],
+  duplexRate:['Duplex per sheet ₹ (optional)','రెండు వైపులైతే షీట్ ధర ₹ (ఐచ్ఛికం)'],
+  availability:['Online orders','ఆన్‌లైన్ ఆర్డర్లు'],open:['Accept orders','ఆర్డర్లు తీసుకోండి'],
+  auto:['Only when printer is ready','ప్రింటర్ సిద్ధంగా ఉన్నప్పుడే'],stop:['Pause new orders','కొత్త ఆర్డర్లు ఆపండి'],
+  rules:['Blank duplex rate uses the per-side price. Otherwise each duplex sheet, including an odd last page, uses the sheet price. Printer-ready mode needs a live agent signal every 150 seconds.','షీట్ ధర ఖాళీగా ఉంచితే ఒక్కో వైపు ధర వర్తిస్తుంది. ఇస్తే రెండు వైపుల ఆర్డర్‌లో చివరి బేసి పేజీకి కూడా షీట్ ధరే. ప్రింటర్ మోడ్‌లో 150 సెకన్లలోపు ఏజెంట్ నుంచి సమాచారం రావాలి.'],
+  signal:['Printer agent','ప్రింటర్ ఏజెంట్'],manualMode:['Manual','మాన్యువల్'],
+  disconnected:['Disconnected','కనెక్షన్ లేదు'],busy:['Printer busy','ప్రింటర్ బిజీ'],attention:['Check printer','ప్రింటర్ చూడండి'],
+  offline:['Offline','ఆఫ్‌లైన్'],stale:['Signal lost','సిగ్నల్ లేదు'],stopped:['Stopped','ఆగింది'],
+  pairAgent:['Create agent key','ఏజెంట్ కీ తయారు చేయండి'],rekey:['Replace the previous key? The existing station will disconnect.','పాత కీ రద్దు చేసి కొత్తది ఇవ్వాలా? ఇప్పటికే ఉన్న స్టేషన్ డిస్‌కనెక్ట్ అవుతుంది.'],
+
   admin:['Admin','అడ్మిన్'],csv:['Orders CSV ↓','ఆర్డర్లు CSV ↓'],
   publish:['Shop link, QR and pricing','షాపు లింక్, QR, ధరలు'],
   publicNote:['Publishing makes your name and price public and lets customers send sample orders. Choose a permanent link with 3–32 lowercase letters, digits or hyphens. Start with a letter.','లింక్ ఇచ్చాక మీ షాపు పేరు, ధర అందరికీ కనిపిస్తాయి. నమూనా ఆర్డర్లు అందుతాయి. చిన్న ఆంగ్ల అక్షరంతో మొదలయ్యే 3–32 అక్షరాలు, అంకెలు లేదా హైఫన్ వాడండి. లింక్ శాశ్వతం.'],
@@ -16,8 +28,8 @@ const messages = {
   online:['Online','ఆన్‌లైన్'],download:['Save .pnp ↓','.pnp డౌన్‌లోడ్ ↓'],
   unknown:['This file is unavailable. Ask the customer for their .pnp.','ఫైల్ అందుబాటులో లేదు. కస్టమర్ నుంచి .pnp తీసుకోండి.'],
   connect:['Connect Windows Station','Windows స్టేషన్ కనెక్ట్ చేయండి'],
-  pairHint:['Paste this private key only into your Windows Station. It grants read-only access to open order details for 8 hours. Generating a new key revokes the old one.','ఈ రహస్య కీని మీ Windows స్టేషన్‌లో మాత్రమే ఇవ్వండి. 8 గంటలు పెండింగ్ ఆర్డర్ల వివరాలు చూడవచ్చు. కొత్త కీతో పాతది ఆగుతుంది.'],
-  pair:['Create station key','స్టేషన్ కీ తయారు చేయండి'],unpair:['Revoke key','కీ రద్దు'],copyKey:['Copy private key','కీ కాపీ'],
+  pairHint:['Agent key allows the Windows operator to report printer readiness, view the queue and open encrypted waiting files with the customer’s separate code. A view-only key lists orders. Either key lasts 8 hours and replaces the previous key. Keep it private.','ఏజెంట్ కీతో Windows ఆపరేటర్ ప్రింటర్ స్థితి పంపవచ్చు, క్యూ చూడవచ్చు, కస్టమర్ ఇచ్చే కోడ్‌తో వేచి ఉన్న ఫైల్ తెరవవచ్చు. వీక్షణ కీతో క్యూ మాత్రమే చూడవచ్చు. కొత్త కీ ఇస్తే పాతది రద్దవుతుంది. కీ 8 గంటలు పనిచేస్తుంది. రహస్యంగా ఉంచండి.'],
+  pair:['View-only key','వీక్షణ కీ'],unpair:['Revoke key','కీ రద్దు'],copyKey:['Copy private key','కీ కాపీ'],
 
   byFile:['Files','ఫైళ్లు'],count:['Count pages','పేజీలు లెక్కించండి'],
   formats:['PDF, photos, Word, Excel, PowerPoint, TXT or CSV. Up to 10 files, 10 MB total. Pages are counted on this device.','PDF, ఫొటోలు, Word, Excel, PowerPoint, TXT లేదా CSV. 10 ఫైళ్లు, మొత్తం 10 MB వరకు. మీ పరికరంలోనే పేజీలు లెక్కిస్తాం.'],
@@ -109,6 +121,12 @@ function render(){
   write('planInfo',shop.plan+' · '+(shop.expiry?shop.expiry+' IST · ':'')+money(shop.fee)+'   /   A4 '+money(shop.rate));
   $('slug').value=shop.slug;$('slug').readOnly=!!shop.slug;
   $('rate').value=shop.rate/100;
+  $('duplexRate').value=shop.duplexRate?shop.duplexRate/100:'';
+  $('tagline').value=shop.tagline||'';$('theme').value=shop.theme||'blue';
+  const orderMode=shop.accepting===false?'stop':shop.requireAgent?'auto':'open';
+  $('availability').value=orderMode;
+  write('agentInfo',t('availability')+' · '+t(orderMode)+'   /   '+t('signal')+' · '+
+    (shop.agent?t(shop.agent.state)+(shop.agent.seen?' · '+stamp.format(shop.agent.seen)+' IST':''):t('refresh')));
   $('publicLink').hidden=!shop.slug;
   if(shop.slug){
     const url=location.origin+'/'+shop.slug;
@@ -248,7 +266,7 @@ $('out').onclick=()=>request('logout');
 function quote(){
   const p=Number($('pages').value),c=Number($('copies').value);
   const n=Math.ceil(p/($('sides').value==='double'?2:1))*c;
-  write('quote',p*c>20000?t('details'):t('sheets')+' '+n+' · '+t('estimate')+' '+money(p*c*shop.rate));
+  write('quote',p*c>20000?t('details'):t('sheets')+' '+n+' · '+t('estimate')+' '+money((Number.isInteger(p)&&p>0&&p<=1000&&Number.isInteger(c)&&c>0&&c<=500)?shopQuote(p,c,$('sides').value,shop).amount:0));
 }
 let localFile=null,stopPreview=()=>{};
 function clearDocuments(){
@@ -346,8 +364,11 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 $('csv').onclick=()=>ordersCSV(shop);
 $('settings').onsubmit=e=>{
   e.preventDefault();
-  request('publish',{slug:$('slug').value.trim(),rate:Math.round(Number($('rate').value)*100)});
+  request('publish',{slug:$('slug').value.trim(),rate:Math.round(Number($('rate').value)*100),
+    duplexRate:Math.round(Number($('duplexRate').value)*100),tagline:$('tagline').value,theme:$('theme').value,
+    accepting:$('availability').value!=='stop',requireAgent:$('availability').value==='auto'});
 };
+$('pairAgent').onclick=()=>{if(confirm(t('rekey')))request('pair',{agent:true});};
 $('pair').onclick=()=>request('pair');
 $('unpair').onclick=()=>request('unpair');
 $('copyKey').onclick=async()=>{

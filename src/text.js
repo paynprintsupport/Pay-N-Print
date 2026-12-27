@@ -16,7 +16,7 @@ export const words={
  prepareRetry:['కొత్త ట్యాబ్‌కు అనుమతించండి లేదా ప్రింట్ టూల్‌లో ఫైళ్లు ఎంచుకోండి.','Allow a new tab or select your files in the print tool.'],
  demo:['ప్రింట్ టూల్','Print tool'],
  demoTitle:['కౌంటర్ పికప్ పాస్','Need a pickup pass?'],
- demoBody:['ఫైళ్లు ఎంచుకుని పికప్ పాస్ తయారు చేయండి. .pnp ఫైల్‌ను స్టేషన్ 2.2 సిబ్బందికి మీరే ఇవ్వాలి. చెల్లింపు జరగదు.','Choose files and select Create pickup pass. Give the .pnp file to a Station 2.2 operator yourself. No payment is taken.'],
+ demoBody:['ఫైళ్లు ఎంచుకుని పికప్ పాస్ తయారు చేయండి. .pnp ఫైల్‌ను స్టేషన్ 2.3 సిబ్బందికి మీరే ఇవ్వాలి. చెల్లింపు జరగదు.','Choose files and select Create pickup pass. Give the .pnp file to a Station 2.3 operator yourself. No payment is taken.'],
  demoStart:['ప్రింట్ టూల్ తెరవండి','Open print tool'],
  rates:['ధరలు','Rates'], saved:['సేవ్ చేసినవి','Saved'], tool:['ప్రింట్ కాలిక్యులేటర్','Print calculator'],
  headline:['ప్రింట్ ఖర్చు','Know the cost'],headline2:['ముందే తెలుసుకోండి','before you print.'],
