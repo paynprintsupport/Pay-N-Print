@@ -34,14 +34,29 @@ type Printer struct {
 	Driver string `json:"driver"`
 	Status string `json:"status"`
 	Duplex bool   `json:"duplex"`
+	Color  bool   `json:"color,omitempty"`
 }
 type Plan struct {
 	ID     string `json:"printer"`
 	Pages  int    `json:"pages"`
 	Copies int    `json:"copies"`
 	Duplex bool   `json:"duplex"`
+	Color  bool   `json:"color,omitempty"`
 }
 
+func (p Plan) stride() int {
+	if p.Color {
+		return 3 * pageBytes
+	}
+	return pageBytes
+}
+func (p Plan) byteCount() int { return p.Pages * p.stride() }
+func (p Plan) inkName() string {
+	if p.Color {
+		return "Colour / కలర్"
+	}
+	return "Black and white / నలుపు తెలుపు"
+}
 func (p Plan) sheets() int {
 	if p.Duplex {
 		return (p.Pages + 1) / 2 * p.Copies
@@ -49,7 +64,7 @@ func (p Plan) sheets() int {
 	return p.Pages * p.Copies
 }
 func (p Plan) valid() bool {
-	return len(p.ID) <= 64 && p.Pages >= 1 && p.Pages <= maxPages && p.Copies >= 1 && p.Copies <= 3 && p.Pages*p.Copies <= maxPages
+	return (!p.Color || p.Pages <= 6) && len(p.ID) <= 64 && p.Pages >= 1 && p.Pages <= maxPages && p.Copies >= 1 && p.Copies <= 3 && p.Pages*p.Copies <= maxPages
 }
 
 type System interface {
@@ -140,6 +155,9 @@ func (s *Station) check(p Plan) (Printer, string) {
 		if d.Status != "ready" {
 			return d, d.Status
 		}
+		if p.Color && !d.Color {
+			return d, "noColor"
+		}
 		if p.Duplex && !d.Duplex {
 			return d, "simplex"
 		}
@@ -211,11 +229,11 @@ func (s *Station) api(w http.ResponseWriter, r *http.Request) {
 	}
 	meta, err := base64.StdEncoding.DecodeString(r.Header.Get("X-PayNPrint-Plan"))
 	var p Plan
-	if err != nil || len(meta) > 300 || json.Unmarshal(meta, &p) != nil || !p.valid() || r.Header.Get("Content-Type") != "application/octet-stream" || r.ContentLength != int64(p.Pages*pageBytes) {
+	if err != nil || len(meta) > 300 || json.Unmarshal(meta, &p) != nil || !p.valid() || r.Header.Get("Content-Type") != "application/octet-stream" || r.ContentLength != int64(p.byteCount()) {
 		fail(w, 400, "invalid")
 		return
 	}
-	data := make([]byte, p.Pages*pageBytes)
+	data := make([]byte, p.byteCount())
 	defer clear(data)
 	if _, err := io.ReadFull(r.Body, data); err != nil {
 		fail(w, 400, "invalid")
@@ -365,7 +383,7 @@ func main() {
 	os.Unsetenv("PNP_STATION_TOKEN")
 	url := "http://" + s.Host + "/#" + s.Key
 	server := http.Server{Handler: s.handler(), ReadHeaderTimeout: 6 * time.Second, ReadTimeout: 45 * time.Second, IdleTimeout: 45 * time.Second, MaxHeaderBytes: 16384}
-	fmt.Println("PayNPrint  |  Windows print station  |  2.4 pilot")
+	fmt.Println("PayNPrint  |  Windows print station  |  2.5 pilot")
 	fmt.Println("Phone access starts off. Keep this window open. Press Ctrl+C to exit when the printer is idle.")
 	fmt.Println("If the browser does not open, paste this private address into Edge on this computer:")
 	fmt.Println(url)

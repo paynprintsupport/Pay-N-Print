@@ -39,12 +39,16 @@ func validMode(buf []byte) bool {
 	return n >= 100 && n+int(le.Uint16(buf[70:])) <= len(buf)
 }
 
-func prepareMode(buf []byte, twoSided bool) bool {
+func prepareMode(buf []byte, twoSided bool) bool { return requestMode(buf, twoSided, false) }
+func requestMode(buf []byte, twoSided, inColor bool) bool {
 	if !validMode(buf) {
 		return false
 	}
 	mask := le.Uint32(buf[72:]) &^ (paperLength | paperWidth | formName)
 	mask |= orientation | paperSize | copies
+	if inColor {
+		mask |= color
+	}
 	if twoSided {
 		mask |= duplex
 	}
@@ -53,7 +57,10 @@ func prepareMode(buf []byte, twoSided bool) bool {
 	le.PutUint16(buf[78:], 9) // DMPAPER_A4
 	le.PutUint16(buf[84:], 100)
 	le.PutUint16(buf[86:], 1) // station collates copies
-	le.PutUint16(buf[92:], 1) // grayscale
+	le.PutUint16(buf[92:], 1) // DMCOLOR_MONOCHROME
+	if inColor {
+		le.PutUint16(buf[92:], 2)
+	} // DMCOLOR_COLOR
 	le.PutUint16(buf[94:], 1)
 	if twoSided {
 		le.PutUint16(buf[94:], 2)
@@ -61,7 +68,8 @@ func prepareMode(buf []byte, twoSided bool) bool {
 	return true
 }
 
-func acceptsMode(buf []byte, twoSided bool) bool {
+func acceptsMode(buf []byte, twoSided bool) bool { return checkMode(buf, twoSided, false) }
+func checkMode(buf []byte, twoSided, inColor bool) bool {
 	if !validMode(buf) {
 		return false
 	}
@@ -78,7 +86,8 @@ func acceptsMode(buf []byte, twoSided bool) bool {
 	}
 	if mask&orientation != 0 && le.Uint16(buf[76:]) != 1 ||
 		mask&copies != 0 && le.Uint16(buf[86:]) != 1 ||
-		mask&color != 0 && le.Uint16(buf[92:]) != 1 ||
+		inColor && (mask&color == 0 || le.Uint16(buf[92:]) != 2) ||
+		!inColor && mask&color != 0 && le.Uint16(buf[92:]) != 1 ||
 		mask&scale != 0 && le.Uint16(buf[84:]) != 100 {
 		return false
 	}
@@ -108,6 +117,17 @@ func fillRGB(dst, src []byte, w, h int) {
 		for x, g := range src[y*w : (y+1)*w] {
 			i := base + 3*x
 			dst[i], dst[i+1], dst[i+2] = g, g, g
+		}
+	}
+}
+
+// Browser pixels are top-down RGB. A positive-height 24-bit Windows DIB
+// stores scan lines bottom-up and channels in blue, green, red order.
+func fillColorDIB(dst, src []byte, w, h int) {
+	for y := 0; y < h; y++ {
+		for x := 0; x < w; x++ {
+			i, j := (y*w+x)*3, ((h-1-y)*w+x)*3
+			dst[j], dst[j+1], dst[j+2] = src[i+2], src[i+1], src[i]
 		}
 	}
 }

@@ -134,7 +134,7 @@ func (s *Station) dispatch(w http.ResponseWriter, r *http.Request) {
 	}
 	slot := o.Release
 	p := slot.plan
-	if !p.valid() || o.Pages != p.Pages || o.Copies != p.Copies || o.Duplex != p.Duplex || len(o.pixels) != p.Pages*pageBytes || sha256.Sum256(o.pixels) != slot.pixels {
+	if !p.valid() || o.Pages != p.Pages || o.Copies != p.Copies || o.Color != p.Color || o.Duplex != p.Duplex || len(o.pixels) != p.byteCount() || sha256.Sum256(o.pixels) != slot.pixels {
 		o.unhold("releaseBlocked")
 		fail(w, 409, "changed")
 		return

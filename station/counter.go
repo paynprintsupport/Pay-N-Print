@@ -17,6 +17,7 @@ import (
 // Counter state is process-local. All accesses use the station lock, including
 // the native dialog and submission. A cancelled job cannot race a print.
 type order struct {
+	Color                bool `json:"color,omitempty"`
 	Protected            bool `json:"protected,omitempty"`
 	Amount               int  `json:"amount,omitempty"`
 	binding              string
@@ -120,15 +121,15 @@ func (s *Station) guestRequest(w http.ResponseWriter, r *http.Request, action, k
 	if action == "add" && o == nil {
 		meta, err := base64.StdEncoding.DecodeString(r.Header.Get("X-PayNPrint-Plan"))
 		var p Plan
-		if err != nil || len(meta) > 300 || json.Unmarshal(meta, &p) != nil || p.ID != "" || !p.valid() || r.ContentLength != int64(p.Pages*pageBytes) || r.Header.Get("Content-Type") != "application/octet-stream" {
+		if err != nil || len(meta) > 300 || json.Unmarshal(meta, &p) != nil || p.ID != "" || !p.valid() || r.ContentLength != int64(p.byteCount()) || r.Header.Get("Content-Type") != "application/octet-stream" {
 			fail(w, 400, "invalid")
 			return
 		}
-		if s.counter.full(p.Pages) {
+		if s.counter.full(p.byteCount()) {
 			fail(w, 409, "full")
 			return
 		}
-		data := make([]byte, p.Pages*pageBytes)
+		data := make([]byte, p.byteCount())
 		if _, err := io.ReadFull(r.Body, data); err != nil {
 			clear(data)
 			fail(w, 400, "invalid")
@@ -141,7 +142,7 @@ func (s *Station) guestRequest(w http.ResponseWriter, r *http.Request, action, k
 			return
 		}
 		s.counter.serial++
-		o = &order{ID: fmt.Sprintf("PN-%04d", s.counter.serial), State: "queued", Pages: p.Pages, Copies: p.Copies, Duplex: p.Duplex, pixels: data, pin: fmt.Sprintf("%06d", num.Int64()), guest: key, expires: s.now().Add(30 * time.Minute)}
+		o = &order{ID: fmt.Sprintf("PN-%04d", s.counter.serial), State: "queued", Pages: p.Pages, Copies: p.Copies, Duplex: p.Duplex, Color: p.Color, pixels: data, pin: fmt.Sprintf("%06d", num.Int64()), guest: key, expires: s.now().Add(30 * time.Minute)}
 		o.Phone = s.phone != nil && same(key, s.phone.key)
 		delete(s.counter.invites, key)
 		s.counter.orders = append(s.counter.orders, o)
@@ -280,5 +281,5 @@ func (s *Station) counterRequest(w http.ResponseWriter, r *http.Request) {
 	reply(w, 200, map[string]any{"order": o, "clock": s.now().UnixMilli()})
 }
 func (o *order) matches(p Plan, data []byte) bool {
-	return o != nil && o.State == "queued" && o.Pages == p.Pages && o.Copies == p.Copies && o.Duplex == p.Duplex && bytes.Equal(o.pixels, data)
+	return o != nil && o.State == "queued" && o.Pages == p.Pages && o.Copies == p.Copies && o.Color == p.Color && o.Duplex == p.Duplex && bytes.Equal(o.pixels, data)
 }

@@ -69,8 +69,12 @@ text('03     Lines and text', 322, 16, true);
 for (let i = 0; i < 4; i++) line(47, 294 - i * 11, 547, 294 - i * 11, 0.35 + i * 0.45);
 text('0123456789     ABCDEFGHIJKLMNOPQRSTUVWXYZ', 228, 11);
 text('Small text should be readable and free of streaks.', 206, 9);
-text('04     Paper output', 149, 16, true);
-text('After checking the sheet, confirm the result in the print station.', 126);
+text('04     Colour check', 168, 16, true);
+const swatches=[[.92,.12,.2],[.12,.67,.28],[.09,.31,.95],[0,.72,.85],[.82,.1,.64],[.98,.8,.03]];
+swatches.forEach(([r,g,b],i)=>{
+  page.drawRectangle({x:47+i*84,y:126,width:79,height:27,color:rgb(r,g,b)});
+  text(['Red','Green','Blue','Cyan','Magenta','Yellow'][i],110,10,false,50+i*84);
+});
 line(47, 88, 548, 88);
 text('PAYNPRINT    /    SRISAILAM', 62, 10, true);
 text('SAMPLE    /    1 OF 1', 62, 10, true, 443);
@@ -102,6 +106,7 @@ for (let i = 1; i <= 3; i++) {
     431,
     15,
   );
+  p.drawRectangle({x:55,y:138,width:480,height:13,color:rgb(...swatches[i-1])});
   label('Check each copy', 55, 320, 19, true);
   for (const [index, line] of [
     'Pages 1 and 2 share the first sheet.',

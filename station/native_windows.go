@@ -87,12 +87,15 @@ func enumerate(flags uintptr) ([]Printer, error) {
 		}
 		seen[name] = true
 		state := statusCode(name, driver, port, v.attrs, v.status, v.jobs)
-		two := false
+		two, inColor := false, false
 		if state == "ready" {
 			value, _, _ := caps.Call(uintptr(unsafe.Pointer(v.name)), uintptr(unsafe.Pointer(v.port)), 7, 0, 0)
 			two = int32(value) == 1
+			const dcColorDevice = 32
+			value, _, _ = caps.Call(uintptr(unsafe.Pointer(v.name)), uintptr(unsafe.Pointer(v.port)), dcColorDevice, 0, 0)
+			inColor = int32(value) == 1
 		}
-		list = append(list, Printer{displayID(name, driver, port), name, driver, state, two})
+		list = append(list, Printer{displayID(name, driver, port), name, driver, state, two, inColor})
 	}
 	runtime.KeepAlive(b)
 	return list, nil
@@ -102,7 +105,7 @@ func (native) ConfirmRelease(d Printer, p Plan, id string) bool {
 	if p.Duplex {
 		sides = "Both sides"
 	}
-	msg := fmt.Sprintf("Allow the customer to start one physical print job?\nకస్టమర్ ప్రింట్ ప్రారంభించడానికి అనుమతించాలా?\n\n%s   |   %s\nA4, black and white, %s\nPages: %d   Copies: %d   Sheets: %d\n\nFor up to 2 minutes, this customer can start printing without another confirmation. Stay at the PC. No payment is collected.\nరెండు నిమిషాల లోపు కస్టమర్ నొక్కితే మళ్లీ అడగకుండా ప్రింట్ వస్తుంది. చెల్లింపు లేదు.", id, d.Name, sides, p.Pages, p.Copies, p.sheets())
+	msg := fmt.Sprintf("Allow the customer to start one physical print job?\nకస్టమర్ ప్రింట్ ప్రారంభించడానికి అనుమతించాలా?\n\n%s   |   %s\nA4, %s, %s\nPages: %d   Copies: %d   Sheets: %d\n\nFor up to 2 minutes, this customer can start printing without another confirmation. Stay at the PC. No payment is collected.\nరెండు నిమిషాల లోపు కస్టమర్ నొక్కితే మళ్లీ అడగకుండా ప్రింట్ వస్తుంది. చెల్లింపు లేదు.", id, d.Name, p.inkName(), sides, p.Pages, p.Copies, p.sheets())
 	result, _, _ := user.NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(wide(msg))), uintptr(unsafe.Pointer(wide("PayNPrint | Allow one customer release"))), 0x50134)
 	return result == 6
 }
@@ -111,11 +114,11 @@ func (native) Confirm(d Printer, p Plan) bool {
 	if p.Duplex {
 		sides = "Both sides, long edge"
 	}
-	msg := fmt.Sprintf("Print on paper now?\nఇప్పుడు ప్రింట్ చేయాలా?\n\n%s\nA4, black and white, %s\nPages / పేజీలు   %d\nCopies / కాపీలు   %d\nSheets / షీట్లు   %d\n\nYes will send this job to the printer. No payment will be collected.\nప్రింట్ కోసం Yes నొక్కండి. చెల్లింపు లేదు.", d.Name, sides, p.Pages, p.Copies, p.sheets())
+	msg := fmt.Sprintf("Print on paper now?\nఇప్పుడు ప్రింట్ చేయాలా?\n\n%s\nA4, %s, %s\nPages / పేజీలు   %d\nCopies / కాపీలు   %d\nSheets / షీట్లు   %d\n\nYes will send this job to the printer. No payment will be collected.\nప్రింట్ కోసం Yes నొక్కండి. చెల్లింపు లేదు.", d.Name, p.inkName(), sides, p.Pages, p.Copies, p.sheets())
 	result, _, _ := user.NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(wide(msg))), uintptr(unsafe.Pointer(wide("PayNPrint | Confirm physical print"))), 0x50134)
 	return result == 6
 }
-func printerDC(name *uint16, two bool) uintptr {
+func printerDC(name *uint16, two, inColor bool) uintptr {
 	var h uintptr
 	ok, _, _ := spool.NewProc("OpenPrinterW").Call(uintptr(unsafe.Pointer(name)), uintptr(unsafe.Pointer(&h)), 0)
 	if ok == 0 {
@@ -129,11 +132,11 @@ func printerDC(name *uint16, two bool) uintptr {
 	}
 	in, out := make([]byte, size), make([]byte, size)
 	result, _, _ := props.Call(0, h, uintptr(unsafe.Pointer(name)), uintptr(unsafe.Pointer(&in[0])), 0, 2)
-	if int32(result) != 1 || !prepareMode(in, two) {
+	if int32(result) != 1 || !requestMode(in, two, inColor) {
 		return 0
 	}
 	result, _, _ = props.Call(0, h, uintptr(unsafe.Pointer(name)), uintptr(unsafe.Pointer(&out[0])), uintptr(unsafe.Pointer(&in[0])), 10)
-	if int32(result) != 1 || !acceptsMode(out, two) {
+	if int32(result) != 1 || !checkMode(out, two, inColor) {
 		return 0
 	}
 	dc, _, _ := gdi.NewProc("CreateDCW").Call(uintptr(unsafe.Pointer(wide("WINSPOOL"))), uintptr(unsafe.Pointer(name)), 0, uintptr(unsafe.Pointer(&out[0])))
@@ -157,7 +160,7 @@ type rgbBitmap struct {
 func (native) CanRender(d Printer, p Plan) bool {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	dc := printerDC(wide(d.Name), p.Duplex)
+	dc := printerDC(wide(d.Name), p.Duplex, p.Color)
 	if dc == 0 {
 		return false
 	}
@@ -183,12 +186,12 @@ func imageArea(dc uintptr) (x, y, w, h uintptr, ok bool) {
 }
 
 func (native) Print(d Printer, p Plan, data []byte, title string) (int, error) {
-	if !p.valid() || len(data) != p.Pages*pageBytes {
+	if !p.valid() || (p.Color && !d.Color) || len(data) != p.byteCount() {
 		return 0, failed
 	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	dc := printerDC(wide(d.Name), p.Duplex)
+	dc := printerDC(wide(d.Name), p.Duplex, p.Color)
 	if dc == 0 {
 		return 0, failed
 	}
@@ -219,7 +222,12 @@ func (native) Print(d Printer, p Plan, data []byte, title string) (int, error) {
 			return 0, failed
 		}
 		if i >= 0 {
-			fillRGB(rgb, data[i*pageBytes:(i+1)*pageBytes], width, height)
+			page := data[i*p.stride() : (i+1)*p.stride()]
+			if p.Color {
+				fillColorDIB(rgb, page, width, height)
+			} else {
+				fillRGB(rgb, page, width, height)
+			}
 			gdi.NewProc("SetStretchBltMode").Call(dc, 4)
 			gdi.NewProc("SetBrushOrgEx").Call(dc, 0, 0, 0)
 			n, _, _ := gdi.NewProc("StretchDIBits").Call(dc, x, y, w, h, 0, 0, width, height, uintptr(unsafe.Pointer(&rgb[0])), uintptr(unsafe.Pointer(&info)), 0, 0x00CC0020)

@@ -62,8 +62,8 @@ export const phoneLabels = {
     'కనెక్షన్ పోయింది. మళ్లీ పంపే ముందు కంప్యూటర్‌లో ఆర్డర్ చూడండి.',
   ],
   mobileNote: [
-    'The PC will receive grayscale page images and your print settings.',
-    'మీ ప్రింట్ వివరాలు, నలుపు తెలుపు పేజీల చిత్రాలు కంప్యూటర్‌కు వెళ్తాయి.',
+    'The PC will receive the page images and your print settings.',
+    'మీ ప్రింట్ వివరాలు, పేజీల చిత్రాలు కంప్యూటర్‌కు వెళ్తాయి.',
   ],
   transfer: [
     'Sending the test pages… Keep this tab open.',

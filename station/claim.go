@@ -21,7 +21,7 @@ func (s *Station) claimPaid(ctx context.Context, o *order, link string) bool {
 	if o.Duplex {
 		sides = "double"
 	}
-	body, _ := json.Marshal(map[string]any{"action": "stationClaim", "link": link, "ref": o.ID, "binding": o.binding, "amount": o.Amount, "pages": o.Pages, "copies": o.Copies, "sides": sides, "attempt": attempt})
+	body, _ := json.Marshal(map[string]any{"action": "stationClaim", "link": link, "ref": o.ID, "binding": o.binding, "amount": o.Amount, "pages": o.Pages, "copies": o.Copies, "sides": sides, "color": o.Color, "attempt": attempt})
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, portalOrigin+"/api/shops", bytes.NewReader(body))
 	if err != nil {
 		return false

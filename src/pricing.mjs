@@ -1,4 +1,5 @@
 // All amounts are integer paise. These are provisional shop tariffs, not approved prices.
+export const COLOR_RATES = Object.freeze({A4:1000, Letter:1000, Legal:1000});
 export const RATES = Object.freeze({A4:200, Letter:200, Legal:300});
 export const LIMITS = Object.freeze({files:10, fileBytes:25*1024*1024, totalBytes:50*1024*1024, pages:1000, copies:500, impressions:20000});
 export const STATUSES = Object.freeze(['RECEIVED','ACCEPTED','READY','COLLECTED','CANCELLED']);

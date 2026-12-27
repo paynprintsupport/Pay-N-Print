@@ -82,7 +82,7 @@ export function createPortal(secret,telugu,selected,openPass){
     heading.textContent=data.name+' · '+data.jobs.length+t(' open orders',' పెండింగ్ ఆర్డర్లు');list.append(heading);
     for(const j of data.jobs){
       const order=document.createElement('p');
-      order.textContent=[j.ref,j.pages+' × '+j.copies,j.sides==='double'?t('Duplex','రెండు వైపులు'):t('Single','ఒక వైపు'),'₹'+j.amount/100,label(j.receipt),label(j.status)].join(' · ');
+      order.textContent=[j.ref,j.color?t('Colour','కలర్'):t('B&W','నలుపు తెలుపు'),j.pages+' × '+j.copies,j.sides==='double'?t('Duplex','రెండు వైపులు'):t('Single','ఒక వైపు'),'₹'+j.amount/100,label(j.receipt),label(j.status)].join(' · ');
       const held=j.strict&&!['cash','upi'].includes(j.receipt);
       if(j.strict&&j.status==='waiting')order.textContent+=held?t(' · Payment on hold',' · చెల్లింపు నిలిపివేశారు'):t(' · Receipt recorded',' · రసీదు నమోదైంది');
       if(!held&&watch&&j.status==='waiting'&&j.fileUntil>Date.now()){

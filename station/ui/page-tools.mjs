@@ -21,7 +21,7 @@ export const pageLabels = {
   manualPrint: ['Open print dialog', 'ప్రింట్ డైలాగ్ తెరవండి'],
   exportA4: ['Download A4 PDF', 'A4 PDF డౌన్‌లోడ్'],
   exportTitle: ['Print-ready PDF', 'ప్రింట్‌కు సిద్ధమైన PDF'],
-  fileNote: ['This file contains black-and-white images of the selected pages. It has no password. Keep it private.', 'ఎంచుకున్న పేజీలు నలుపు తెలుపు చిత్రాలుగా ఉంటాయి. ఈ PDFకు పాస్‌వర్డ్ లేదు. జాగ్రత్తగా భద్రపరచండి.'],
+  fileNote: ['This PDF preserves the selected print mode. It has no password. Keep it private.', 'ఈ PDFలో మీరు ఎంచుకున్న రంగులే ఉంటాయి. ఈ PDFకు పాస్‌వర్డ్ లేదు. జాగ్రత్తగా భద్రపరచండి.'],
   fileCopies: ['All copies are included. Set the printer to 1 copy.', 'అన్ని కాపీలు ఇందులో ఉన్నాయి. ప్రింటర్‌లో 1 కాపీ ఎంచుకోండి.'],
   fileDuplex: ['Print on both sides and flip on the long edge.', 'రెండు వైపులా ప్రింట్ చేయండి. పొడవాటి అంచున తిప్పేలా ఎంచుకోండి.'],
   fileSimplex: ['Print on one side only.', 'ఒక వైపు మాత్రమే ప్రింట్ చేయండి.'],
@@ -75,7 +75,9 @@ export function pagePanel({ t, read, load, canUse, phone, browserPrint = true })
         } else {
           const image = ctx.createImageData(w,h);
           for(let j=0, k=index*w*h; j<image.data.length; j+=4,k++){
-            image.data[j]=image.data[j+1]=image.data[j+2]=job.pixels[k];
+            if(job.color){
+              image.data[j]=job.pixels[3*k];image.data[j+1]=job.pixels[3*k+1];image.data[j+2]=job.pixels[3*k+2];
+            }else image.data[j]=image.data[j+1]=image.data[j+2]=job.pixels[k];
             image.data[j+3]=255;
           }
           ctx.putImageData(image,0,0);
@@ -119,17 +121,18 @@ export function pagePanel({ t, read, load, canUse, phone, browserPrint = true })
   $('rangeForm').onsubmit = e => {
     e.preventDefault();
     if (!source || !canUse()) return;
-    const {copies, duplex} = read();
+    const {copies, duplex,color} = read();
     const value = entry.value.trim();
     try {
-      parseRange(value, source.total, copies);
+      const selected=parseRange(value, source.total, copies);
+      if(color&&selected.length>6)throw Error('inkLimit');
     } catch (err) {
       $('rangeError').textContent = t(err.message);
       entry.focus();
       return;
     }
     range.close();
-    load(source.file, source.fixture, {value, copies, duplex});
+    load(source.file, source.fixture, {value, copies, color, duplex});
   };
   $('pdfClose').onclick = () => save.close();
   save.onclose = release;
@@ -145,7 +148,7 @@ export function pagePanel({ t, read, load, canUse, phone, browserPrint = true })
     const count = sequence(job.pages, job.copies, job.duplex).length;
     $('fileInfo').textContent = t('sourceCount') + ' · ' + count + '  /  ' + t('sheets') + ' · ' +
       (job.duplex ? Math.ceil(count / 2) : count);
-    $('fileSettings').textContent = t('fileCopies') + ' ' + t(job.duplex ? 'fileDuplex' : 'fileSimplex');
+    $('fileSettings').textContent = (job.color?t('inkDialog')+' ':'')+t('fileCopies') + ' ' + t(job.duplex ? 'fileDuplex' : 'fileSimplex');
     $('fileBlank').hidden = count === job.pages * job.copies;
     $('fileStatus').textContent = t('transferWait');
     save.showModal();
@@ -163,6 +166,12 @@ export function pagePanel({ t, read, load, canUse, phone, browserPrint = true })
     }
   };
   return {
+    hasSource(){return !!source;},
+    recolor(color){
+      if(!source||!canUse())return;
+      const {copies,duplex}=read();
+      load(source.file,source.fixture,{value:source.value,copies,duplex,color,paper:media.value});
+    },
     reset() {
       source = null;
       showPicker = false;
@@ -174,7 +183,7 @@ export function pagePanel({ t, read, load, canUse, phone, browserPrint = true })
     },
     prepare(file, fixture, total, value = '') {
       source = {file, fixture, total, value};
-      if (!value && total * read().copies > 10) {
+      if (!value && (total * read().copies > 10 || (read().color && total>6))) {
         showPicker = true;
         return null;
       }

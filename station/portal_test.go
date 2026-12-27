@@ -48,7 +48,7 @@ func TestAgentStatus(t *testing.T) {
 		{"ready", "ready", true}, {"paper", "attention", false}, {"offline", "offline", false}, {"busy", "busy", false},
 	} {
 		f.device.printer.Status = test.driver
-		state, two := f.reportStatus(id)
+		state, two, _, _ := f.reportStatus(id)
 		if state != test.expected || two != test.two {
 			t.Fatal("unexpected status", state, two)
 		}

@@ -34,9 +34,10 @@ export function sequence(pages, copies, duplex) {
 
 // Image-only PDF. No original bytes, filenames, attachments, form fields or actions.
 // Object IDs 1-3 are the catalog, tree and shared drawing command. Then images and pages.
-export async function printFile({ pages, copies, duplex, pixels }) {
+export async function printFile({ pages, copies, duplex, pixels, color=false }) {
   const order = sequence(pages, copies, duplex);
-  const size = 1600 * 2264;
+  if(typeof color!=='boolean'||(color&&pages>6))throw Error('invalidJob');
+  const size = 1600 * 2264 * (color?3:1);
   if (!(pixels instanceof Uint8Array) || pixels.byteLength !== size * pages) throw Error('invalidJob');
   const bytes = [], offsets = [0], encoder = new TextEncoder();
   let length = 0;
@@ -65,7 +66,7 @@ export async function printFile({ pages, copies, duplex, pixels }) {
   for (let i = 0; i < pages; i++) {
     const raw = new Blob([pixels.subarray(i * size, (i + 1) * size)]);
     const data = await new Response(raw.stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer();
-    object('/Type /XObject /Subtype /Image /Width 1600 /Height 2264 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode', data);
+    object('/Type /XObject /Subtype /Image /Width 1600 /Height 2264 /ColorSpace /' + (color?'DeviceRGB':'DeviceGray') + ' /BitsPerComponent 8 /Filter /FlateDecode', data);
   }
   for (const i of order) {
     const body = i === null ? '<< >>' : '<< /XObject << /Sheet ' + (4 + i) + ' 0 R >> >> /Contents 3 0 R';

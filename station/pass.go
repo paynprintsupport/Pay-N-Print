@@ -35,9 +35,17 @@ func (s *Station) admitPass(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "invalid")
 		return
 	}
+	if quote := r.Header.Get("X-PayNPrint-Quote"); quote != "" {
+		value, err := strconv.Atoi(quote)
+		if binding != "" || err != nil || value < 50 || value > 200000 {
+			fail(w, 400, "invalid")
+			return
+		}
+		amount = value
+	}
 	meta, err := base64.StdEncoding.DecodeString(r.Header.Get("X-PayNPrint-Plan"))
 	var p Plan
-	if err != nil || len(meta) > 300 || json.Unmarshal(meta, &p) != nil || p.ID != "" || !p.valid() || r.ContentLength != int64(p.Pages*pageBytes) || r.Header.Get("Content-Type") != "application/octet-stream" {
+	if err != nil || len(meta) > 300 || json.Unmarshal(meta, &p) != nil || p.ID != "" || !p.valid() || r.ContentLength != int64(p.byteCount()) || r.Header.Get("Content-Type") != "application/octet-stream" {
 		fail(w, 400, "invalid")
 		return
 	}
@@ -45,11 +53,11 @@ func (s *Station) admitPass(w http.ResponseWriter, r *http.Request) {
 		fail(w, 409, "duplicatePass")
 		return
 	}
-	if len(s.counter.imports) >= 4096 || s.counter.full(p.Pages) {
+	if len(s.counter.imports) >= 4096 || s.counter.full(p.byteCount()) {
 		fail(w, 409, "full")
 		return
 	}
-	pixels := make([]byte, p.Pages*pageBytes)
+	pixels := make([]byte, p.byteCount())
 	if _, err := io.ReadFull(r.Body, pixels); err != nil {
 		clear(pixels)
 		fail(w, 400, "invalid")
@@ -61,13 +69,13 @@ func (s *Station) admitPass(w http.ResponseWriter, r *http.Request) {
 		s.counter.imports = make(map[string]struct{})
 	}
 	s.counter.imports[id] = struct{}{}
-	o := &order{ID: id, Pass: true, Protected: binding != "", binding: binding, Amount: amount, State: "queued", Pages: p.Pages, Copies: p.Copies, Duplex: p.Duplex, pixels: pixels, expires: s.now().Add(30 * time.Minute)}
+	o := &order{ID: id, Pass: true, Protected: binding != "", binding: binding, Amount: amount, State: "queued", Pages: p.Pages, Copies: p.Copies, Duplex: p.Duplex, Color: p.Color, pixels: pixels, expires: s.now().Add(30 * time.Minute)}
 	copy(o.verifier[:], proof)
 	s.counter.orders = append(s.counter.orders, o)
 	reply(w, 200, map[string]any{"order": o})
 }
 
-func (c *counter) full(pages int) bool {
+func (c *counter) full(incoming int) bool {
 	n, used := 0, 0
 	for _, v := range c.orders {
 		if v.active() {
@@ -75,7 +83,7 @@ func (c *counter) full(pages int) bool {
 		}
 		used += len(v.pixels)
 	}
-	return n >= 8 || len(c.orders) >= 100 || used+pages*pageBytes > 20*pageBytes
+	return n >= 8 || len(c.orders) >= 100 || used+incoming > 20*pageBytes
 }
 
 func (o *order) acceptsPickup(pin string) bool {
@@ -85,6 +93,10 @@ func (o *order) acceptsPickup(pin string) bool {
 	if !o.Pass {
 		return subtle.ConstantTimeCompare([]byte(o.pin), []byte(pin)) == 1
 	}
-	sum := sha256.Sum256([]byte("PNP2/" + o.ID + "/" + pin))
+	tag := "PNP2/"
+	if o.Color {
+		tag = "PNP3/"
+	}
+	sum := sha256.Sum256([]byte(tag + o.ID + "/" + pin))
 	return subtle.ConstantTimeCompare(sum[:], o.verifier[:]) == 1
 }

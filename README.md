@@ -1,5 +1,39 @@
 # PayNPrint Web · Order pilot
 
+## Colour printing  /  కలర్ ప్రింటింగ్
+
+1. Extract the ZIP into a separate folder. Finish pending orders before
+   closing an older station. Start PayNPrint-Station.exe on Windows 11 x64.
+2. Pick a ready colour printer and choose Use test page, then Colour.
+   Compare the red, green, blue, cyan, magenta and yellow swatches on the
+   preview and one approved A4 sheet. Check paper, toner and alignment.
+   Windows must confirm support for the selected mode. If the driver
+   refuses it, check the driver and printer settings before trying again.
+3. For QR orders the owner can enter an A4 colour price under Shop link,
+   QR and pricing at https://www.paynprint.shop/shops and save. Start the
+   agent with the correct station key. A blank rate disables new colour
+   orders. Colour needs a ready signal from Station 2.5 within 150 seconds.
+   A double-sided colour job also needs confirmed colour duplex support.
+4. Colour is charged per printed side. At ₹8, three pages and two copies
+   cost ₹48 on four duplex sheets. The public calculator and offline tool
+   show an illustrative ₹10 per colour side. The shop sets its own rate.
+5. Use up to 6 selected source pages for colour or 10 for black and white,
+   up to 3 copies and 10 printed sides in total. Larger files can be split
+   using Select pages. Encrypted QR uploads still have a 2 MB limit.
+   For colour passes use Station 2.5. Existing grayscale files still open.
+   When using the browser print dialog, select Colour and one copy.
+
+పాత స్టేషన్‌లో పనులు పూర్తయ్యాక దాన్ని మూసి ZIPను వేరే ఫోల్డర్‌లో ఎక్స్‌ట్రాక్ట్
+చేయండి. PayNPrint-Station.exe తెరవండి. కలర్ ప్రింటర్ ఎంచుకుని ‘టెస్ట్ పేజీ’,
+‘కలర్’ నొక్కండి. ప్రివ్యూలో ఆరు రంగులు చూసి ఒక A4 షీట్‌పై పరీక్షించండి.
+
+షాపు లాగిన్‌లో ‘షాపు లింక్, QR, ధరలు’లో కలర్ ఒక్కో వైపు ధర పెట్టి సేవ్ చేయండి.
+స్టేషన్ 2.5లో అదే షాపు కీతో ఏజెంట్ ప్రారంభించండి. ప్రింటర్ సిద్ధంగా ఉంటే
+QR కస్టమర్‌కు కలర్ ఎంపిక కనిపిస్తుంది. ధర ఖాళీగా ఉంచితే ఆ ఎంపిక ఉండదు.
+కలర్‌లో ప్రతి ప్రింట్ వైపుకు ధర లెక్కిస్తాం. కాపీకి గరిష్ఠంగా 6 కలర్ పేజీలు,
+మొత్తం 3 కాపీలు, కాపీలన్నీ కలిపి గరిష్ఠంగా 10 ప్రింట్ వైపులు. ఆన్‌లైన్‌లో
+ఎన్‌క్రిప్ట్ చేసిన ఫైల్ పరిమితి 2 MB. బ్రౌజర్ డైలాగ్‌లో కలర్, ఒక కాపీ ఎంచుకోండి.
+
 ## Payment before printing  /  ప్రింట్‌కు ముందు చెల్లింపు
 
 Use sample files and simulated receipts in the pilot. This option starts off.
@@ -9,7 +43,7 @@ It applies to new QR orders only. Existing holds survive a settings change.
    Payment before printing choose Payment first and Save rule. In Connect
    Windows Station create a payment key. It replaces the previous key and
    lasts 8 hours. A standard agent or view-only key cannot release these jobs.
-2. On Station 2.4 select the printer, paste this key in Printer Agent and
+2. On Station 2.5 select the printer, paste this key in Printer Agent and
    start the agent. Leave this tab open. New protected orders pause without
    an active payment key. Use the printer-ready setting for a readiness check.
 3. The customer must opt into sending the encrypted pass up to 2 MB. It is
@@ -62,7 +96,7 @@ report, not a bank settlement statement.
 ఎంచుకోవచ్చు. ధర మారినా పాత ఆర్డర్ మొత్తం మారదు. సిబ్బందికి వసూళ్లు
 నమోదు చేసే ముందు నిజమైన చెల్లింపు సరిచూడాలని సూచించండి.
 
-### Printer Agent 2.4  /  ప్రింటర్ ఏజెంట్
+### Printer Agent 2.5  /  ప్రింటర్ ఏజెంట్
 
 1. ZIP ను ప్రత్యేక ఫోల్డర్‌లో Extract All చేయండి. పాత స్టేషన్‌లో పెండింగ్
    ఆర్డర్లు పూర్తయ్యాక దాన్ని మూసి PayNPrint-Station.exe తెరవండి.
@@ -100,10 +134,9 @@ and a duplex price per sheet. A blank duplex price retains per-side billing.
 With a sheet tariff, three pages printed twice on both sides count as four
 sheets. Each copy’s unpaired page can use the single-side price or the sheet price.
 Existing sheet tariffs keep their earlier rule. For new tariffs, the initial
-choice is the single-side price. Printing is A4
-black and white. The theme changes the page appearance only.
+choice is the single-side price. Black and white is the default. The theme changes the page appearance only.
 
-## PayNPrint 2.4  /  Shop network  /  షాపుల నిర్వహణ
+## PayNPrint 2.5  /  Shop network  /  షాపుల నిర్వహణ
 
 యజమాని కోసం https://www.paynprint.shop/admin
 మొదటిసారి మీ ప్రైవేట్ సెటప్ కోడ్‌తో పాస్‌వర్డ్ పెట్టండి.
@@ -154,7 +187,7 @@ output and update the online status separately. No automatic charge or refund.
 
 PDF పేజీల సంఖ్య, కాపీలు, పేపర్ సైజు ఆధారంగా ప్రింట్ ఖర్చు లెక్కించవచ్చు. ఫైల్ మీ పరికరంలోనే ఉంటుంది. ధరలు నమూనా కోసం మాత్రమే. ఆర్డర్లు, చెల్లింపులు, ఆటోమేటిక్ ప్రింటింగ్ అందుబాటులో లేవు.
 
-The public Telugu and English calculator counts PDF pages in the browser. It uses sample black-and-white rates. Two-sided estimates round up the sheet count for each copy. The default build accepts no online orders, payments or PDF uploads.
+The public Telugu and English calculator counts PDF pages in the browser. It uses sample black-and-white and colour rates. Two-sided estimates round up the sheet count for each copy. The default build accepts no online orders, payments or PDF uploads.
 
 ## Windows 11లో పరీక్షించండి
 

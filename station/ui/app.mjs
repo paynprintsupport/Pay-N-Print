@@ -8,7 +8,7 @@ import { releaseLabels } from './release-labels.mjs';
 import { phoneLabels, phonePanel, pairPhone, phonePayload } from './phone.mjs';
 import { counterLabels } from './counter-labels.mjs';
 import { labels } from './labels.mjs';
-import { lineQuote } from './pricing.mjs';
+import { COLOR_RATES, lineQuote } from './pricing.mjs';
 import * as pdfjs from './pdf.mjs';
 const $ = (id) => document.getElementById(id);
 const embedded = document.documentElement.hasAttribute('data-offline');
@@ -90,12 +90,13 @@ let queues = [],
   report = null;
 let timeout = 0;
 const t = (k) => labels[k][Number(telugu)];
-const quote = () => lineQuote(pages, copies, 'A4', duplex ? 'double' : 'single');
+const quote = () => lineQuote(pages, copies, 'A4', duplex ? 'double' : 'single',color?COLOR_RATES:undefined);
+let color=false;
 const editorTools = {
   t,
   hidden: phone,
   canUse: () => !busy && !changing && !active && !receipt && !terminal && !approval && !ticket,
-  read: () => ({ pages, copies, duplex, pixels }),
+  read: () => ({ pages, copies, duplex, pixels, color }),
 };
 const pageTools = pagePanel({ ...editorTools, browserPrint:embedded, load: loadDocument, phone: editorTools.hidden });
 const updateTransfer = transferPanel({
@@ -103,7 +104,7 @@ const updateTransfer = transferPanel({
   admit: local ? admitPass : null,
   apply(job) {
     clearJob();
-    ({ pages, copies, duplex, pixels } = job);
+    ({ pages, copies, duplex, pixels, color=false } = job);
     $('filename').textContent = job.ref + '.pnp';
     invalidate();
     status = 'importedJob';
@@ -191,6 +192,23 @@ function update() {
   $('plus').disabled ||= copies >= 3 || pages * (copies + 1) > 10 || !pages;
   $('single').setAttribute('aria-pressed', String(!duplex));
   $('double').setAttribute('aria-pressed', String(duplex));
+  const locked=!editorTools.canUse()||(!!pages&&!pageTools.hasSource());
+  $('mono').disabled=locked;
+  $('colour').disabled=locked||pages>6;
+  $('mono').setAttribute('aria-pressed',String(!color));
+  $('colour').setAttribute('aria-pressed',String(color));
+  $('printFormat').textContent='A4 · '+t(color?'ink':'mono');
+  for(const id of ['preview','big'])$(id).setAttribute('aria-label',$('printFormat').textContent);
+  let inkText=pages>6?t('inkLimit'):'';
+  if(color)inkText=active?.amount?'':t('inkSample')+' · ₹'+COLOR_RATES.A4/100;
+  if(printer?.status==='ready'){
+    $('driver').textContent+=' · '+t(printer.color?'inkAvailable':'mono');
+    if(!printer.color){
+      $('colour').disabled=true;
+      if(color){inkText=t('noColor');$('driver').classList.add('problem');}
+    }
+  }
+  $('inkInfo').hidden=!inkText;$('inkInfo').textContent=inkText;
   const q = pages ? quote() : {};
   $('sides').textContent = q.impressions || '–';
   $('sheets').textContent = q.sheets || '–';
@@ -218,7 +236,7 @@ function update() {
       ? ''
       : 'error';
   $('run').textContent = t(ticket ? 'print' : terminal ? 'end' : 'check');
-  $('run').disabled = busy || !pages;
+  $('run').disabled = busy || !pages || (!terminal&&color&&!!printer&&!printer.color);
   $('run').hidden = status === 'submitted';
   $('review').hidden = status !== 'submitted';
   paintMonitor($('editorQueue'), status === 'submitted' ? editorQueue : null, t);
@@ -269,6 +287,7 @@ function clearJob() {
   $('isSample').checked = false;
   if (pixels) pixels.fill(0);
   pixels = null;
+  color=false;
   pages = 0;
   index = 0;
   duplex = false;
@@ -286,7 +305,10 @@ function showPage(i) {
   const a = ctx.createImageData(W, H);
   for (let j = 0; j < N; j++) {
     const k = j * 4;
-    a.data[k] = a.data[k + 1] = a.data[k + 2] = pixels[i * N + j];
+    if(color){
+      const offset=(i*N+j)*3;
+      a.data[k]=pixels[offset];a.data[k+1]=pixels[offset+1];a.data[k+2]=pixels[offset+2];
+    }else a.data[k] = a.data[k + 1] = a.data[k + 2] = pixels[i * N + j];
     a.data[k + 3] = 255;
   }
   ctx.putImageData(a, 0, 0);
@@ -294,7 +316,9 @@ function showPage(i) {
 }
 async function loadDocument(file, fixture = false, settings = {}) {
   if (busy || terminal) return;
+  const wantColor=settings.color??color;
   clearJob();
+  color=wantColor===true;
   busy = true;
   status = 'loading';
   update();
@@ -334,7 +358,8 @@ async function loadDocument(file, fixture = false, settings = {}) {
       status = 'chooseRange';
       return;
     }
-    pixels = new Uint8Array(selection.length * N);
+    if(color&&selection.length>6)throw Error('inkLimit');
+    pixels = new Uint8Array(selection.length * N * (color?3:1));
     scratch.width = W;
     scratch.height = H;
     const c = scratch.getContext('2d', { alpha: false, willReadFrequently: true });
@@ -353,7 +378,10 @@ async function loadDocument(file, fixture = false, settings = {}) {
       const rgba = c.getImageData(0, 0, W, H).data;
       for (let j = 0; j < N; j++) {
         const k = j * 4;
-        pixels[i * N + j] = (77 * rgba[k] + 150 * rgba[k + 1] + 29 * rgba[k + 2] + 128) >> 8;
+        if(color){
+          const offset=(i*N+j)*3;
+          pixels[offset]=rgba[k];pixels[offset+1]=rgba[k+1];pixels[offset+2]=rgba[k+2];
+        }else pixels[i * N + j] = (77 * rgba[k] + 150 * rgba[k + 1] + 29 * rgba[k + 2] + 128) >> 8;
       }
       page.cleanup();
     }
@@ -362,7 +390,7 @@ async function loadDocument(file, fixture = false, settings = {}) {
     showPage(0);
   } catch (e) {
     clearJob();
-    status = ['tooLarge','officeFailed'].includes(e.message) ? e.message : 'badPdf';
+    status = ['tooLarge','officeFailed','inkLimit'].includes(e.message) ? e.message : 'badPdf';
   } finally {
     scratch.width = 0;
     if (task) await task.destroy().catch(() => {});
@@ -374,7 +402,7 @@ async function request(action, key = '') {
   const headers = { 'X-PayNPrint-Key': secret };
   if (action !== 'list') {
     headers['Content-Type'] = 'application/octet-stream';
-    headers['X-PayNPrint-Plan'] = btoa(JSON.stringify({ printer: selected, pages, copies, duplex }));
+    headers['X-PayNPrint-Plan'] = btoa(JSON.stringify({ printer: selected, pages, copies, duplex,color }));
     if (active) headers['X-PayNPrint-Order'] = active.id;
     if(active?.protected&&action==='print')headers['X-PayNPrint-Agent']=paintPortal?.releaseKey(selected)||'';
     if (key) headers['X-PayNPrint-Ticket'] = key;
@@ -411,7 +439,7 @@ async function refresh() {
 }
 function record() {
   report = {
-    station: 'PayNPrint 2.4',
+    station: 'PayNPrint 2.5',color,
     queueState: editorQueue?.state,
     checkedSheets: counted,
     order: active?.id,
@@ -423,7 +451,7 @@ function record() {
     copies,
     duplex,
     sheets: quote().sheets,
-    sampleEstimatePaise: active?.protected ? undefined : quote().amount,
+    sampleEstimatePaise: active?.amount ? undefined : quote().amount,
     shopEstimatePaise: active?.amount,
     chargedPaise: 0,
   };
@@ -492,6 +520,7 @@ $('printer').onchange = () => {
   invalidate();
   const d=queues.find(q=>q.id===selected);
   if (d && d.status!=='ready') status=d.status;
+  else if(d && color && !d.color)status='noColor';
   else if(d && duplex && !d.duplex) status='simplex';
   update();
 };
@@ -511,6 +540,12 @@ for (const id of ['single', 'double'])
     invalidate();
     update();
   };
+for(const mode of ['mono','colour'])$(mode).onclick=()=>{
+  const next=mode==='colour';
+  if(!editorTools.canUse()||color===next||$(mode).disabled)return;
+  if(pageTools.hasSource())pageTools.recolor(next);
+  else{color=next;invalidate();update();}
+};
 $('back').onclick = () => showPage(index - 1);
 $('next').onclick = () => showPage(index + 1);
 $('zoom').onclick = () => {
@@ -556,10 +591,10 @@ $('save').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 };
 function summary(o) {
-  const q = lineQuote(o.pages, o.copies, 'A4', o.duplex ? 'double' : 'single');
+  const q = lineQuote(o.pages, o.copies, 'A4', o.duplex ? 'double' : 'single',o.color?COLOR_RATES:undefined);
   return [
     'A4',
-    o.pages + ' × ' + o.copies,
+    t(o.color?'ink':'mono'),o.pages + ' × ' + o.copies,
     t(o.duplex ? 'two' : 'one'),
     q.sheets + ' ' + t(q.sheets === 1 ? 'sheet' : 'sheets'),
     t('estimate') + ' ₹' + (o.amount||q.amount) / 100,
@@ -591,7 +626,7 @@ async function callCounter(action, order = null, code = '') {
   if (action === 'request') headers['X-PayNPrint-Offer'] = receipt?.offer || '';
   if (action === 'add') {
     headers['Content-Type'] = 'application/octet-stream';
-    headers['X-PayNPrint-Plan'] = btoa(JSON.stringify({ pages, copies, duplex }));
+    headers['X-PayNPrint-Plan'] = btoa(JSON.stringify({ pages, copies, duplex,color }));
   }
   const body = action === 'add' ? (phone ? await phonePayload(pixels, headers) : pixels) : null;
   const response = await fetch((phone ? '/phone/' : '/counter/') + action, {
@@ -612,14 +647,14 @@ async function admitPass(job,expectedOrder) {
   generation++;
   update();
   try {
-    const {pages,copies,duplex,ref,verifier,pixels} = job;
+    const {pages,copies,duplex,ref,verifier,pixels,color=false} = job;
     const result = await fetch('/counter/import-pass', {
       method:'POST', credentials:'omit', redirect:'error',
       headers:{
         'Content-Type':'application/octet-stream', 'X-PayNPrint-Key':secret,
-        ...(expectedOrder?.strict?{'X-PayNPrint-Binding':expectedOrder.binding,'X-PayNPrint-Amount':String(expectedOrder.amount)}:{}),
+        ...(expectedOrder?.strict?{'X-PayNPrint-Binding':expectedOrder.binding,'X-PayNPrint-Amount':String(expectedOrder.amount)}:expectedOrder?{'X-PayNPrint-Quote':String(expectedOrder.amount)}:{}),
         'X-PayNPrint-Pass':ref, 'X-PayNPrint-Verifier':verifier,
-        'X-PayNPrint-Plan':btoa(JSON.stringify({pages,copies,duplex})),
+        'X-PayNPrint-Plan':btoa(JSON.stringify({pages,copies,duplex,color})),
       },
       body:pixels,
     });
@@ -874,7 +909,7 @@ async function sendOrder() {
   try {
     const result = practice
       ? {
-          order: { id: 'PN-TEST', pages, copies, duplex, state: 'queued' },
+          order: { id: 'PN-TEST', pages, copies, duplex, color, state: 'queued' },
           pin: String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0'),
         }
       : await callCounter('add');
@@ -901,8 +936,9 @@ async function viewOrder(o) {
   update();
   try {
     const data = await callCounter('view', o);
-    if (data.length !== o.pages * N) throw Error('invalid');
+    if (data.length !== o.pages * N * (o.color?3:1)) throw Error('invalid');
     active = o;
+    color=!!o.color;
     pages = o.pages;
     duplex = o.duplex;
     copies = o.copies;

@@ -1303,3 +1303,9 @@ html[lang='te'] p {
 .agentBox{padding:16px 0 4px;border-top:1px solid #ccd6ee;margin-top:16px}
 #agentState{font-weight:700;color:#0b6045}
 #networkList p button{margin-left:14px;padding:6px 12px;font-size:13px}
+
+#inkModes{margin-top:.6rem}
+#inkModes[hidden],#inkInfo[hidden]{display:none}
+#colour::before{content:"";display:inline-block;border-radius:50%;width:.85em;height:.85em;margin-inline-end:.38em;vertical-align:-.04em;background:conic-gradient(#ff3861,#ffca26,#26aa69,#20b4ea,#5344d8,#ff3861)}
+#inkInfo{display:block;color:var(--muted);line-height:1.55;margin-top:.6rem}
+#colour:disabled::before{filter:grayscale(1)}

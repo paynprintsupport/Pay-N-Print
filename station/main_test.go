@@ -48,7 +48,7 @@ type fixture struct {
 
 func setup() *fixture {
 	d := &fakeDevice{printer: Printer{ID: "local", Name: "Canon", Driver: "Canon MF4100", Status: "ready", Duplex: true}, yes: true}
-	return &fixture{&Station{Host: "127.0.0.1:9210", Key: nonce(), OS: d, now: time.Now}, d, Plan{"local", 1, 1, false}, make([]byte, pageBytes)}
+	return &fixture{&Station{Host: "127.0.0.1:9210", Key: nonce(), OS: d, now: time.Now}, d, Plan{"local", 1, 1, false, false}, make([]byte, pageBytes)}
 }
 
 type result struct {
@@ -166,13 +166,13 @@ func TestApprovalIntegrity(t *testing.T) {
 }
 func TestInvalidJobs(t *testing.T) {
 	f := setup()
-	for _, p := range []Plan{{"local", 0, 1, false}, {"local", 1, 0, false}, {"local", 4, 3, false}, {"local", 1, 4, true}, {"local", 11, 1, false}, {"local", 2, 1, false}} {
+	for _, p := range []Plan{{"local", 0, 1, false, false}, {"local", 1, 0, false, false}, {"local", 4, 3, false, false}, {"local", 1, 4, true, false}, {"local", 11, 1, false, false}, {"local", 2, 1, false, false}} {
 		f.p = p
 		if f.request(t, "check", "").Error != "invalid" {
 			t.Fatal("accepted bad plan or incomplete payload")
 		}
 	}
-	f.p = Plan{"local", 1, 1, true}
+	f.p = Plan{"local", 1, 1, true, false}
 	f.device.printer.Duplex = false
 	if got := f.request(t, "check", ""); got.Status != "simplex" || got.Ticket != "" {
 		t.Fatal("unsupported duplex")
@@ -216,10 +216,10 @@ func TestCopyOrder(t *testing.T) {
 		seq    []int
 		sheets int
 	}{
-		{Plan{"", 3, 2, true}, []int{0, 1, 2, -1, 0, 1, 2}, 4},
-		{Plan{"", 2, 2, true}, []int{0, 1, 0, 1}, 2},
-		{Plan{"", 1, 3, true}, []int{0, -1, 0, -1, 0}, 3},
-		{Plan{"", 2, 2, false}, []int{0, 1, 0, 1}, 4},
+		{Plan{"", 3, 2, true, false}, []int{0, 1, 2, -1, 0, 1, 2}, 4},
+		{Plan{"", 2, 2, true, false}, []int{0, 1, 0, 1}, 2},
+		{Plan{"", 1, 3, true, false}, []int{0, -1, 0, -1, 0}, 3},
+		{Plan{"", 2, 2, false, false}, []int{0, 1, 0, 1}, 4},
 	} {
 		if !slices.Equal(v.p.sequence(), v.seq) || v.p.sheets() != v.sheets {
 			t.Fatal("copies overlap")

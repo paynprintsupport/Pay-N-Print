@@ -67,7 +67,7 @@ func TestPaidPassAuthorization(t *testing.T) {
 					t.Fatal("wrong destination or order")
 				}
 				var m map[string]any
-				if json.NewDecoder(r.Body).Decode(&m) != nil || len(m) != 9 || m["action"] != "stationClaim" || m["ref"] != passRef || m["link"] != link || m["binding"] != binding || m["amount"] != float64(350) || m["sides"] != "single" || m["copies"] != float64(1) || m["pages"] != float64(1) {
+				if json.NewDecoder(r.Body).Decode(&m) != nil || len(m) != 10 || m["color"] != false || m["action"] != "stationClaim" || m["ref"] != passRef || m["link"] != link || m["binding"] != binding || m["amount"] != float64(350) || m["sides"] != "single" || m["copies"] != float64(1) || m["pages"] != float64(1) {
 					t.Fatal("claim body")
 				}
 				res := &http.Response{StatusCode: 200, Header: http.Header{}}

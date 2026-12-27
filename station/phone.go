@@ -295,7 +295,7 @@ func readPhonePages(r *http.Request) ([]byte, error) {
 	if err != nil || len(meta) > 300 || json.Unmarshal(meta, &plan) != nil || !plan.valid() || plan.ID != "" || r.Header.Get("Content-Type") != "application/octet-stream" || r.Header.Get("X-PayNPrint-Consent") != "test-files" {
 		return nil, invalid
 	}
-	size := int64(plan.Pages * pageBytes)
+	size := int64(plan.byteCount())
 	if r.ContentLength <= 0 || r.ContentLength > size {
 		return nil, invalid
 	}

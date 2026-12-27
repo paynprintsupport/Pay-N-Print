@@ -22,6 +22,7 @@ type portalQueue struct {
 	Name   string `json:"name"`
 	Until  int64  `json:"until"`
 	Jobs   []struct {
+		Color     bool   `json:"color"`
 		Strict    bool   `json:"strict"`
 		FileUntil int64  `json:"fileUntil"`
 		Ref       string `json:"ref"`
@@ -44,25 +45,27 @@ func (s *Station) portalRequest(w http.ResponseWriter, r *http.Request, transpor
 	ref := r.Header.Get("X-PayNPrint-Ref")
 	switch r.URL.Path {
 	case "/device/signal":
-		state, duplex := "stopped", false
+		state, duplex, ink, both := "stopped", false, false, false
 		selected := r.Header.Get("X-PayNPrint-Printer")
 		if selected != "stop" {
 			if !printerToken.MatchString(selected) {
 				fail(w, 400, "printer")
 				return
 			}
-			state, duplex = s.reportStatus(selected)
+			state, duplex, ink, both = s.reportStatus(selected)
 		}
 		params["action"] = "stationPulse"
 		params["state"] = state
 		params["duplex"] = duplex
+		params["color"] = ink
+		params["colorDuplex"] = both
 	case "/device/document":
 		if !orderToken.MatchString(ref) {
 			fail(w, 400, "order")
 			return
 		}
 		params["action"] = "stationFile"
-		params["protocol"] = 2
+		params["protocol"] = 3
 		params["ref"] = ref
 	}
 	body, _ := json.Marshal(params)
@@ -92,7 +95,7 @@ func (s *Station) portalRequest(w http.ResponseWriter, r *http.Request, transpor
 			return
 		}
 		blob, err := base64.StdEncoding.DecodeString(envelope.File)
-		if err != nil || len(blob) < 70 || len(blob) > 2097152 || string(blob[:4]) != "PNP2" || fmt.Sprintf("PN-%X", blob[4:10]) != ref {
+		if err != nil || len(blob) < 70 || len(blob) > 2097152 || (string(blob[:4]) != "PNP2" && string(blob[:4]) != "PNP3") || fmt.Sprintf("PN-%X", blob[4:10]) != ref {
 			fail(w, 400, "document")
 			return
 		}
@@ -119,9 +122,9 @@ var printerToken = regexp.MustCompile("^[a-f0-9]{64}$")
 var orderToken = regexp.MustCompile("^PN-[A-F0-9]{12}$")
 
 // Only capability and readiness flags leave the shop. No device names or ports.
-func (s *Station) reportStatus(id string) (string, bool) {
+func (s *Station) reportStatus(id string) (string, bool, bool, bool) {
 	if !s.lock.TryLock() {
-		return "busy", false
+		return "busy", false, false, false
 	}
 	defer s.lock.Unlock()
 	d, code := s.check(Plan{ID: id, Pages: 1, Copies: 1})
@@ -133,12 +136,17 @@ func (s *Station) reportStatus(id string) (string, bool) {
 				duplex = checker.CanRender(d, Plan{ID: id, Pages: 2, Copies: 1, Duplex: true})
 			}
 		}
-		return "ready", duplex
+		ink, both := d.Color, d.Color && duplex
+		if checker, ok := s.OS.(interface{ CanRender(Printer, Plan) bool }); ok && ink {
+			ink = checker.CanRender(d, Plan{ID: id, Pages: 1, Copies: 1, Color: true})
+			both = ink && duplex && checker.CanRender(d, Plan{ID: id, Pages: 2, Copies: 1, Color: true, Duplex: true})
+		}
+		return "ready", duplex, ink, both
 	case "offline", "missing", "spooler":
-		return "offline", false
+		return "offline", false, false, false
 	case "busy":
-		return "busy", false
+		return "busy", false, false, false
 	default:
-		return "attention", false
+		return "attention", false, false, false
 	}
 }
