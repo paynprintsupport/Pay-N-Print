@@ -16,10 +16,14 @@ Choose **Try a payment delay · ₹0** or **చెల్లింపు ఆల�
 
 The public branch builds a static site. The desktop app, phone pairing and staff services remain separate. Use Node 24 and npm ci, then npm run verify. The postbuild step generates dist/demo, including local PDF.js assets. Preview the built site with npm run preview and open /demo/index.html locally. Vercel also serves /demo through vercel.json.
 
+## Try the station inbox
+
+Open the [English sample](https://www.paynprint.shop/demo?lang=en&inbox=1) or [తెలుగు నమూనా](https://www.paynprint.shop/demo?lang=te&inbox=1). Review all three pages, then choose **Finish paperless test**. Two duplex copies use four A4 sheets. The sample estimate is ₹12 and the charge is ₹0. On the public site and in the standalone HTML, this is an independent built-in sample. It does not transmit the document in the main editor.
+
 ## Take a sample from the website to Windows
 
 1. In the [Print ATM demo](https://www.paynprint.shop/demo), choose the three-page sample, two copies and both sides. Choose **Save for Windows**. Copy the file opening code before closing the dialog, then download the .pnp file.
-2. Open **PayNPrint Station 1.6** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
+2. Open **PayNPrint Station 1.7** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
 3. For a paperless pickup test, open the file in the offline demo or the station's customer tab and submit the test order. The six-digit pickup code is separate from the file opening code.
 
 Use sample documents. Keep the file and code separate. Anyone with both can read the page images. The browser does not save the opening code for recovery. Clear the clipboard and remove downloaded copies after testing. The same file can be reopened. Check the queue before submitting again.

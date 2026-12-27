@@ -1,3 +1,4 @@
+import { inboxPanel, inboxLabels } from './inbox.mjs';
 import { transferPanel, transferLabels } from './transfer.mjs';
 import { paymentLabels, beforeQueue, paymentStep, key, snapshot, restore } from './payment-demo.mjs';
 import { monitorLabels, canInspect, paintMonitor, checkSheets } from './monitor.mjs';
@@ -8,10 +9,10 @@ import { lineQuote } from './pricing.mjs';
 import * as pdfjs from './pdf.mjs';
 const $ = (id) => document.getElementById(id);
 
-// Public, browser-only version of the v1.6 exercise. No station connection.
+// Public, browser-only version of the v1.7 exercise. No station connection.
 const asset = (path) => new URL(path, import.meta.url).href;
 pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
-Object.assign(labels, transferLabels, counterLabels, releaseLabels, monitorLabels, paymentLabels, {
+Object.assign(labels, inboxLabels, transferLabels, counterLabels, releaseLabels, monitorLabels, paymentLabels, {
   title: ['Print ATM demo', 'ప్రింటర్ ATM డెమో'],
   intro: [
     'Try a sample order through pickup. Your PDF stays on this device. No payment or printing.',
@@ -533,3 +534,6 @@ try {
 language();
 if (!receipt) await loadDocument();
 setInterval(tickRelease, 500);
+
+const openInbox = inboxPanel({t,pdfjs,asset});
+if (new URLSearchParams(location.search).get('inbox') === '1') openInbox();

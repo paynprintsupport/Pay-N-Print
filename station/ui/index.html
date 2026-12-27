@@ -25,6 +25,7 @@
           <p data-i="intro">Try an order with a sample PDF. No payment or printing.</p>
         </div>
         <div class="headActions">
+          <button id="inboxStart" hidden data-i="inboxDemo"></button>
           <a class="goHome" href="/"><span aria-hidden="true">←</span><span data-i="backHome"></span></a>
           <button id="clear" class="link" data-i="reset">Clear</button>
         </div>
@@ -141,8 +142,35 @@
           </div>
         </section>
       </div>
-      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.6</span></footer>
+      <footer><span id="privacy"></span><span>PayNPrint &nbsp; / &nbsp; 1.7</span></footer>
     </main>
+    <dialog id="inboxDialog" aria-labelledby="inboxTitle">
+      <div class="inboxHeader">
+        <div><h2 id="inboxTitle" data-i="inbox"></h2><small id="inboxMode"></small></div>
+        <button type="button" class="link" id="inboxClose" data-i="inboxClose"></button>
+      </div>
+      <strong id="inboxSuccess" hidden data-i="inboxCompleted"></strong>
+      <div id="inboxBody" hidden>
+        <div class="inboxPaper"><canvas id="inboxCanvas" width="1" height="1"></canvas></div>
+        <div class="inboxControls">
+          <strong id="inboxRef"></strong>
+          <dl>
+            <div><dt data-i="inboxSettings"></dt><dd id="inboxPlan"></dd></div>
+            <div><dt data-i="sheets"></dt><dd id="inboxSheets"></dd></div>
+            <div><dt data-i="inboxPrice"></dt><dd id="inboxAmount"></dd></div>
+            <div><dt data-i="inboxCount"></dt><dd id="inboxVisited"></dd></div>
+          </dl>
+          <div class="inboxNav">
+            <button id="inboxPrev" data-i="inboxBack"></button>
+            <strong id="inboxPage"></strong>
+            <button id="inboxNext" data-i="inboxForward"></button>
+          </div>
+          <button id="inboxFinish" disabled class="primary" data-i="inboxFinish"></button>
+        </div>
+      </div>
+      <p id="inboxStatus" role="status"></p>
+      <button id="inboxRestart" hidden class="primary"></button>
+    </dialog>
     <dialog id="portableDialog" aria-labelledby="portableTitle">
       <h2 id="portableTitle"></h2>
       <p id="portableNote"></p>
