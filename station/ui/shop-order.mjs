@@ -58,6 +58,8 @@ export async function outlet(slug,isTelugu){
       brand.dataset.theme=shop.theme;
       brand.textContent=(shop.tagline?shop.tagline+'  ·  ':'')+(shop.duplex&&shop.duplexRate?
         t('Duplex per sheet ₹','రెండు వైపుల షీట్ ధర ₹')+shop.duplexRate/100:shop.open&&!shop.duplex?t('Single-sided only','ఒక వైపు మాత్రమే'):'');
+      if(shop.open&&shop.duplex&&shop.duplexRate&&shop.oddSingle)brand.textContent+=t(' · Odd last page at the single-sided rate',' · చివరి బేసి పేజీకి ఒక వైపు ధర');
+      if(shop.open)brand.textContent+=(brand.textContent?' · ':'')+t('Maximum ','గరిష్ఠంగా ')+shop.maxCopies+t(' copies and ',' కాపీలు, ')+shop.maxSides+t(' printed sides per order',' ప్రింట్ వైపులు');
       brand.hidden=!brand.textContent;
     }else brand.hidden=true;
     $('mode').textContent=t('Shop order · Pilot','షాపు ఆర్డర్ · ప్రయోగ దశ');
@@ -72,6 +74,9 @@ export async function outlet(slug,isTelugu){
   function pass(result,plan){
     container.replaceChildren();
     if(!result||!shop?.open)return;
+    if(plan.copies>shop.maxCopies||plan.copies*plan.pages>shop.maxSides){
+      container.append(node('p',t('This order exceeds the shop limit. Reduce copies or select fewer pages, or ask at the counter.','షాపు పరిమితి మించింది. కాపీలు లేదా పేజీలు తగ్గించండి లేదా కౌంటర్‌లో అడగండి.')));return;
+    }
     const {ref,file}=result;
     const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
     const opt=node('input');opt.type='checkbox';opt.id='attach';
@@ -85,14 +90,14 @@ export async function outlet(slug,isTelugu){
       $('portableDialog').addEventListener('cancel',stop);
       try{
         const fields={token,ref,rate:shop.rate,pages:plan.pages,copies:plan.copies,sides:plan.duplex?'double':'single'};
-        if(plan.duplex&&shop.duplexRate)fields.duplexRate=shop.duplexRate;
+        if(plan.duplex&&shop.duplexRate){fields.duplexRate=shop.duplexRate;fields.oddSingle=shop.oddSingle;}
         if(opt.checked)fields.file=await new Promise((resolve,reject)=>{
           const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file);
         });
         const data=await send('order',fields);
         tracking={ref,token};job=data.job;paint();receipt(container);
       }catch(e){
-        message.textContent=e.message==='changed'||e.message==='paused'?t('Shop settings changed. Reload and check the price.','షాపు సెట్టింగులు మారాయి. రీలోడ్ చేసి ధర చూడండి.'):
+        message.textContent=e.message==='changed'||e.message==='paused'||e.message==='limit'?t('Shop settings changed. Reload and check the price.','షాపు సెట్టింగులు మారాయి. రీలోడ్ చేసి ధర చూడండి.'):
           t('Could not confirm. Retry this same pass, or untick file sharing to send details only.','ఆర్డర్ ధృవీకరణ అందలేదు. ఇదే పాస్‌తో మళ్లీ ప్రయత్నించండి లేదా ఫైల్ ఎంపిక తీసేయండి.');
       }finally{
         $('portableDialog').removeEventListener('cancel',stop);
@@ -105,5 +110,5 @@ export async function outlet(slug,isTelugu){
   try{shop=await send('profile');}catch{}
   if(tracking)await check('track');
   paint();
-  return {paint,pass,rate:shop?.rate??200,duplexRate:shop?.duplexRate||0,duplex:!!shop?.duplex};
+  return {paint,pass,maxCopies:shop?.maxCopies||3,maxSides:shop?.maxSides||10,oddSingle:!!shop?.oddSingle,rate:shop?.rate??200,duplexRate:shop?.duplexRate||0,duplex:!!shop?.duplex};
 }

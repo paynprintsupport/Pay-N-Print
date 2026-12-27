@@ -19,10 +19,15 @@ const active = j=>!['cancelled','collected'].includes(j.status);
 const paid = j=>['cash','upi'].includes(j.receipt);
 const safeJob = ({ref,pages,copies,sides,sheets,amount,created,updated,status,receipt='unpaid',source='counter',fileUntil=0})=>
   ({ref,pages,copies,sides,sheets,amount,created,updated,status,receipt,source,fileUntil});
-const account = r=>({id:r.id,name:r.name,revision:r.revision,created:r.created,slug:r.slug||'',rate:r.rate??200,duplexRate:r.duplexRate||0,
+const rules=r=>({oddSingle:r.oddSingle??!r.duplexRate,maxCopies:r.maxCopies||3,maxSides:r.maxSides||10});
+const account = r=>({...rules(r),id:r.id,name:r.name,revision:r.revision,created:r.created,slug:r.slug||'',rate:r.rate??200,duplexRate:r.duplexRate||0,
   tagline:r.tagline||'',theme:r.theme||'blue',accepting:r.accepting!==false,requireAgent:!!r.requireAgent,
   paused:!!r.paused,plan:r.plan||'Pilot',expiry:r.expiry||'',fee:r.fee||0});
-const visible = r=>({...account(r),jobs:r.jobs.map(safeJob)});
+const ownerJob=j=>({...safeJob(j),confirmedBy:j.confirmedBy||'',refundedBy:j.refundedBy||''});
+const visible = (r,member='')=>member?
+  {id:r.id,name:r.name,revision:r.revision,rate:r.rate??200,duplexRate:r.duplexRate||0,...rules(r),member,
+    jobs:r.jobs.filter(active).map(safeJob)}:
+  {...account(r),jobs:r.jobs.map(ownerJob),team:(r.team||[]).map(({id,name})=>({id,name}))};
 const summary = r=>({...account(r),count:r.jobs.length,open:r.jobs.filter(active).length,
   done:r.jobs.filter(j=>j.status==='collected').length,cancelled:r.jobs.filter(j=>j.status==='cancelled').length,
   received:r.jobs.filter(paid).reduce((n,j)=>n+j.amount,0),
@@ -104,11 +109,11 @@ async function owner(store,now,b,cookie,setup){
     shop.history=[{time:now,before,after:account(shop)},...(shop.history||[])].slice(0,50);
     await store.write(shop,item.tag);
   }else if(b.action!=='adminDetail')fail('details');
-  return {data:{...summary(shop),agent:await availability(store,shop,now),jobs:shop.jobs.map(safeJob),history:shop.history||[]}};
+  return {data:{...summary(shop),agent:await availability(store,shop,now),jobs:shop.jobs.map(ownerJob),history:shop.history||[]}};
 }
 
-const ticket = (shop, secret, now) => {
-  shop.sessions = [...shop.sessions.filter(s=>s.until>now).slice(-7),{key:hash(secret),until:now+maxAge}];
+const ticket = (shop, secret, now,member='') => {
+  shop.sessions = [...shop.sessions.filter(s=>s.until>now).slice(-7),{key:hash(secret),until:now+maxAge,member}];
   return shop.id+'.'+secret;
 };
 const transitions = {
@@ -165,7 +170,7 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
       const item=checkID(alias?.shop)?await store.read(alias.shop):null;
       const shop=item?.record;
       if(!shop||shop.slug!==body.slug)fail('unknown',404);
-      if(action==='profile')return {data:{name:shop.name,slug:shop.slug,rate:shop.rate??200,
+      if(action==='profile')return {data:{...rules(shop),name:shop.name,slug:shop.slug,rate:shop.rate??200,
         duplexRate:shop.duplexRate||0,theme:shop.theme||'blue',tagline:shop.tagline||'',...await mayOrder(store,shop,now)}};
       if(!tokenOK(body.token)||typeof body.ref!=='string'||!/^PN-[A-F0-9]{12}$/.test(body.ref))fail('details');
       let job=shop.jobs.find(j=>j.ref===body.ref);
@@ -174,7 +179,9 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
         const permission=await mayOrder(store,shop,now);
         if(!permission.open||body.sides==='double'&&!permission.duplex)fail('paused',403);
         if(body.rate!==(shop.rate??200)||body.sides==='double'&&(body.duplexRate||0)!==(shop.duplexRate||0))fail('changed',409);
-        if(body.copies>3||body.pages*body.copies>10)fail('details');
+        const limits=rules(shop);
+        if(shop.duplexRate&&body.sides==='double'&&limits.oddSingle!==!!body.oddSingle)fail('changed',409);
+        if(body.copies>limits.maxCopies||body.pages*body.copies>limits.maxSides)fail('limit',400);
         if(shop.jobs.filter(j=>j.source==='online'&&active(j)).length>=100)fail('full',409);
         job=addJob(shop,body,now);
         job.source='online';job.tracking=tracking;
@@ -209,35 +216,49 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
       return {data:{...visible(shop),agent:await availability(store,shop,now)},session};
     }
     if(action==='login'){
-      const id=typeof body.id==='string'?body.id.trim().toUpperCase():'';
-      if(!checkID(id))fail('login',401);
+      const loginID=typeof body.id==='string'?body.id.trim().toUpperCase():'';
+      if(!/^[A-F0-9]{12}(-[A-F0-9]{8})?$/.test(loginID))fail('login',401);
+      const [id,member='']=loginID.split('-');
       const found=await store.read(id);
       const shop=found?.record;
-      if(shop?.locked>now)fail('wait',429);
-      const value=await password(body.password,shop?.salt||fresh(16));
-      if(!shop || shop.id!==id)fail('login',401);
-      if(!timingSafeEqual(Buffer.from(shop.verifier,'hex'),value)){
-        shop.fails=(shop.fails||0)+1;
-        if(shop.fails>=5){shop.locked=now+60000;shop.fails=0;}
+      const user=member?shop?.team?.find(t=>t.id===member):shop;
+      if(user?.locked>now)fail('wait',429);
+      const value=await password(body.password,user?.salt||fresh(16));
+      if(!user||!shop||shop.id!==id)fail('login',401);
+      if(!timingSafeEqual(Buffer.from(user.verifier,'hex'),value)){
+        user.fails=(user.fails||0)+1;
+        if(user.fails>=5){user.locked=now+60000;user.fails=0;}
         await store.write(shop,found.tag);
         fail('login',401);
       }
       if(closed(shop,now))fail('paused',403);
-      shop.fails=0;
-      shop.locked=0;
-      const session=ticket(shop,fresh(32),now);
+      user.fails=0;
+      user.locked=0;
+      const session=ticket(shop,fresh(32),now,member);
       await store.write(shop,found.tag);
-      return {data:{...visible(shop),agent:await availability(store,shop,now)},session};
+      return {data:member?visible(shop,member):{...visible(shop),agent:await availability(store,shop,now)},session};
     }
     const [id,secret,extra]=cookie.split('.');
     if(!checkID(id)||!secret||!/^[A-F0-9]{64}$/.test(secret)||extra!==undefined)fail('expired',401);
     const found=await store.read(id);
     const shop=found?.record;
     const digest=hash(secret);
-    if(!shop || shop.id!==id || !shop.sessions.some(s=>s.until>now&&s.key===digest))fail('expired',401);
+    const login=shop?.sessions.find(s=>s.until>now&&s.key===digest);
+    if(!login||shop.id!==id)fail('expired',401);
+    const member=login.member||'';
+    const staff=shop.team?.find(t=>t.id===member);
+    if(member&&!staff)fail('expired',401);
+    if(member){
+      if(!['list','logout','add','move','receipt','download'].includes(action))fail('restricted',403);
+      if(['move','receipt','download'].includes(action)){
+        const j=shop.jobs.find(j=>j.ref===body.ref);
+        if(!j||!active(j)||body.method==='refunded'||(body.next==='cancelled'&&paid(j)))fail('restricted',403);
+      }
+    }
+    const view=async()=>member?visible(shop,member):{...visible(shop),agent:await availability(store,shop,now)};
     if(closed(shop,now))fail('expired',401);
     if(body.id!==undefined&&body.id!==id)fail('changed',409);
-    if(action==='list')return {data:{...visible(shop),agent:await availability(store,shop,now)}};
+    if(action==='list')return {data:await view()};
     if(body.id!==id)fail('changed',409);
     if(action==='logout'){
       shop.sessions=shop.sessions.filter(s=>s.key!==digest&&s.until>now);
@@ -245,11 +266,26 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
       return {data:{},session:''};
     }
     if(body.revision!==shop.revision)fail('changed',409);
-    if(action==='add'){
+    if(action==='teamAdd'){
+      const name=typeof body.name==='string'?body.name.trim():'';
+      if(!name||name.length>40||/[<>\x00-\x1f\x7f]/.test(name))fail('details');
+      shop.team??=[];
+      if(shop.team.some(t=>t.name.toLowerCase()===name.toLowerCase()))fail('takenName',409);
+      const salt=fresh(16);
+      const verifier=(await password(body.password,salt)).toString('hex');
+      shop.team.push({name,id:fresh(4),salt,verifier,created:now});
+    }else if(action==='teamRemove'){
+      if(!shop.team?.some(t=>t.id===body.member))fail('changed',409);
+      shop.team=shop.team.filter(t=>t.id!==body.member);
+      shop.sessions=shop.sessions.filter(s=>s.member!==body.member);
+    }else if(action==='add'){
       addJob(shop,body,now);
     }else if(action==='publish'){
       const {slug,rate,duplexRate=shop.duplexRate||0,tagline=shop.tagline||'',theme=shop.theme||'blue',
         accepting=shop.accepting!==false,requireAgent=!!shop.requireAgent}=body;
+      const {oddSingle=rules(shop).oddSingle,maxCopies=rules(shop).maxCopies,maxSides=rules(shop).maxSides}=body;
+      if(typeof oddSingle!=='boolean'||!Number.isInteger(maxCopies)||maxCopies<1||maxCopies>3||
+        !Number.isInteger(maxSides)||maxSides<1||maxSides>10)fail('details');
       if(duplexRate!==0&&!rateOK(duplexRate)||typeof tagline!=='string'||tagline.length>90||
         /[<>\x00-\x1f\x7f]/.test(tagline)||!['blue','teal','plum','rust'].includes(theme)||
         typeof accepting!=='boolean'||typeof requireAgent!=='boolean')fail('details');
@@ -261,7 +297,7 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
         if(!alias)await store.write({id,shop:shop.id});
         shop.slug=slug;
       }
-      Object.assign(shop,{rate,duplexRate,tagline:tagline.trim(),theme,accepting,requireAgent});
+      Object.assign(shop,{rate,duplexRate,oddSingle,maxCopies,maxSides,tagline:tagline.trim(),theme,accepting,requireAgent});
     }else if(action==='pair'||action==='unpair'){
       const code=fresh(32);
       shop.device=action==='pair'?{key:hash(code),until:now+8*3600000,agent:body.agent===true}:null;
@@ -275,6 +311,8 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
     }else if(action==='receipt'){
       const j=shop.jobs.find(j=>j.ref===body.ref);
       if(!j||!(paid(j)?body.method==='refunded':!j.receipt&&j.status!=='cancelled'&&['cash','upi'].includes(body.method)))fail('changed',409);
+      if(body.method==='refunded')j.refundedBy='Owner';
+      else j.confirmedBy=staff?staff.name+' · '+staff.id:'Owner';
       j.receipt=body.method;j.updated=now;
     }else if(action==='move'){
       const job=shop.jobs.find(j=>j.ref===body.ref);
@@ -284,7 +322,7 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
     }else fail('details');
     shop.revision++;
     await store.write(shop,found.tag);
-    return {data:{...visible(shop),agent:await availability(store,shop,now)}};
+    return {data:await view()};
   };
 }
 

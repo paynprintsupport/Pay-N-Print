@@ -28,7 +28,7 @@ test('two shops stay separate, login from a second device and logout',async()=>{
   const id=a.data.id;
   assert.notEqual(id,b.data.id);
   assert.ok(!JSON.stringify(records.get(id)).includes(create.password));
-  assert.deepEqual(Object.keys(a.data).sort(),['accepting','agent','created','duplexRate','expiry','fee','id','jobs','name','paused','plan','rate','requireAgent','revision','slug','tagline','theme']);
+  assert.deepEqual(Object.keys(a.data).sort(),['accepting','agent','created','duplexRate','expiry','fee','id','jobs','maxCopies','maxSides','name','oddSingle','paused','plan','rate','requireAgent','revision','slug','tagline','team','theme']);
   await assert.rejects(run({action:'list',id},b.session),/changed/);
   await assert.rejects(run({...add,id},b.session),/changed/);
   await assert.rejects(run({action:'list'},id+'.'+b.session.split('.')[1]),/expired/);

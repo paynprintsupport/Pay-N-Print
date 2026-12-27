@@ -109,7 +109,7 @@ test('tracking, cancellation, price snapshot, paused accounts and expiry at IST 
 test('agent is opt-in, expires safely, restricts duplex and never reprices an existing order',async()=>{
   const {run,advance}=fixture();
   const {session,data:{id}}=await run(register);
-  const publishBody={...publish,id,requireAgent:true,duplexRate:475,tagline:'My print shop',theme:'teal'};
+  const publishBody={...publish,id,requireAgent:true,duplexRate:475,oddSingle:false,tagline:'My print shop',theme:'teal'};
   const edit=(action,revision,fields={})=>run({action,revision,id,...fields},session);
   const profile=async()=>(await run({action:'profile',slug:order.slug})).data;
   await assert.rejects(run({...publishBody,tagline:'<x>'},session),/details/);
@@ -120,7 +120,7 @@ test('agent is opt-in, expires safely, restricts duplex and never reprices an ex
   await assert.rejects(run({...pulse,link:basic}),/expired/);
   const link=(await edit('pair',3,{agent:true})).data.link;
   await run({...pulse,link});
-  assert.deepEqual(await profile(),{slug:order.slug,duplexRate:475,rate:350,name:register.name,tagline:'My print shop',theme:'teal',open:true,duplex:false});
+  assert.deepEqual(await profile(),{slug:order.slug,duplexRate:475,oddSingle:false,maxCopies:3,maxSides:10,rate:350,name:register.name,tagline:'My print shop',theme:'teal',open:true,duplex:false});
   const request={...order,duplexRate:475};
   await assert.rejects(run(request),/paused/);
   await run({...pulse,link,duplex:true});
@@ -140,4 +140,38 @@ test('agent is opt-in, expires safely, restricts duplex and never reprices an ex
   assert.equal((await run({...order,action:'track'})).data.job.amount,1900);
   await run({...pulse,link,duplex:true});assert.equal((await profile()).open,false);
   await edit('unpair',7);await assert.rejects(run({...pulse,link}),/expired/);
+});
+test('staff can process the active queue but cannot change access or see staff, reports or keys',async()=>{
+  const {run}=fixture();const a=await run(register),id=a.data.id;
+  const owner=(action,revision,fields={})=>run({id,action,revision,...fields},a.session);
+  const pwd=secret();
+  const add=await owner('teamAdd',1,{name:'Counter A',password:pwd});
+  const member=add.data.team[0].id;
+  assert.deepEqual(Object.keys(add.data.team[0]).sort(),['id','name']);
+  const login={action:'login',id:id+'-'+member,password:pwd};
+  const staff=await run(login);
+  const send=(action,revision,fields={})=>run({id,action,revision,...fields},staff.session);
+  assert.equal(staff.data.member,member);
+  for(const k of ['team','plan','fee','agent','sessions','history'])assert.ok(!(k in staff.data));
+  for(const act of ['pair','teamAdd','teamRemove','publish','unpair'])await assert.rejects(send(act,2),/restricted/);
+  await send('add',2,{pages:1,copies:1,sides:'single',ref:order.ref});
+  await send('receipt',3,{ref:order.ref,method:'cash'});
+  await assert.rejects(send('receipt',4,{ref:order.ref,method:'refunded'}),/restricted/);
+  await assert.rejects(send('move',4,{ref:order.ref,next:'cancelled'}),/restricted/);
+  const data=(await owner('list')).data;
+  assert.ok(data.jobs[0].confirmedBy.includes('Counter A'));
+  await owner('teamRemove',4,{member});
+  await assert.rejects(send('list'),/expired/);await assert.rejects(run(login),/login/);
+});
+test('odd-page pricing, copies, limits and updated quotes are enforced by the shop',async()=>{
+  const {run}=fixture();const a=await run(register);
+  const account={...publish,id:a.data.id,duplexRate:475,maxCopies:2,maxSides:6,oddSingle:true};
+  await assert.rejects(run({...account,maxSides:11},a.session),/details/);
+  await run(account,a.session);
+  const valid={...order,duplexRate:475,oddSingle:true};
+  await assert.rejects(run({...valid,oddSingle:false}),/changed/);
+  await assert.rejects(run({...valid,copies:3,pages:1}),/limit/);
+  await assert.rejects(run({...valid,pages:4}),/limit/);
+  const {data:{job}}=await run(valid);
+  assert.equal(job.amount,1650);assert.equal(job.sheets,4);
 });

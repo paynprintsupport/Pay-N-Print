@@ -32,7 +32,7 @@
       <h2 id="entryTitle"></h2>
       <div class="switch"><button id="login" data-i="login"></button><button id="register" data-i="register"></button></div>
       <form id="access" method="post">
-        <label id="idField"><span data-i="id"></span><input id="shopID" maxlength="12" required placeholder="A19B82C7DE34" autocapitalize="characters" autocomplete="username"></label>
+        <label id="idField"><span data-i="loginID"></span><input id="shopID" maxlength="21" required placeholder="A19B82C7DE34" autocapitalize="characters" autocomplete="username"></label>
         <label id="nameField" hidden><span data-i="name"></span><input id="shopName" disabled required maxlength="60" autocomplete="organization"></label>
         <label><span data-i="password"></span><input id="password" type="password" required minlength="10" maxlength="128" autocomplete="current-password"></label>
         <div id="consent" hidden>
@@ -62,6 +62,9 @@
           <label><span data-i="slug"></span><input required id="slug" minlength="3" maxlength="32" pattern="[a-z][a-z0-9\-]{1,30}[a-z0-9]" placeholder="srisailam-print" autocapitalize="off"></label>
           <label><span data-i="rate"></span><input id="rate" type="number" min="0.50" step="0.01" max="200" required></label>
           <label><span data-i="duplexRate"></span><input id="duplexRate" type="number" min="0.50" step="0.01" max="200"></label>
+          <label><span data-i="odd"></span><select id="oddSingle"><option value="yes" data-i="oddSide"></option><option value="no" data-i="oddSheet"></option></select></label>
+          <label><span data-i="maxCopies"></span><input type="number" required id="maxCopies" min="1" max="3"></label>
+          <label><span data-i="maxSides"></span><input type="number" required id="maxSides" min="1" max="10"></label>
           <label><span data-i="tagline"></span><input id="tagline" maxlength="90"></label>
           <label><span data-i="theme"></span><select id="theme"><option value="blue" data-i="blue"></option><option value="teal" data-i="teal"></option><option value="plum" data-i="plum"></option><option value="rust" data-i="rust"></option></select></label>
           <label><span data-i="availability"></span><select id="availability"><option value="open" data-i="open"></option><option value="auto" data-i="auto"></option><option value="stop" data-i="stop"></option></select></label>
@@ -78,6 +81,27 @@
         <div class="row"><button id="pairAgent" class="primary" data-i="pairAgent"></button><button id="pair" data-i="pair"></button><button id="unpair" data-i="unpair"></button></div>
         <input id="link" readonly hidden aria-label="Station key">
         <button id="copyKey" hidden data-i="copyKey"></button>
+      </details>
+    </div>
+    <div class="card" id="management">
+      <details id="teamSettings">
+        <summary data-i="team"></summary>
+        <p data-i="staffHint" class="muted"></p>
+        <form id="invite" method="post">
+          <label><span data-i="staffName"></span><input id="staffName" maxlength="40" required autocomplete="off"></label>
+          <label><span data-i="password"></span><input type="password" id="staffPassword" minlength="10" maxlength="128" required autocomplete="new-password"></label>
+          <button class="primary" data-i="addStaff"></button>
+        </form>
+        <div id="members"></div>
+      </details>
+      <details id="reports">
+        <summary data-i="reports"></summary>
+        <div class="row">
+          <label><span data-i="period"></span><select id="period"><option value="1" data-i="today"></option><option value="7" selected>7</option><option value="30">30</option><option value="90">90</option></select></label>
+          <button id="reportCSV" data-i="csv"></button>
+        </div>
+        <div id="totals" aria-live="polite"></div>
+        <p class="muted" data-i="periodHelp"></p>
       </details>
     </div>
     <div class="card queue">

@@ -120,7 +120,8 @@ function update() {
     $(id).disabled = busy;
   if(outlet&&!outlet.duplex){$('double').disabled=true;$('duplexFixture').hidden=true;}
   $('minus').disabled = busy || copies === 1 || !pages;
-  $('plus').disabled = busy || copies >= 3 || !pages || pages * (copies + 1) > 10;
+  $('plus').disabled = busy || copies >= (outlet?.maxCopies||3) || !pages || pages * (copies + 1) > (outlet?.maxSides||10);
+  if(outlet&&(outlet.maxCopies<2||outlet.maxSides<6))$('duplexFixture').hidden=true;
   $('copies').textContent = copies;
   for (const id of ['single', 'double'])
     $(id).setAttribute('aria-pressed', String((id === 'double') === duplex));

@@ -4,12 +4,25 @@ import qrcode from '/demo/qrcode.mjs';
 import {save,ordersCSV} from './report.js';
 import {shopQuote} from '/demo/pricing.mjs';
 const messages = {
+  loginID:['Shop ID or staff login ID','షాపు ఐడీ లేదా సిబ్బంది లాగిన్ ఐడీ'],
+  team:['Team & staff access','సిబ్బంది లాగిన్లు'],
+  staffName:['Staff name','సిబ్బంది పేరు'],addStaff:['Create staff login','సిబ్బంది లాగిన్ ఇవ్వండి'],
+  staffHint:['Share their assigned login ID and password privately. Staff can see active jobs, open files and record receipts. Only the shop owner can change settings, manage staff, refund or view history and reports.','వారి లాగిన్ ఐడీ, పాస్‌వర్డ్ వ్యక్తిగతంగా ఇవ్వండి. సిబ్బంది ప్రస్తుత ఆర్డర్లు, ఫైళ్లు చూడవచ్చు, వసూళ్లు నమోదు చేయవచ్చు. సెట్టింగులు, సిబ్బంది నిర్వహణ, రిఫండ్, చరిత్ర, రిపోర్టులు యజమానికి మాత్రమే.'],
+  remove:['Remove access','అనుమతి తీసేయండి'],revoke:['Remove this login and sign them out?','ఈ లాగిన్ రద్దు చేసి లాగౌట్ చేయాలా?'],
+  takenName:['This staff name is already in use.','ఈ పేరు ఇప్పటికే వాడుతున్నారు.'],restricted:['Owner access required.','యజమానికి మాత్రమే అనుమతి ఉంది.'],
+  reports:['Sales & order reports','వసూళ్లు, ఆర్డర్ రిపోర్టులు'],period:['Days including today','ఈ రోజుతో కలిపి రోజులు'],today:['Today','ఈ రోజు'],
+  periodHelp:['Orders created in the selected period, by IST date. Based on up to 500 retained jobs. Fully refunded receipts are excluded from collections.','ఈ కాలంలో నమోదైన గరిష్ఠంగా 500 భద్రపరచిన ఆర్డర్లు. సమయం IST. రిఫండ్ చేసినవి వసూళ్లలో చేర్చలేదు.'],
+  odd:['Last unpaired page','చివర మిగిలిన ఒక పేజీ'],oddSide:['Single-side price','ఒక వైపు ధర'],oddSheet:['Duplex sheet price','రెండు వైపుల షీట్ ధర'],
+  maxCopies:['Max copies per online order · 1–3','ఆన్‌లైన్ గరిష్ఠ కాపీలు · 1–3'],
+  maxSides:['Max printed sides incl. copies · 1–10','కాపీలతో కలిపి గరిష్ఠ ప్రింట్ వైపులు · 1–10'],
+  received:['Total received','మొత్తం వసూళ్లు'],operator:['Recorded by','నమోదు చేసినవారు'],
+
   tagline:['Tagline for customers','షాపు పరిచయం'],theme:['Shop colour','షాపు పేజీ రంగు'],
   blue:['Blue','నీలం'],teal:['Teal','ఆకుపచ్చ'],plum:['Plum','ఊదా'],rust:['Rust','ఎరుపు'],
   duplexRate:['Duplex per sheet ₹ (optional)','రెండు వైపులైతే షీట్ ధర ₹ (ఐచ్ఛికం)'],
   availability:['Online orders','ఆన్‌లైన్ ఆర్డర్లు'],open:['Accept orders','ఆర్డర్లు తీసుకోండి'],
   auto:['Only when printer is ready','ప్రింటర్ సిద్ధంగా ఉన్నప్పుడే'],stop:['Pause new orders','కొత్త ఆర్డర్లు ఆపండి'],
-  rules:['Blank duplex rate uses the per-side price. Otherwise each duplex sheet, including an odd last page, uses the sheet price. Printer-ready mode needs a live agent signal every 150 seconds.','షీట్ ధర ఖాళీగా ఉంచితే ఒక్కో వైపు ధర వర్తిస్తుంది. ఇస్తే రెండు వైపుల ఆర్డర్‌లో చివరి బేసి పేజీకి కూడా షీట్ ధరే. ప్రింటర్ మోడ్‌లో 150 సెకన్లలోపు ఏజెంట్ నుంచి సమాచారం రావాలి.'],
+  rules:['Blank duplex price uses per-side billing. If you enter a sheet price, choose how to bill the last odd page of each copy. Printer-ready mode needs a signal every 150 seconds.','షీట్ ధర ఖాళీగా ఉంచితే ఒక్కో వైపు ధర వర్తిస్తుంది. షీట్ ధర ఇస్తే చివరి బేసి పేజీ ధరను విడిగా ఎంచుకోండి. ప్రింటర్ మోడ్‌లో 150 సెకన్లలోపు ఏజెంట్ నుంచి సమాచారం రావాలి.'],
   signal:['Printer agent','ప్రింటర్ ఏజెంట్'],manualMode:['Manual','మాన్యువల్'],
   disconnected:['Disconnected','కనెక్షన్ లేదు'],busy:['Printer busy','ప్రింటర్ బిజీ'],attention:['Check printer','ప్రింటర్ చూడండి'],
   offline:['Offline','ఆఫ్‌లైన్'],stale:['Signal lost','సిగ్నల్ లేదు'],stopped:['Stopped','ఆగింది'],
@@ -113,11 +126,20 @@ function render(){
   $('entry').hidden=!!shop||loading;
   $('dashboard').hidden=$('out').hidden=!shop;
   mode(creating);
-  if(!shop){
+  $('account').hidden=$('management').hidden=$('closed').hidden=!!shop?.member;
+  if(!shop||shop.member){
+    $('invite').reset();$('members').replaceChildren();$('totals').replaceChildren();
     $('settings').reset();$('qr').removeAttribute('src');$('qrSave').removeAttribute('href');$('url').removeAttribute('href');write('url','');write('planInfo','');$('link').value='';
+  }
+  if(!shop){
     for(const id of ['jobs','stats','identity','title'])$(id).replaceChildren();
     return;
   }
+  if(shop.member)historyView=false;
+  else{
+  renderManagement();
+  $('maxSides').value=shop.maxSides;$('maxCopies').value=shop.maxCopies;
+  $('oddSingle').value=shop.oddSingle?'yes':'no';
   write('planInfo',shop.plan+' · '+(shop.expiry?shop.expiry+' IST · ':'')+money(shop.fee)+'   /   A4 '+money(shop.rate));
   $('slug').value=shop.slug;$('slug').readOnly=!!shop.slug;
   $('rate').value=shop.rate/100;
@@ -137,7 +159,8 @@ function render(){
   }
   $('copyKey').hidden=$('link').hidden=!shop.link;
   $('link').value=shop.link||'';
-  write('identity',shop.id);write('title',shop.name);
+  }
+  write('identity',shop.id+(shop.member?'-'+shop.member:''));write('title',shop.name);
   const stages=['waiting','printing','ready','collected'];
   $('stats').replaceChildren(...stages.map(stage=>{
     const e=node('div',t(stage));
@@ -158,7 +181,8 @@ function render(){
       return b;
     };
     if(j.receipt==='unpaid'&&j.status!=='cancelled')buttons.append(receipt('cash'),receipt('upi'));
-    if(['cash','upi'].includes(j.receipt))buttons.append(receipt('refunded'));
+    if(j.confirmedBy)code.append(node('span',t('operator')+' · '+j.confirmedBy));
+    if(!shop.member&&['cash','upi'].includes(j.receipt))buttons.append(receipt('refunded'));
     if(j.fileUntil>Date.now()&&!historyView){
       const b=node('button',t('download'));
       b.onclick=()=>request('download',{ref:j.ref});buttons.append(b);
@@ -173,7 +197,7 @@ function render(){
       return b;
     };
     if(!historyView){
-      if(j.status!=='ready')buttons.append(action('cancelled','link'));
+      if(j.status!=='ready'&&!(shop.member&&['cash','upi'].includes(j.receipt)))buttons.append(action('cancelled','link'));
       buttons.append(action(next[j.status],'primary'));
     }
     row.append(code,details,node('em',t(j.status),j.status),buttons);
@@ -234,6 +258,7 @@ async function request(action,fields={}){
     if(action==='register'||action==='login'){
       changedAccount();$('access').reset();$('save').hidden=action!=='register';
     }
+    if(action==='teamAdd')$('invite').reset();
     if(action==='add'){historyView=false;$('sheet').close();}
   }catch{notify('unavailable');}
   finally{loading=false;render();lock(false);}
@@ -256,7 +281,7 @@ $('access').onsubmit=e=>{
   else request('login',{id:$('shopID').value.trim(),password});
 };
 $('copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText(shop.id);write('copy',t('copied'));}
+  try{await navigator.clipboard.writeText($('identity').textContent);write('copy',t('copied'));}
   catch{const r=document.createRange();r.selectNodeContents($('identity'));getSelection().removeAllRanges();getSelection().addRange(r);}
 };
 $('active').onclick=()=>{historyView=false;render();};
@@ -361,10 +386,40 @@ $('job').onsubmit=e=>{
     copies:Number($('copies').value),sides:$('sides').value});
 };
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+function dated(){
+  const day=86400000,offset=19800000;
+  const midnight=Math.floor((Date.now()+offset)/day)*day-offset;
+  const start=midnight-(Number($('period').value)-1)*day;
+  return shop.jobs.filter(j=>j.created>=start&&j.created<midnight+day);
+}
+function renderManagement(){
+  $('members').replaceChildren(...shop.team.map(member=>{
+    const line=node('div',undefined,'row');
+    const remove=node('button',t('remove'));
+    remove.onclick=()=>{if(confirm(t('revoke')+' '+member.name))request('teamRemove',{member:member.id});};
+    line.append(node('b',member.name),node('code',shop.id+'-'+member.id),remove);
+    return line;
+  }));
+  const jobs=dated();
+  const sum=key=>jobs.filter(j=>j.receipt===key).reduce((n,j)=>n+j.amount,0);
+  const values=[['orders',jobs.length],['collected',jobs.filter(j=>j.status==='collected').length],
+    ['cash',money(sum('cash'))],['upi',money(sum('upi'))],['refunded',money(sum('refunded'))],['received',money(sum('cash')+sum('upi'))]];
+  $('totals').replaceChildren(...values.map(([key,value])=>{
+    const box=node('div',t(key));box.append(node('b',String(value)));return box;
+  }));
+}
+$('invite').onsubmit=e=>{
+  e.preventDefault();
+  const password=$('staffPassword').value;$('staffPassword').value='';
+  request('teamAdd',{name:$('staffName').value,password});
+};
+$('period').onchange=()=>renderManagement();
+$('reportCSV').onclick=()=>ordersCSV({...shop,jobs:dated()});
 $('csv').onclick=()=>ordersCSV(shop);
 $('settings').onsubmit=e=>{
   e.preventDefault();
   request('publish',{slug:$('slug').value.trim(),rate:Math.round(Number($('rate').value)*100),
+    maxSides:Number($('maxSides').value),maxCopies:Number($('maxCopies').value),oddSingle:$('oddSingle').value==='yes',
     duplexRate:Math.round(Number($('duplexRate').value)*100),tagline:$('tagline').value,theme:$('theme').value,
     accepting:$('availability').value!=='stop',requireAgent:$('availability').value==='auto'});
 };

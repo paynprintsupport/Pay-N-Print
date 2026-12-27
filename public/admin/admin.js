@@ -158,8 +158,8 @@ function show(s){
     summary([[t('Orders','ఆర్డర్లు'),s.count],[t('Picked up','తీసుకున్నారు'),s.done],[t('Received','వసూలు'),money(s.received)],[t('Refunds','తిరిగి ఇచ్చినవి'),money(s.refunded)]]),
     el('section',[el('h2',t('Shop settings','షాపు సెట్టింగులు')),form],'card'),
     el('section',[el('div',[el('h2',t('Orders','ఆర్డర్లు')),btn('CSV ↓',()=>ordersCSV(s))],'row'),
-      jobs.length?table([t('Order','ఆర్డర్'),'IST',t('Pages × copies','పేజీలు × కాపీలు'),t('Estimate','అంచనా'),t('Status','స్థితి'),t('Receipt','వసూలు')],
-        jobs.map(j=>[j.ref,stamp(j.created),j.pages+' × '+j.copies,money(j.amount),status(j.status),status(j.receipt)])):el('p',t('No orders yet.','ఆర్డర్లు లేవు.'))],'card'),
+      jobs.length?table([t('Order','ఆర్డర్'),'IST',t('Pages × copies','పేజీలు × కాపీలు'),t('Estimate','అంచనా'),t('Status','స్థితి'),t('Receipt','వసూలు'),t('Confirmed by','నమోదు చేసినవారు')],
+        jobs.map(j=>[j.ref,stamp(j.created),j.pages+' × '+j.copies,money(j.amount),status(j.status),status(j.receipt),j.confirmedBy||'—'])):el('p',t('No orders yet.','ఆర్డర్లు లేవు.'))],'card'),
     el('details',[el('summary',t('Admin changes · last 50','అడ్మిన్ మార్పులు · చివరి 50')),table(['IST',t('Before','ముందు'),t('After','తరువాత')],changes.map(c=>[stamp(c.time),timeline(c.before),timeline(c.after)]))],'card'));
   window.scrollTo(0,0);
 }

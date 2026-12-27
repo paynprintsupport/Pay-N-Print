@@ -109,3 +109,16 @@ dialog h2{margin:0}
 #settings{grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr))}
 #settings .muted{grid-column:1/-1;margin:0}
 #settings button{width:fit-content}
+#management{margin:0 0 18px;padding:18px 24px}
+#management summary{font-weight:750;color:var(--blue);cursor:pointer}
+#reports{padding-top:12px;margin-top:12px;border-top:1px solid var(--edge)}
+#invite{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:12px;margin:18px 0}
+#invite label{margin:0}
+#members .row{padding:12px 0;border-top:1px solid var(--edge);overflow-wrap:anywhere}
+#members code{user-select:all;background:#eff4ff;padding:5px 10px;border-radius:6px}
+#members button{color:#a12412}
+#totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(137px,100%),1fr));gap:10px}
+#totals div{background:#f3f7ff;padding:12px;border-radius:12px;font-size:14px}
+#totals div:last-child{background:#ddf8ed;color:#095b41}
+#totals b{display:block;font-size:20px;overflow-wrap:anywhere}
+@media(max-width:780px){#invite{grid-template-columns:1fr}#management{padding:16px}}

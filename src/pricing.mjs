@@ -16,12 +16,13 @@ export function canTransition(from,to) {
   return ({RECEIVED:['ACCEPTED','CANCELLED'],ACCEPTED:['READY','CANCELLED'],READY:['COLLECTED','CANCELLED'],COLLECTED:[],CANCELLED:[]}[from]||[]).includes(to);
 }
 
-// Optional shop duplex tariff is per physical sheet, including the final odd page of each copy.
+// Optional shop duplex tariff is per physical sheet, with an optional single-side charge on each unpaired page.
 export function shopQuote(pages,copies,sides,shop){
   const q=lineQuote(pages,copies,'A4',sides,{A4:shop.rate??200});
   if(sides==='double'&&shop.duplexRate){
     if(!Number.isInteger(shop.duplexRate)||shop.duplexRate<50||shop.duplexRate>20000)throw Error('Invalid duplex tariff');
-    q.amount=q.sheets*shop.duplexRate;
+    const singles=shop.oddSingle&&pages%2?copies:0;
+    q.amount=(q.sheets-singles)*shop.duplexRate+singles*(shop.rate??200);
   }
   return q;
 }
