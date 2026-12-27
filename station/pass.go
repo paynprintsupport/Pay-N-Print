@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"regexp"
+	"strconv"
 	"time"
 )
 
@@ -19,6 +20,16 @@ var pickupDigits = regexp.MustCompile("^[0-9]{6}$")
 // the encrypted file. Never treat the file, its reference or PIN as payment.
 func (s *Station) admitPass(w http.ResponseWriter, r *http.Request) {
 	id := r.Header.Get("X-PayNPrint-Pass")
+	binding, rawAmount := r.Header.Get("X-PayNPrint-Binding"), r.Header.Get("X-PayNPrint-Amount")
+	amount := 0
+	if binding != "" || rawAmount != "" {
+		value, err := strconv.Atoi(rawAmount)
+		if !printerToken.MatchString(binding) || err != nil || value < 50 || value > 200000 {
+			fail(w, 400, "invalid")
+			return
+		}
+		amount = value
+	}
 	proof, err := hex.DecodeString(r.Header.Get("X-PayNPrint-Verifier"))
 	if !passID.MatchString(id) || err != nil || len(proof) != sha256.Size {
 		fail(w, 400, "invalid")
@@ -50,7 +61,7 @@ func (s *Station) admitPass(w http.ResponseWriter, r *http.Request) {
 		s.counter.imports = make(map[string]struct{})
 	}
 	s.counter.imports[id] = struct{}{}
-	o := &order{ID: id, Pass: true, State: "queued", Pages: p.Pages, Copies: p.Copies, Duplex: p.Duplex, pixels: pixels, expires: s.now().Add(30 * time.Minute)}
+	o := &order{ID: id, Pass: true, Protected: binding != "", binding: binding, Amount: amount, State: "queued", Pages: p.Pages, Copies: p.Copies, Duplex: p.Duplex, pixels: pixels, expires: s.now().Add(30 * time.Minute)}
 	copy(o.verifier[:], proof)
 	s.counter.orders = append(s.counter.orders, o)
 	reply(w, 200, map[string]any{"order": o})

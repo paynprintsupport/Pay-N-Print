@@ -17,6 +17,9 @@ import (
 // Counter state is process-local. All accesses use the station lock, including
 // the native dialog and submission. A cancelled job cannot race a print.
 type order struct {
+	Protected            bool `json:"protected,omitempty"`
+	Amount               int  `json:"amount,omitempty"`
+	binding              string
 	Pass                 bool `json:"pass,omitempty"`
 	verifier             [32]byte
 	Queue                *jobWatch    `json:"queue,omitempty"`
@@ -231,7 +234,7 @@ func (s *Station) counterRequest(w http.ResponseWriter, r *http.Request) {
 		}
 	case action == "revoke" && o.releaseActive():
 		o.unhold("releaseRevoked")
-	case action == "simulate" && o.State == "queued":
+	case action == "simulate" && o.State == "queued" && !o.Protected:
 		o.finish("simulated", now)
 	case action == "verify" && (o.State == "submitted" || o.State == "review"):
 		if !o.Queue.inspectable() {

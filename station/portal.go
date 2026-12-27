@@ -15,13 +15,14 @@ const portalOrigin = "https://www.paynprint.shop"
 
 var portalLink = regexp.MustCompile("^[A-F0-9]{12}[.][A-F0-9]{64}$")
 
-// The dashboard connection has no access to print authorization, local files or the printer.
+// This endpoint lists orders, reports status and fetches encrypted files. Claims are separate.
 type portalQueue struct {
 	State  string `json:"state"`
 	Duplex bool   `json:"duplex"`
 	Name   string `json:"name"`
 	Until  int64  `json:"until"`
 	Jobs   []struct {
+		Strict    bool   `json:"strict"`
 		FileUntil int64  `json:"fileUntil"`
 		Ref       string `json:"ref"`
 		Pages     int    `json:"pages"`
@@ -61,6 +62,7 @@ func (s *Station) portalRequest(w http.ResponseWriter, r *http.Request, transpor
 			return
 		}
 		params["action"] = "stationFile"
+		params["protocol"] = 2
 		params["ref"] = ref
 	}
 	body, _ := json.Marshal(params)
@@ -84,7 +86,7 @@ func (s *Station) portalRequest(w http.ResponseWriter, r *http.Request, transpor
 		return
 	}
 	if r.URL.Path == "/device/document" {
-		var envelope struct{ File string }
+		var envelope struct{ File, Binding string }
 		if res.StatusCode != 200 || json.NewDecoder(io.LimitReader(res.Body, 2900000)).Decode(&envelope) != nil {
 			fail(w, 404, "missing")
 			return
@@ -93,6 +95,13 @@ func (s *Station) portalRequest(w http.ResponseWriter, r *http.Request, transpor
 		if err != nil || len(blob) < 70 || len(blob) > 2097152 || string(blob[:4]) != "PNP2" || fmt.Sprintf("PN-%X", blob[4:10]) != ref {
 			fail(w, 400, "document")
 			return
+		}
+		if envelope.Binding != "" {
+			if !printerToken.MatchString(envelope.Binding) {
+				fail(w, 400, "document")
+				return
+			}
+			w.Header().Set("X-PayNPrint-Binding", envelope.Binding)
 		}
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Write(blob)

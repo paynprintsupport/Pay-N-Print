@@ -58,18 +58,19 @@ type System interface {
 	Print(Printer, Plan, []byte, string) (int, error)
 }
 type Station struct {
-	Host, Key string
-	OS        System
-	lock      sync.Mutex
-	counter   counter
-	inbox     *stationInbox
-	manual    *jobWatch
-	readers   chan struct{}
-	phone     *phoneSession
-	ticket    string
-	expires   time.Time
-	digest    [32]byte
-	now       func() time.Time
+	claimTransport http.RoundTripper
+	Host, Key      string
+	OS             System
+	lock           sync.Mutex
+	counter        counter
+	inbox          *stationInbox
+	manual         *jobWatch
+	readers        chan struct{}
+	phone          *phoneSession
+	ticket         string
+	expires        time.Time
+	digest         [32]byte
+	now            func() time.Time
 }
 
 func nonce() string { b := make([]byte, 32); rand.Read(b); return hex.EncodeToString(b) }
@@ -258,6 +259,10 @@ func (s *Station) api(w http.ResponseWriter, r *http.Request) {
 		s.authorize(w, queued, d, p)
 		return
 	}
+	if queued != nil && queued.Protected && !portalLink.MatchString(r.Header.Get("X-PayNPrint-Agent")) {
+		fail(w, 409, "paymentHeld")
+		return
+	}
 	if !s.OS.Confirm(d, p) {
 		fail(w, 409, "cancelled")
 		return
@@ -271,6 +276,19 @@ func (s *Station) api(w http.ResponseWriter, r *http.Request) {
 		if !s.now().Before(queued.expires) {
 			fail(w, 409, "changed")
 			return
+		}
+		if queued.Protected {
+			if !s.claimPaid(r.Context(), queued, r.Header.Get("X-PayNPrint-Agent")) {
+				fail(w, 409, "paymentHeld")
+				return
+			}
+			// Once claimed, a changed printer or a disconnected client means manual review.
+			d, status = s.check(p)
+			if status != "ready" || r.Context().Err() != nil || !s.now().Before(queued.expires) {
+				queued.finish("review", s.now())
+				fail(w, 409, "review")
+				return
+			}
 		}
 		// Hold the order before calling the driver. An unknown outcome cannot
 		// return it to the queue, even if the HTTP client disconnects.
@@ -347,7 +365,7 @@ func main() {
 	os.Unsetenv("PNP_STATION_TOKEN")
 	url := "http://" + s.Host + "/#" + s.Key
 	server := http.Server{Handler: s.handler(), ReadHeaderTimeout: 6 * time.Second, ReadTimeout: 45 * time.Second, IdleTimeout: 45 * time.Second, MaxHeaderBytes: 16384}
-	fmt.Println("PayNPrint  |  Windows print station  |  2.3 pilot")
+	fmt.Println("PayNPrint  |  Windows print station  |  2.4 pilot")
 	fmt.Println("Phone access starts off. Keep this window open. Press Ctrl+C to exit when the printer is idle.")
 	fmt.Println("If the browser does not open, paste this private address into Edge on this computer:")
 	fmt.Println(url)

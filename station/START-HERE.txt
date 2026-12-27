@@ -1,5 +1,46 @@
-PayNPrint  /  Windows 11 x64  /  Print Station 2.3 pilot
+PayNPrint  /  Windows 11 x64  /  Print Station 2.4 pilot
 USB, Wi-Fi and shared Windows printers  •  English + తెలుగు
+
+## Payment before printing  /  ప్రింట్‌కు ముందు చెల్లింపు
+
+Use sample files and simulated receipts in the pilot. This option starts off.
+It applies to new QR orders only. Existing holds survive a settings change.
+
+1. Sign in at https://www.paynprint.shop/shops as shop owner. Under
+   Payment before printing choose Payment first and Save rule. In Connect
+   Windows Station create a payment key. It replaces the previous key and
+   lasts 8 hours. A standard agent or view-only key cannot release these jobs.
+2. On Station 2.4 select the printer, paste this key in Printer Agent and
+   start the agent. Leave this tab open. New protected orders pause without
+   an active payment key. Use the printer-ready setting for a readiness check.
+3. The customer must opt into sending the encrypted pass up to 2 MB. It is
+   accessible for up to 24 hours. Keep the pickup PIN private. Give the long
+   opening code to the operator separately. Verify receipt before recording
+   Cash or UPI. A staff entry is a manual confirmation.
+4. Refresh the agent. Open through the online queue, enter the code, check
+   the reference, pages and amount, then add to the counter queue. Review
+   the preview, check the printer and approve the Windows prompt. The server
+   rechecks the receipt and grants one authorization before the driver runs.
+5. Refresh the dashboard. Printing means authorized. Inspect the Windows
+   queue and count the sheets before marking Ready. If interrupted or unsure,
+   check the paper and spooler first. Do not submit again. Resolve or cancel
+   the order before recording a refund. Record only money already returned.
+
+Manual imports and local files are independent. Do not reopen a protected
+order as a local file. The offline tool cannot verify an online receipt.
+
+షాపు యజమాని లాగిన్‌లో ‘ప్రింట్‌కు ముందు చెల్లింపు’ తెరిచి ‘ముందుగా చెల్లింపు’
+ఎంచుకుని సేవ్ చేయండి. ‘Windows స్టేషన్ కనెక్ట్ చేయండి’లో చెల్లింపు కీ తీసుకోండి.
+8 గంటల తర్వాత కొత్త కీ అవసరం. స్టేషన్‌లో ప్రింటర్ ఎంచుకుని కీతో ఏజెంట్
+ప్రారంభించండి. ఇది కొత్త QR ఆర్డర్లకే వర్తిస్తుంది. ఈ దశలో నమూనాలు మాత్రమే వాడండి.
+
+కస్టమర్ ఎన్‌క్రిప్ట్ చేసిన పాస్ పంపేందుకు అనుమతి ఇవ్వాలి. పరిమితి 2 MB.
+ఫైల్ గరిష్ఠంగా 24 గంటలు అందుబాటులో ఉంటుంది. పొడవైన కోడ్ విడిగా తీసుకోండి.
+చెల్లింపు నిర్ధారించాకే నగదు లేదా UPI నమోదు చేయండి. ఏజెంట్‌లో రిఫ్రెష్ చేసి
+ఆన్‌లైన్ క్యూ నుంచే ఫైల్ తెరవండి. ధర, పేజీలు చూసి అనుమతి ఇవ్వండి.
+ప్రింటింగ్ అంటే అనుమతి వచ్చింది. పేపర్ తనిఖీ చేసి సిద్ధమైనట్లు నమోదు చేయండి.
+మధ్యలో ఆగితే మళ్లీ పంపకండి. Windows క్యూ పరిశీలించండి. ఇదే ఫైల్‌ను
+మాన్యువల్‌గా తెరవకండి. ఆఫ్‌లైన్ సాధనం ఆన్‌లైన్ చెల్లింపును తనిఖీ చేయలేదు.
 
 ## Shop controls  /  షాపు నిర్వహణ
 
@@ -22,7 +63,7 @@ report, not a bank settlement statement.
 ఎంచుకోవచ్చు. ధర మారినా పాత ఆర్డర్ మొత్తం మారదు. సిబ్బందికి వసూళ్లు
 నమోదు చేసే ముందు నిజమైన చెల్లింపు సరిచూడాలని సూచించండి.
 
-### Printer Agent 2.3  /  ప్రింటర్ ఏజెంట్
+### Printer Agent 2.4  /  ప్రింటర్ ఏజెంట్
 
 1. ZIP ను ప్రత్యేక ఫోల్డర్‌లో Extract All చేయండి. పాత స్టేషన్‌లో పెండింగ్
    ఆర్డర్లు పూర్తయ్యాక దాన్ని మూసి PayNPrint-Station.exe తెరవండి.
@@ -63,7 +104,7 @@ Existing sheet tariffs keep their earlier rule. For new tariffs, the initial
 choice is the single-side price. Printing is A4
 black and white. The theme changes the page appearance only.
 
-## PayNPrint 2.3  /  Shop network  /  షాపుల నిర్వహణ
+## PayNPrint 2.4  /  Shop network  /  షాపుల నిర్వహణ
 
 యజమాని కోసం https://www.paynprint.shop/admin
 మొదటిసారి మీ ప్రైవేట్ సెటప్ కోడ్‌తో పాస్‌వర్డ్ పెట్టండి.
@@ -171,7 +212,7 @@ Counter pickup pass  /  కౌంటర్ పికప్ పాస్
 2. Download the .pnp file, copy its long opening code and save the private PNG.
    Give the file and opening code separately to trusted staff. Keep the six-digit
    pickup code to yourself until collection. Close the dialog on a shared device.
-3. In Station 2.3 on the operator PC select Open .pnp file. Enter the long code,
+3. In Station 2.4 on the operator PC select Open .pnp file. Enter the long code,
    check the reference and settings, then choose Add to counter queue.
 4. Select Review pages, then Simulate print for a paperless test. Confirm pickup
    using the six digits on the private pass. Remove the downloaded test files.
@@ -207,13 +248,13 @@ A4 PDF డౌన్‌లోడ్ చేస్తే పాస్‌వర్�
 
 https://www.paynprint.shop/demo?lang=te&inbox=1
 
-ZIP నుంచి అన్ని ఫైళ్లు Extract All చేయండి. PayNPrint-Print-Tool-v2.3.html
+ZIP నుంచి అన్ని ఫైళ్లు Extract All చేయండి. PayNPrint-Print-Tool-v2.4.html
 ఫైల్‌ను Edge లేదా Chromeలో తెరవండి. తెలుగు ఎంచుకోండి.
 “స్టేషన్ ఇన్‌బాక్స్ డెమో” నొక్కండి. “తరువాతి పేజీ” రెండుసార్లు నొక్కండి.
 మూడు పేజీలు చూశాక “ప్రింట్ లేకుండా పరీక్ష ముగించండి” నొక్కండి.
 రెండు కాపీలకు నాలుగు A4 షీట్లు. అంచనా ₹12. చెల్లింపు ₹0.
 
-Open PayNPrint-Print-Tool-v2.3.html and select Try station inbox.
+Open PayNPrint-Print-Tool-v2.4.html and select Try station inbox.
 Choose Next page twice, then Finish paperless test. The sample has
 three pages and two duplex copies. Check four sheets and a ₹12 estimate.
 No payment or printer is involved. The offline file needs no installation.
@@ -231,7 +272,7 @@ https://www.paynprint.shop/demo
 
 1. 3 పేజీల పరీక్ష ఎంచుకుని “Windows కోసం సేవ్” నొక్కండి.
 2. కోడ్ కాపీ చేసి వేరుగా ఉంచండి. .pnp ఫైల్ డౌన్‌లోడ్ చేయండి.
-3. ZIP ఫైల్‌ను Extract All చేసి PayNPrint-Print-Tool-v2.3.html తెరవండి.
+3. ZIP ఫైల్‌ను Extract All చేసి PayNPrint-Print-Tool-v2.4.html తెరవండి.
    తెలుగు ఎంచుకోండి. “.pnp ఫైల్ తెరవండి” నొక్కి ఆ ఫైల్ ఎంచుకోండి.
    కోడ్ ఇచ్చి “పేజీలు చూడండి” నొక్కండి. 4 షీట్లు, ₹12 అంచనా చూడండి.
 4. ఫైల్, కోడ్ రెండూ ఉన్నవారు పేజీలు చూడగలరు. కోడ్ పోతే మళ్లీ సేవ్ చేయండి.
@@ -239,7 +280,7 @@ https://www.paynprint.shop/demo
 
 1. Choose the three-page duplex sample. Select Save for Windows.
 2. Copy the opening code before closing the window. Download the .pnp file.
-3. Extract the ZIP. Open PayNPrint-Print-Tool-v2.3.html in Chrome or Edge.
+3. Extract the ZIP. Open PayNPrint-Print-Tool-v2.4.html in Chrome or Edge.
    Choose Open .pnp file. Select the file, paste the code and click Open preview.
    Check 3 pages, 2 copies, both sides, 4 A4 sheets and the ₹12 sample estimate.
 4. Keep the code separate. Anyone with both can see the pages. Save a new
@@ -253,7 +294,7 @@ No Windows or printer hardware was available for testing this build.
 
 మొదట ఈ నమూనా ప్రయత్నించండి  /  Start here  •  ₹0
 
-ZIP ఫైల్‌ను Extract All చేయండి. PayNPrint-Print-Tool-v2.3.html
+ZIP ఫైల్‌ను Extract All చేయండి. PayNPrint-Print-Tool-v2.4.html
 ఫైల్‌ను Edge లేదా Chromeలో తెరిచి తెలుగు ఎంచుకోండి.
 ఈ పరీక్షలో డబ్బు, కాగితం వాడరు. ప్రింటర్ అవసరం లేదు.
 
@@ -265,7 +306,7 @@ ZIP ఫైల్‌ను Extract All చేయండి. PayNPrint-Print-Tool-v
    4 నమోదు చేసి నమూనా లెక్క నిర్ధారించండి నొక్కండి.
 4. డెలివరీ నిర్ధారించండి నొక్కి ఆరు అంకెల కోడ్ ఇవ్వండి.
 
-Extract all files. Open PayNPrint-Print-Tool-v2.3.html in Edge or Chrome.
+Extract all files. Open PayNPrint-Print-Tool-v2.4.html in Edge or Chrome.
 This offline exercise uses no money, paper or printer.
 
 1. Choose Try 3 pages · 2 copies · both sides. Choose Send test order · ₹0.
@@ -294,12 +335,12 @@ local order does not stop Windows printing. Check the queue first.
 
 మరో నమూనా పరీక్ష  /  Practice starting a job as the customer
 
-ZIP ఫైల్‌ను Extract All చేసి PayNPrint-Print-Tool-v2.3.html తెరవండి.
+ZIP ఫైల్‌ను Extract All చేసి PayNPrint-Print-Tool-v2.4.html తెరవండి.
 తెలుగు ఎంచుకోండి. టెస్ట్ ఆర్డర్ పంపండి · ₹0 నొక్కి ఆరు అంకెల కోడ్ చూడండి.
 కస్టమర్ ప్రింట్ పరీక్ష → రెండు నిమిషాల్లో టెస్ట్ ప్రింట్ ప్రారంభించండి →
 డెలివరీ నిర్ధారించండి నొక్కి ఆ కోడ్ నమోదు చేయండి. డబ్బు, కాగితం అవసరం లేదు.
 
-Extract the ZIP. Open PayNPrint-Print-Tool-v2.3.html in Edge or Chrome.
+Extract the ZIP. Open PayNPrint-Print-Tool-v2.4.html in Edge or Chrome.
 Choose Send test order · ₹0. Note the six digits. Select Practice customer
 release, then Release test print within two minutes. Choose Confirm pickup
 and enter all six digits. This file works offline and never uses a printer.

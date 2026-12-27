@@ -1,5 +1,46 @@
 # PayNPrint Web · Order pilot
 
+## Payment before printing  /  ప్రింట్‌కు ముందు చెల్లింపు
+
+Use sample files and simulated receipts in the pilot. This option starts off.
+It applies to new QR orders only. Existing holds survive a settings change.
+
+1. Sign in at https://www.paynprint.shop/shops as shop owner. Under
+   Payment before printing choose Payment first and Save rule. In Connect
+   Windows Station create a payment key. It replaces the previous key and
+   lasts 8 hours. A standard agent or view-only key cannot release these jobs.
+2. On Station 2.4 select the printer, paste this key in Printer Agent and
+   start the agent. Leave this tab open. New protected orders pause without
+   an active payment key. Use the printer-ready setting for a readiness check.
+3. The customer must opt into sending the encrypted pass up to 2 MB. It is
+   accessible for up to 24 hours. Keep the pickup PIN private. Give the long
+   opening code to the operator separately. Verify receipt before recording
+   Cash or UPI. A staff entry is a manual confirmation.
+4. Refresh the agent. Open through the online queue, enter the code, check
+   the reference, pages and amount, then add to the counter queue. Review
+   the preview, check the printer and approve the Windows prompt. The server
+   rechecks the receipt and grants one authorization before the driver runs.
+5. Refresh the dashboard. Printing means authorized. Inspect the Windows
+   queue and count the sheets before marking Ready. If interrupted or unsure,
+   check the paper and spooler first. Do not submit again. Resolve or cancel
+   the order before recording a refund. Record only money already returned.
+
+Manual imports and local files are independent. Do not reopen a protected
+order as a local file. The offline tool cannot verify an online receipt.
+
+షాపు యజమాని లాగిన్‌లో ‘ప్రింట్‌కు ముందు చెల్లింపు’ తెరిచి ‘ముందుగా చెల్లింపు’
+ఎంచుకుని సేవ్ చేయండి. ‘Windows స్టేషన్ కనెక్ట్ చేయండి’లో చెల్లింపు కీ తీసుకోండి.
+8 గంటల తర్వాత కొత్త కీ అవసరం. స్టేషన్‌లో ప్రింటర్ ఎంచుకుని కీతో ఏజెంట్
+ప్రారంభించండి. ఇది కొత్త QR ఆర్డర్లకే వర్తిస్తుంది. ఈ దశలో నమూనాలు మాత్రమే వాడండి.
+
+కస్టమర్ ఎన్‌క్రిప్ట్ చేసిన పాస్ పంపేందుకు అనుమతి ఇవ్వాలి. పరిమితి 2 MB.
+ఫైల్ గరిష్ఠంగా 24 గంటలు అందుబాటులో ఉంటుంది. పొడవైన కోడ్ విడిగా తీసుకోండి.
+చెల్లింపు నిర్ధారించాకే నగదు లేదా UPI నమోదు చేయండి. ఏజెంట్‌లో రిఫ్రెష్ చేసి
+ఆన్‌లైన్ క్యూ నుంచే ఫైల్ తెరవండి. ధర, పేజీలు చూసి అనుమతి ఇవ్వండి.
+ప్రింటింగ్ అంటే అనుమతి వచ్చింది. పేపర్ తనిఖీ చేసి సిద్ధమైనట్లు నమోదు చేయండి.
+మధ్యలో ఆగితే మళ్లీ పంపకండి. Windows క్యూ పరిశీలించండి. ఇదే ఫైల్‌ను
+మాన్యువల్‌గా తెరవకండి. ఆఫ్‌లైన్ సాధనం ఆన్‌లైన్ చెల్లింపును తనిఖీ చేయలేదు.
+
 ## Shop controls  /  షాపు నిర్వహణ
 
 In /shops, open Team & staff access to create a unique login. Give the staff
@@ -21,7 +62,7 @@ report, not a bank settlement statement.
 ఎంచుకోవచ్చు. ధర మారినా పాత ఆర్డర్ మొత్తం మారదు. సిబ్బందికి వసూళ్లు
 నమోదు చేసే ముందు నిజమైన చెల్లింపు సరిచూడాలని సూచించండి.
 
-### Printer Agent 2.3  /  ప్రింటర్ ఏజెంట్
+### Printer Agent 2.4  /  ప్రింటర్ ఏజెంట్
 
 1. ZIP ను ప్రత్యేక ఫోల్డర్‌లో Extract All చేయండి. పాత స్టేషన్‌లో పెండింగ్
    ఆర్డర్లు పూర్తయ్యాక దాన్ని మూసి PayNPrint-Station.exe తెరవండి.
@@ -62,7 +103,7 @@ Existing sheet tariffs keep their earlier rule. For new tariffs, the initial
 choice is the single-side price. Printing is A4
 black and white. The theme changes the page appearance only.
 
-## PayNPrint 2.3  /  Shop network  /  షాపుల నిర్వహణ
+## PayNPrint 2.4  /  Shop network  /  షాపుల నిర్వహణ
 
 యజమాని కోసం https://www.paynprint.shop/admin
 మొదటిసారి మీ ప్రైవేట్ సెటప్ కోడ్‌తో పాస్‌వర్డ్ పెట్టండి.

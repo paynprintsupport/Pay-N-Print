@@ -44,9 +44,11 @@ export function createPortal(secret,telugu,selected,openPass){
       const res=await request('document',{'X-PayNPrint-Ref':j.ref});
       if(!res.ok)throw Error();
       const blob=await res.blob();
-      if(current===version)openPass(blob,j);
+      const binding=res.headers.get('X-PayNPrint-Binding')||'';
+      if(!!j.strict!==!!binding||(binding&&!/^[a-f0-9]{64}$/.test(binding)))throw Error();
+      if(current===version)openPass(blob,{...j,binding});
     }catch{
-      if(current===version)button.textContent=t('Check key, file or active job','కీ, ఫైల్, ప్రస్తుత పని చూడండి');
+      if(current===version)button.textContent=j.strict?t('Check payment key and receipt','చెల్లింపు కీ, రసీదు చూడండి'):t('Check key, file or active job','కీ, ఫైల్, ప్రస్తుత పని చూడండి');
     }finally{button.disabled=false;}
   }
   function paint(){
@@ -81,7 +83,9 @@ export function createPortal(secret,telugu,selected,openPass){
     for(const j of data.jobs){
       const order=document.createElement('p');
       order.textContent=[j.ref,j.pages+' × '+j.copies,j.sides==='double'?t('Duplex','రెండు వైపులు'):t('Single','ఒక వైపు'),'₹'+j.amount/100,label(j.receipt),label(j.status)].join(' · ');
-      if(watch&&j.status==='waiting'&&j.fileUntil>Date.now()){
+      const held=j.strict&&!['cash','upi'].includes(j.receipt);
+      if(j.strict&&j.status==='waiting')order.textContent+=held?t(' · Payment on hold',' · చెల్లింపు నిలిపివేశారు'):t(' · Receipt recorded',' · రసీదు నమోదైంది');
+      if(!held&&watch&&j.status==='waiting'&&j.fileUntil>Date.now()){
         const b=document.createElement('button');
         b.textContent=t('Open encrypted file','ఫైల్ తెరవండి');b.onclick=()=>open(j,b);order.append(b);
       }
@@ -99,5 +103,6 @@ export function createPortal(secret,telugu,selected,openPass){
   $('networkClear').onclick=clear;
   $('networkKey').oninput=()=>{++version;data=null;problem='';$('networkLoad').disabled=$('agentStart').disabled=false;paint();};
   window.addEventListener('pagehide',clear);
+  paint.releaseKey=printer=>watch&&watch===printer?key():'';
   return paint;
 }

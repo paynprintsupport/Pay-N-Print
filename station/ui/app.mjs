@@ -16,6 +16,11 @@ const asset = (path) =>
   embedded ? 'https://offline.invalid/' + path : new URL(path, import.meta.url).href;
 if (!embedded) pdfjs.GlobalWorkerOptions.workerSrc = asset('pdf.worker.mjs');
 Object.assign(labels, pageLabels, inboxLabels, transferLabels, counterLabels, phoneLabels, releaseLabels, monitorLabels);
+Object.assign(labels,{
+  payCheck:['Receipt recorded · payment will be checked again before printing','రసీదు నమోదైంది · ప్రింట్‌కు ముందు చెల్లింపు మళ్లీ తనిఖీ చేస్తాం'],
+  payReview:['Match the amount and order. Use the same connected printer. Inspect the paper before marking this job ready in the shop dashboard.','ధర, ఆర్డర్ సరిచూడండి. కనెక్ట్ చేసిన ప్రింటర్‌నే వాడండి. ప్రింట్ పరిశీలించాకే షాపు డ్యాష్‌బోర్డ్‌లో సిద్ధమైందని నమోదు చేయండి.'],
+  paymentHeld:['No print sent. Check the payment key, printer and shop dashboard. If already marked Printing, inspect the queue and paper. Do not resubmit.','ప్రింట్ పంపలేదు. చెల్లింపు కీ, ప్రింటర్, డ్యాష్‌బోర్డ్ చూడండి. ప్రింటింగ్ అని ఉంటే క్యూ, పేపర్ పరిశీలించండి. మళ్లీ పంపకండి.'],
+});
 const search = new URLSearchParams(location.search);
 const practice = embedded || search.has('demo') || location.protocol === 'file:';
 const phone = !practice && search.has('phone') && location.protocol === 'http:';
@@ -189,7 +194,7 @@ function update() {
   const q = pages ? quote() : {};
   $('sides').textContent = q.impressions || '–';
   $('sheets').textContent = q.sheets || '–';
-  $('estimate').textContent = pages ? '₹' + q.amount / 100 : '–';
+  $('estimate').textContent = pages ? '₹' + (active?.amount||q.amount) / 100 : '–';
   $('back').disabled = busy || index === 0;
   $('next').disabled = busy || index + 1 >= pages;
   $('page').textContent = pages ? index + 1 + ' / ' + pages : '–';
@@ -371,6 +376,7 @@ async function request(action, key = '') {
     headers['Content-Type'] = 'application/octet-stream';
     headers['X-PayNPrint-Plan'] = btoa(JSON.stringify({ printer: selected, pages, copies, duplex }));
     if (active) headers['X-PayNPrint-Order'] = active.id;
+    if(active?.protected&&action==='print')headers['X-PayNPrint-Agent']=paintPortal?.releaseKey(selected)||'';
     if (key) headers['X-PayNPrint-Ticket'] = key;
   }
   const r = await fetch('/device/' + action, {
@@ -405,7 +411,7 @@ async function refresh() {
 }
 function record() {
   report = {
-    station: 'PayNPrint 2.3',
+    station: 'PayNPrint 2.4',
     queueState: editorQueue?.state,
     checkedSheets: counted,
     order: active?.id,
@@ -417,7 +423,8 @@ function record() {
     copies,
     duplex,
     sheets: quote().sheets,
-    sampleEstimatePaise: quote().amount,
+    sampleEstimatePaise: active?.protected ? undefined : quote().amount,
+    shopEstimatePaise: active?.amount,
     chargedPaise: 0,
   };
 }
@@ -555,7 +562,7 @@ function summary(o) {
     o.pages + ' × ' + o.copies,
     t(o.duplex ? 'two' : 'one'),
     q.sheets + ' ' + t(q.sheets === 1 ? 'sheet' : 'sheets'),
-    t('estimate') + ' ₹' + q.amount / 100,
+    t('estimate') + ' ₹' + (o.amount||q.amount) / 100,
   ].join(' · ');
 }
 function errorKey(e) {
@@ -599,7 +606,7 @@ async function callCounter(action, order = null, code = '') {
     ? new Uint8Array(await response.arrayBuffer())
     : corrected(await response.json());
 }
-async function admitPass(job) {
+async function admitPass(job,expectedOrder) {
   if (!local || !editorTools.canUse()) throw Error('occupied');
   changing = true;
   generation++;
@@ -610,6 +617,7 @@ async function admitPass(job) {
       method:'POST', credentials:'omit', redirect:'error',
       headers:{
         'Content-Type':'application/octet-stream', 'X-PayNPrint-Key':secret,
+        ...(expectedOrder?.strict?{'X-PayNPrint-Binding':expectedOrder.binding,'X-PayNPrint-Amount':String(expectedOrder.amount)}:{}),
         'X-PayNPrint-Pass':ref, 'X-PayNPrint-Verifier':verifier,
         'X-PayNPrint-Plan':btoa(JSON.stringify({pages,copies,duplex})),
       },
@@ -617,7 +625,7 @@ async function admitPass(job) {
     });
     const data = await result.json();
     if (!result.ok) throw Error(data.error);
-    if (!data.order?.pass || data.order.id !== ref) throw Error('changed');
+    if (!data.order?.pass || data.order.id !== ref || !!data.order.protected!==!!expectedOrder?.strict) throw Error('changed');
     notice = '';
   } finally {
     changing = false;
@@ -661,7 +669,7 @@ function drawQueue() {
     node(info, 'b', o.id + (o.phone ? ' · ' + t('fromPhone') : ''));
     node(info, 'span', t('q_' + o.state), 'stamp');
     node(info, 'small', summary(o));
-    if (o.pass) node(info, 'small', t('passUnpaid'), 'passMark');
+    if (o.pass) node(info, 'small', t(o.protected?(o.state==='queued'?'payCheck':'payReview'):'passUnpaid'), 'passMark');
     if (['review', 'submitted'].includes(o.state))
       node(info, 'small', (o.job ? 'Windows #' + o.job + ' · ' : '') + t('retryInDesk'));
     if (o.queue) paintMonitor(node(info, 'div'), o.queue, t);
@@ -682,7 +690,7 @@ function drawQueue() {
     if (o.state === 'queued') {
       action(buttons, 'openJob', () => viewOrder(o), 'primary');
       if (!o.pass) action(buttons, 'tryRelease', () => orderAction('practice', o));
-      action(buttons, 'testPrint', () => orderAction('simulate', o));
+      if(!o.protected)action(buttons, 'testPrint', () => orderAction('simulate', o));
     }
     if (['ready', 'simulated'].includes(o.state))
       action(buttons, 'finishOrder', () => collect(o), 'primary');
