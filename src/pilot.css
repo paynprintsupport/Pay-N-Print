@@ -26,7 +26,7 @@
 .estimate{margin:22px 0 17px;background:#edf4ff;padding:15px 18px;border-radius:13px}
 #price{font-size:29px;letter-spacing:-1px;color:#1748d2}
 #place{width:100%}
-#approval{display:flex;gap:10px;align-items:flex-start;font-size:13px;margin-bottom:16px}
+#stationAgreement,#approval{display:flex;gap:10px;align-items:flex-start;font-size:13px;margin-bottom:16px}
 .fine,.hint,.meta{color:#586985;font-size:13px;line-height:1.65}
 .fine{margin-top:14px}
 #board.wide{grid-column:1/-1}

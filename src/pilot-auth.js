@@ -31,7 +31,7 @@ export async function connect(){
     ensure(reply.ok,result.error||'failed');
     return result;
   }
-  return {call,login,emulator:config.emulator,mode:config.mode,active:()=>!!auth.currentUser,logout:()=>signOut(auth)};
+  return {call,login,station:config.station===true,emulator:config.emulator,mode:config.mode,active:()=>!!auth.currentUser,logout:()=>signOut(auth)};
 }
 export async function checkout(data){
   ensure(/^rzp_test_[a-zA-Z0-9]+$/.test(data.key)&&data.currency==='INR','payment');

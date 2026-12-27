@@ -7,6 +7,11 @@ import {orders} from '../server/orders.mjs';
 import {ensure,PilotError} from '../src/workflow.mjs';
 
 async function actor(auth,action,headers,settings){
+  if(action==='stationNext'||action==='stationDone'){
+    const a=Buffer.from(process.env.PNP_STATION_TOKEN||''),b=Buffer.from(headers['x-pnp-station']||'');
+    ensure(settings.station&&a.length>=32&&a.length===b.length&&timingSafeEqual(a,b),'forbidden');
+    return {role:'station'};
+  }
   if(action==='next'||action==='simulate'){
     const a=Buffer.from(process.env.PNP_AGENT_TOKEN||''),b=Buffer.from(headers['x-pnp-agent']||'');
     ensure(a.length>=32&&a.length===b.length&&timingSafeEqual(a,b),'forbidden');

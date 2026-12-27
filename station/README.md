@@ -2,12 +2,20 @@
 
 [First test in English and Telugu](START-HERE.txt)
 
-A supervised A4 test for an installed Canon MF4150 / MF4100 series Windows driver. Use the sample before trying other test PDFs. The web preview has no printer connection. The desktop process uses the same estimate as the web calculator and can accept test orders from a local tab or a paired test phone. It works independently of the Firebase pilot, cloud orders and payments.
+A supervised A4 test for an installed Canon MF4150 / MF4100 series Windows driver. Use the sample before trying other test PDFs. The web preview has no printer connection. The desktop process uses the same estimate as the web calculator and can accept test orders from a local tab or a paired test phone. The manual print queue is independent of the optional paperless inbox.
+
+## Try the station inbox
+
+Open the [English sample](https://www.paynprint.shop/demo?lang=en&inbox=1) or [తెలుగు నమూనా](https://www.paynprint.shop/demo?lang=te&inbox=1). Review all three pages, then choose **Finish paperless test**. Two duplex copies use four A4 sheets. The sample estimate is ₹12 and the charge is ₹0. On the public site and in the standalone HTML, this is an independent built-in sample. It does not transmit the document in the main editor.
+
+On the operator PC, open **Station inbox**. An unconfigured PC shows the built-in sample. With the [private pilot connection](../PILOT.md#station-inbox), the inbox checks for an eligible order every five seconds while open. It holds one order at a time for up to ten minutes. Close and reopen the panel in the same tab to resume. If the station closes, another session can claim the order once the hold expires. The window removes its preview on close, timeout or completion. Browser caches and memory reclamation are managed by the browser.
+
+Orders in this inbox have no native print or export action. Completion updates the test order and removes its stored PDF. Staff can then mark it collected. The local customer, phone and Windows printer controls are separate.
 
 ## Take a sample from the website to Windows
 
 1. In the [Print ATM demo](https://www.paynprint.shop/demo), choose the three-page sample, two copies and both sides. Choose **Save for Windows**. Copy the file opening code before closing the dialog, then download the .pnp file.
-2. Open **PayNPrint Station 1.6** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
+2. Open **PayNPrint Station 1.7** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
 3. For a paperless pickup test, open the file in the offline demo or the station's customer tab and submit the test order. The six-digit pickup code is separate from the file opening code.
 
 Use sample documents. Keep the file and code separate. Anyone with both can read the page images. The browser does not save the opening code for recovery. Clear the clipboard and remove downloaded copies after testing. The same file can be reopened. Check the queue before submitting again.
@@ -67,7 +75,7 @@ Open the customer screen from the station tab. It receives an expiring, random i
 
 The station holds up to eight active orders with 20 source pages combined. Unused links last 15 minutes. Active orders expire 30 minutes after creation or their latest state transition. The station clears queued raster data on submission, simulation, cancellation and expiry. It retains the final receipt for five minutes so the customer can see the result. A background task removes expired objects every 15 seconds when the station is idle. Restarting ends all sessions. The station cannot cancel jobs already in the Windows spooler.
 
-The browser-only practice screen is at /station/index.html?demo in previews. Run npm run station:offline to build offline/PayNPrint-Pickup-Demo.html for disconnected use. The v1.6 ZIP names the same file PayNPrint-Transfer-Demo-v1.6.html. The standalone version bundles PDF.js, its local rendering support and the sample sheet. It uses an in-page PDF worker fallback and disables network connections. Its simulated pickup code is for practice only.
+The browser-only practice screen is at /station/index.html?demo in previews. Run npm run station:offline to build offline/PayNPrint-Pickup-Demo.html for disconnected use. The v1.7 ZIP names the same file PayNPrint-Inbox-Demo-v1.7.html. The standalone version bundles PDF.js, its local rendering support and the sample sheet. It uses an in-page PDF worker fallback and disables network connections. Its simulated pickup code is for practice only.
 
 ## Build on Windows 11 x64
 

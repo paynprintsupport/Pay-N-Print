@@ -1,3 +1,4 @@
+import {eligible,stationInbox} from './inbox.mjs';
 import {createHash} from 'node:crypto';
 import {PDFDocument} from 'pdf-lib';
 import {advance,ensure,MAX_BYTES,newOrder,publicRow} from '../src/workflow.mjs';
@@ -22,6 +23,7 @@ export function orders(db,settings,provider=null){
   const active=row=>row&&row.mode===sandbox&&row.expires>Date.now();
   async function handle(user,input){
     const {action,id}=input;
+    if(user.role==='station')return stationInbox(db,settings,input,pdfInfo);
     const customer=user.role==='customer',staff=user.role==='staff',agent=user.role==='agent';
     if(action==='list'){
       ensure(staff||customer,'forbidden');
@@ -33,7 +35,7 @@ export function orders(db,settings,provider=null){
     if(action==='next'){
       ensure(agent,'forbidden');
       const rows=await jobs.where('state','==','queued').orderBy('created').limit(100).get();
-      const job=rows.docs.map(r=>r.data()).find(active);
+      const job=rows.docs.map(r=>r.data()).find(r=>active(r)&&!r.stationConsent);
       return {id:job?.id||null};
     }
     ensure(typeof id==='string'&&/^[a-f0-9]{32}$/.test(id));
@@ -53,11 +55,12 @@ export function orders(db,settings,provider=null){
       ensure(customer,'forbidden');
       ensure(input.consent===true,'consent');
       const {pages,hash}=await pdfInfo(input.pdf);
-      const row={...newOrder({id,owner:user.uid,pages,copies:input.copies,paper:input.paper,sides:input.sides,mode:sandbox}),hash};
+      const row={...newOrder({id,owner:user.uid,pages,copies:input.copies,paper:input.paper,sides:input.sides,mode:sandbox}),hash,stationConsent:input.stationConsent===true};
+      if(row.stationConsent)ensure(settings.station&&eligible(row),'invalid');
       return db.runTransaction(async t=>{
         const prior=(await t.get(job)).data();
         if(prior){
-          ensure(active(prior)&&['owner','hash','copies','paper','sides'].every(k=>prior[k]===row[k]),'conflict');
+          ensure(active(prior)&&!!prior.stationConsent===row.stationConsent&&['owner','hash','copies','paper','sides'].every(k=>prior[k]===row[k]),'conflict');
           return publicRow(prior);
         }
         const expireAt=new Date(row.expires);
@@ -105,8 +108,13 @@ export function orders(db,settings,provider=null){
     }
     ensure(['pay','cancel','release','simulate','collect'].includes(action));
     return publicRow(await change(async (row,t)=>{
+      if(action==='simulate')ensure(!row.stationConsent,'forbidden');
       const next=advance(row,user,action);
       if(next===row)return row;
+      if(action==='release'&&row.stationConsent){
+        ensure(settings.station&&eligible(row),'conflict');
+        next.stationReady=true;
+      }
       if(action==='simulate'){
         const payload=(await t.get(file)).data();
         const info=await pdfInfo(payload?.pdf);

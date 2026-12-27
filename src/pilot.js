@@ -68,12 +68,15 @@ function quote(){
   }catch{}
   put('details',q?q.impressions+' '+t('ప్రింట్లు','printed sides')+' · '+q.sheets+' '+t('కాగితాలు','sheets'):t('PDF ఎంచుకుంటే ధర కనిపిస్తుంది','Select a PDF to calculate the total'));
   put('price',q?amount(q.amount):'—');
+  const deliver=cloud?.station&&q?.paper==='A4'&&q.copies<=3&&q.impressions<=10;
+  el('stationAgreement').hidden=!deliver;
+  if(!deliver)el('stationAgree').checked=false;
   el('place').disabled=busy||!q||(!local&&!el('agree').checked);
   return q;
 }
 async function select(file){
   const token=++pendingRead;
-  pdf=null;orderKey='';el('agree').checked=false;el('upload').value='';
+  pdf=null;orderKey='';el('agree').checked=false;el('stationAgree').checked=false;el('upload').value='';
   ensure(file.size<=MAX_BYTES&&file.size>0&&/\.pdf$/i.test(file.name),'pdf');
   const buf=new Uint8Array(await file.arrayBuffer());
   ensure(new TextDecoder().decode(buf.slice(0,5))==='%PDF-','pdf');
@@ -94,7 +97,7 @@ async function sample(){
   await select(new File([await doc.save()],'PayNPrint-sample.pdf',{type:'application/pdf'}));
 }
 function clearPdf(){
-  pdf=null;orderKey='';pendingRead++;el('agree').checked=false;el('upload').value='';
+  pdf=null;orderKey='';pendingRead++;el('agree').checked=false;el('stationAgree').checked=false;el('upload').value='';
 }
 async function refresh(){
   if(local)rows=[...jobs.values()].reverse().filter(r=>r.expires>Date.now());
@@ -113,7 +116,7 @@ async function place(){
   if(!orderKey)orderKey=crypto.randomUUID().replaceAll('-','');
   const id=orderKey;
   if(local)jobs.set(id,newOrder({...q,id,owner:'demo',mode:'demo'}));
-  else await cloud.call('create',{id,copies:q.copies,paper:q.paper,sides:q.sides,consent:true,pdf:encode(pdf.buf)});
+  else await cloud.call('create',{id,copies:q.copies,paper:q.paper,sides:q.sides,consent:true,stationConsent:el('stationAgree').checked,pdf:encode(pdf.buf)});
   clearPdf();filter='all';await refresh();
   if(innerWidth<=850)el('board').scrollIntoView({block:'start'});
 }
@@ -139,6 +142,7 @@ function showOrder(row){
   add(article,'p',[row.paper,row.pages+' × '+row.copies,row.sheets+' '+t('కాగితాలు','sheets'),
     row.sides==='double'?t('రెండు వైపులు','Both sides'):t('ఒక వైపు','One side'),
     new Date(row.created).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'})+' IST'].join('   ·   '),'meta');
+  if(row.stationConsent)add(article,'p',t('స్టేషన్ ఇన్‌బాక్స్ · నమూనా మాత్రమే','Station inbox · Paperless test'),'hint');
   const track=add(article,'div','','flow');
   for(let i=0;i<steps.length;i++)add(track,'i','',i<=steps.indexOf(row.state)?'on':'');
   const waiting=row.state==='pending'&&row.checkoutStarted;
@@ -179,6 +183,7 @@ function render(){
     formTitle:t('ప్రింట్ వివరాలు','Print settings'),sample:t('నమూనా వాడండి','Use sample PDF'),
     copyLabel:t('కాపీలు','Copies'),paperLabel:t('పేపర్ సైజు','Paper size'),sidesLabel:t('ప్రింట్ విధానం','Print sides'),
     one:t('ఒక వైపు','One side'),both:t('రెండు వైపులు','Both sides'),quoteLabel:t('అంచనా ధర','Estimated total'),
+    stationConsent:t('సిబ్బంది అనుమతి తర్వాత ఈ నమూనా PDFను టెస్ట్ స్టేషన్‌కు పంపండి. ప్రింట్ రాదు.','After staff release, send my sample PDF to the test station for a paperless review.'),
     consentText:t('ఈ నమూనా PDFను టెస్ట్ సర్వర్‌కు పంపడానికి అంగీకరిస్తున్నాను.','I agree to send this sample PDF to the test server.'),
     place:t('టెస్ట్ ఆర్డర్ సృష్టించండి','Create test order'),limits:t('బ్లాక్ & వైట్ · 512 KB వరకు · 100 పేజీలు · 20 కాపీలు','Black & white · Up to 512 KB, 100 pages and 20 copies'),
     boardTitle:staff()?t('ఆర్డర్ల జాబితా','Order queue'):t('నా ఆర్డర్లు','My orders'),refreshText:t('రిఫ్రెష్','Refresh'),

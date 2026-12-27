@@ -1,4 +1,5 @@
 {"indexes":[
   {"collectionGroup":"pilotOrders","queryScope":"COLLECTION","fields":[{"fieldPath":"owner","order":"ASCENDING"},{"fieldPath":"created","order":"DESCENDING"}]},
+  {"collectionGroup":"pilotOrders","queryScope":"COLLECTION","fields":[{"fieldPath":"stationReady","order":"ASCENDING"},{"fieldPath":"expires","order":"ASCENDING"}]},
   {"collectionGroup":"pilotOrders","queryScope":"COLLECTION","fields":[{"fieldPath":"state","order":"ASCENDING"},{"fieldPath":"created","order":"ASCENDING"}]}
 ],"fieldOverrides":[]}

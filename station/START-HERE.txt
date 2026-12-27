@@ -1,5 +1,27 @@
-PayNPrint  /  Windows 11 x64  /  Print Station 1.6 pilot
+PayNPrint  /  Windows 11 x64  /  Print Station 1.7 pilot
 Canon imageCLASS MF4150  •  English + తెలుగు
+
+ముందుగా ఈ పరీక్ష చేయండి  /  Quick paperless test  •  ₹0
+
+https://www.paynprint.shop/demo?lang=te&inbox=1
+
+ZIP నుంచి అన్ని ఫైళ్లు Extract All చేయండి. PayNPrint-Inbox-Demo-v1.7.html
+ఫైల్‌ను Edge లేదా Chromeలో తెరవండి. తెలుగు ఎంచుకోండి.
+“స్టేషన్ ఇన్‌బాక్స్ డెమో” నొక్కండి. “తరువాతి పేజీ” రెండుసార్లు నొక్కండి.
+మూడు పేజీలు చూశాక “ప్రింట్ లేకుండా పరీక్ష ముగించండి” నొక్కండి.
+రెండు కాపీలకు నాలుగు A4 షీట్లు. అంచనా ₹12. చెల్లింపు ₹0.
+
+Open PayNPrint-Inbox-Demo-v1.7.html and select Try station inbox.
+Choose Next page twice, then Finish paperless test. The sample has
+three pages and two duplex copies. Check four sheets and a ₹12 estimate.
+No payment or printer is involved. The offline file needs no installation.
+
+The website and offline demo use a built-in sample. On the Windows operator
+screen choose Station inbox. Without a configured sandbox it uses the same
+sample. A connected station receives only opted-in, staff-released test
+orders. This requires the separate pilot service and a station credential.
+Keep the inbox open. Close it to stop polling. Review within ten minutes.
+The station inbox cannot send a job to the Windows printer.
 
 వెబ్‌సైట్ నుంచి PCకి  /  Website to Windows  •  ₹0
 
@@ -7,7 +29,7 @@ https://www.paynprint.shop/demo
 
 1. 3 పేజీల పరీక్ష ఎంచుకుని “Windows కోసం సేవ్” నొక్కండి.
 2. కోడ్ కాపీ చేసి వేరుగా ఉంచండి. .pnp ఫైల్ డౌన్‌లోడ్ చేయండి.
-3. ZIP ఫైల్‌ను Extract All చేసి PayNPrint-Transfer-Demo-v1.6.html తెరవండి.
+3. ZIP ఫైల్‌ను Extract All చేసి PayNPrint-Inbox-Demo-v1.7.html తెరవండి.
    తెలుగు ఎంచుకోండి. “.pnp ఫైల్ తెరవండి” నొక్కి ఆ ఫైల్ ఎంచుకోండి.
    కోడ్ ఇచ్చి “పేజీలు చూడండి” నొక్కండి. 4 షీట్లు, ₹12 అంచనా చూడండి.
 4. ఫైల్, కోడ్ రెండూ ఉన్నవారు పేజీలు చూడగలరు. కోడ్ పోతే మళ్లీ సేవ్ చేయండి.
@@ -15,7 +37,7 @@ https://www.paynprint.shop/demo
 
 1. Choose the three-page duplex sample. Select Save for Windows.
 2. Copy the opening code before closing the window. Download the .pnp file.
-3. Extract the ZIP. Open PayNPrint-Transfer-Demo-v1.6.html in Chrome or Edge.
+3. Extract the ZIP. Open PayNPrint-Inbox-Demo-v1.7.html in Chrome or Edge.
    Choose Open .pnp file. Select the file, paste the code and click Open preview.
    Check 3 pages, 2 copies, both sides, 4 A4 sheets and the ₹12 sample estimate.
 4. Keep the code separate. Anyone with both can see the pages. Save a new
@@ -29,7 +51,7 @@ No Windows or Canon hardware was available for testing this build.
 
 మొదట ఈ నమూనా ప్రయత్నించండి  /  Start here  •  ₹0
 
-ZIP ఫైల్‌ను Extract All చేయండి. PayNPrint-Transfer-Demo-v1.6.html
+ZIP ఫైల్‌ను Extract All చేయండి. PayNPrint-Inbox-Demo-v1.7.html
 ఫైల్‌ను Edge లేదా Chromeలో తెరిచి తెలుగు ఎంచుకోండి.
 ఈ పరీక్షలో డబ్బు, కాగితం వాడరు. ప్రింటర్ అవసరం లేదు.
 
@@ -41,7 +63,7 @@ ZIP ఫైల్‌ను Extract All చేయండి. PayNPrint-Transfer-Dem
    4 నమోదు చేసి నమూనా లెక్క నిర్ధారించండి నొక్కండి.
 4. డెలివరీ నిర్ధారించండి నొక్కి ఆరు అంకెల కోడ్ ఇవ్వండి.
 
-Extract all files. Open PayNPrint-Transfer-Demo-v1.6.html in Edge or Chrome.
+Extract all files. Open PayNPrint-Inbox-Demo-v1.7.html in Edge or Chrome.
 This offline exercise uses no money, paper or printer.
 
 1. Choose Try 3 pages · 2 copies · both sides. Choose Send test order · ₹0.
@@ -70,12 +92,12 @@ local order does not stop Windows printing. Check the queue first.
 
 మరో నమూనా పరీక్ష  /  Practice starting a job as the customer
 
-ZIP ఫైల్‌ను Extract All చేసి PayNPrint-Transfer-Demo-v1.6.html తెరవండి.
+ZIP ఫైల్‌ను Extract All చేసి PayNPrint-Inbox-Demo-v1.7.html తెరవండి.
 తెలుగు ఎంచుకోండి. టెస్ట్ ఆర్డర్ పంపండి · ₹0 నొక్కి ఆరు అంకెల కోడ్ చూడండి.
 కస్టమర్ ప్రింట్ పరీక్ష → రెండు నిమిషాల్లో టెస్ట్ ప్రింట్ ప్రారంభించండి →
 డెలివరీ నిర్ధారించండి నొక్కి ఆ కోడ్ నమోదు చేయండి. డబ్బు, కాగితం అవసరం లేదు.
 
-Extract the ZIP. Open PayNPrint-Transfer-Demo-v1.6.html in Edge or Chrome.
+Extract the ZIP. Open PayNPrint-Inbox-Demo-v1.7.html in Edge or Chrome.
 Choose Send test order · ₹0. Note the six digits. Select Practice customer
 release, then Release test print within two minutes. Choose Confirm pickup
 and enter all six digits. This file works offline and never uses a printer.

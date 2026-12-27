@@ -62,6 +62,7 @@ type Station struct {
 	OS        System
 	lock      sync.Mutex
 	counter   counter
+	inbox     *stationInbox
 	manual    *jobWatch
 	readers   chan struct{}
 	phone     *phoneSession
@@ -145,6 +146,11 @@ func (s *Station) api(w http.ResponseWriter, r *http.Request) {
 	counterAPI := strings.HasPrefix(r.URL.Path, "/counter/")
 	if r.Method != "POST" || r.Header.Get("Origin") != "http://"+s.Host || (!counterAPI && !same(s.Key, r.Header.Get("X-PayNPrint-Key"))) {
 		fail(w, 403, "access")
+		return
+	}
+	// External I/O never holds the printer lock. The immutable receiver accepts operator calls only.
+	if strings.HasPrefix(r.URL.Path, "/device/inbox-") {
+		s.inboxRequest(w, r)
 		return
 	}
 	if !s.lock.TryLock() {
@@ -316,9 +322,11 @@ func main() {
 		return
 	}
 	s := &Station{Host: listener.Addr().String(), Key: nonce(), OS: native{}, now: time.Now}
+	s.inbox = newInbox(os.Getenv("PNP_STATION_ORIGIN"), os.Getenv("PNP_STATION_TOKEN"))
+	os.Unsetenv("PNP_STATION_TOKEN")
 	url := "http://" + s.Host + "/#" + s.Key
 	server := http.Server{Handler: s.handler(), ReadHeaderTimeout: 6 * time.Second, ReadTimeout: 45 * time.Second, IdleTimeout: 45 * time.Second, MaxHeaderBytes: 16384}
-	fmt.Println("PayNPrint  |  Windows print station  |  1.6 pilot")
+	fmt.Println("PayNPrint  |  Windows print station  |  1.7 pilot")
 	fmt.Println("Phone access starts off. Keep this window open. Press Ctrl+C to exit when the printer is idle.")
 	fmt.Println("If the browser does not open, paste this private address into Edge on this computer:")
 	fmt.Println(url)
