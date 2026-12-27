@@ -332,3 +332,57 @@ test('owner auto-refresh updates printer readiness even without a new order',asy
  assert.equal((await watch()).agent.color,false);
  assert.equal((await watch()).agent.state,'offline');
 });
+test('authorized station confirms sheet count and pickup in order, with idempotent status-only retries',async()=>{
+ const {run,claim,owner,ref,id,records,advance}=await heldOrder('upi');
+ const update=(event,overrides={})=>run({action:'stationUpdate',ref,id,event,sheets:4,attempt:claim.attempt,...overrides});
+ await assert.rejects(update('ready'),/expired/);
+ assert.equal((await run({...claim,sync:true})).data.sync,true);
+ await assert.rejects(update('ready',{sheets:6}),/details/);
+ await assert.rejects(update('collected'),/held/);
+ await assert.rejects(update('ready',{attempt:secret()}),/expired/);
+ await assert.rejects(update('ready',{ref:'PN-000000000000'}),/expired/);
+ await assert.rejects(update('ready',{id:'ABCDEF012345'}),/expired/);
+ await assert.rejects(update('cancelled'),/details/);
+ await update('review');
+ const read=async()=> (await owner('list')).jobs[0];
+ let j=await read();
+ assert.equal(j.status,'printing');assert.ok(j.station.reviewAt);
+ advance(1000);
+ const ready=await update('ready');
+ assert.deepEqual(ready.data,{event:'ready',ref,recorded:true});
+ const tag=records.get(id).tag;
+ assert.deepEqual(await update('ready'),ready);
+ assert.equal(records.get(id).tag,tag);
+ j=await read();
+ assert.equal(j.status,'ready');assert.ok(j.station.readyAt>j.station.reviewAt);
+ advance(1000);
+ const collect=await update('collected');
+ assert.deepEqual(await update('collected'),collect);
+ assert.deepEqual(await update('ready'),ready);
+ j=await read();
+ assert.equal(j.status,'collected');assert.ok(j.station.collectedAt>j.station.readyAt);
+ const track=(await run({action:'track',slug:order.slug,ref,token:order.token})).data.job;
+ assert.equal(track.status,'collected');
+ assert.equal(track.receipt,'upi');
+ for(const x of [track,j,(await run({action:'stationJobs',link:claim.link})).data]){
+   const raw=JSON.stringify(x);
+   assert.ok(!raw.includes('syncDigest')&&!raw.includes(claim.attempt)&&!raw.includes(claim.binding));
+ }
+ await assert.rejects(run(claim),/held/);
+});
+test('status sync respects revocation, time limits, manual cancellation, refunds and legacy stations',async()=>{
+ for(const scenario of ['revoked','expired','cancelled','refunded','legacy']){
+  const {run,claim,owner,ref,id,pair,advance}=await heldOrder('cash');
+  await run({...claim,sync:scenario!=='legacy'});
+  const update=event=>run({action:'stationUpdate',ref,id,event,sheets:4,attempt:claim.attempt});
+  if(scenario==='revoked')await pair();
+  if(scenario==='expired')advance(65*60000);
+  if(scenario==='cancelled')await owner('move',{ref,next:'cancelled'});
+  if(scenario==='refunded'){
+    await update('ready');await owner('receipt',{ref,method:'refunded'});
+  }
+  const before=await owner('list');
+  await assert.rejects(update(scenario==='refunded'?'collected':'ready'),/held|expired/);
+  assert.deepEqual((await owner('list')).jobs,before.jobs);
+ }
+});

@@ -6,6 +6,13 @@ const money=x=>'₹'+(x/100).toLocaleString('en-IN');
 const stamp=time=>new Date(time).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'});
 const state=x=>x.paused?'paused':x.expiry&&Date.parse(x.expiry+'T18:30:00Z')<=Date.now()?'expired':'open';
 const status=k=>te?({paused:'పాజ్',expired:'గడువు ముగిసింది',open:'సక్రియం',waiting:'వేచి ఉంది',ready:'సిద్ధం',printing:'ప్రింటింగ్',collected:'తీసుకున్నారు',cancelled:'రద్దు',cash:'నగదు',upi:'UPI',refunded:'తిరిగి ఇచ్చారు',unpaid:'చెల్లించలేదు'})[k]||k:k;
+function stationHistory(j){
+  const v=j.station;
+  if(!v)return '—';
+  return [v.reviewAt&&t('Check requested','తనిఖీ కోరారు')+' · '+stamp(v.reviewAt),
+    v.readyAt&&t('Sheets checked','షీట్లు తనిఖీ చేశారు')+' · '+stamp(v.readyAt),
+    v.collectedAt&&t('Pickup PIN verified','పికప్ పిన్ సరిపోయింది')+' · '+stamp(v.collectedAt)].filter(Boolean).join(' / ')||'—';
+}
 const view=$('view');
 let rows=new Map(),cursor=null,query='',working=false,ttl;
 function el(tag,content,cls=''){
@@ -160,8 +167,8 @@ function show(s){
     summary([[t('Orders','ఆర్డర్లు'),s.count],[t('Picked up','తీసుకున్నారు'),s.done],[t('Received','వసూలు'),money(s.received)],[t('Refunds','తిరిగి ఇచ్చినవి'),money(s.refunded)]]),
     el('section',[el('h2',t('Shop settings','షాపు సెట్టింగులు')),form],'card'),
     el('section',[el('div',[el('h2',t('Orders','ఆర్డర్లు')),btn('CSV ↓',()=>ordersCSV(s))],'row'),
-      jobs.length?table([t('Order','ఆర్డర్'),'IST',t('Pages × copies','పేజీలు × కాపీలు'),t('Estimate','అంచనా'),t('Status','స్థితి'),t('Receipt','వసూలు'),t('Confirmed by','నమోదు చేసినవారు'),t('Print authorization · IST','ప్రింట్ అనుమతి · IST')],
-        jobs.map(j=>[j.ref,stamp(j.created),j.pages+' × '+j.copies+' · '+(j.color?t('Colour','కలర్'):t('B&W','నలుపు తెలుపు')),money(j.amount),status(j.status),status(j.receipt),j.confirmedBy||'—',j.claimedAt?stamp(j.claimedAt):j.strict?t('Not issued','ఇవ్వలేదు'):'—'])):el('p',t('No orders yet.','ఆర్డర్లు లేవు.'))],'card'),
+      jobs.length?table([t('Order','ఆర్డర్'),'IST',t('Pages × copies','పేజీలు × కాపీలు'),t('Estimate','అంచనా'),t('Status','స్థితి'),t('Receipt','వసూలు'),t('Confirmed by','నమోదు చేసినవారు'),t('Print authorization · IST','ప్రింట్ అనుమతి · IST'),t('Windows Station · IST','విండోస్ స్టేషన్ · IST')],
+        jobs.map(j=>[j.ref,stamp(j.created),j.pages+' × '+j.copies+' · '+(j.color?t('Colour','కలర్'):t('B&W','నలుపు తెలుపు')),money(j.amount),status(j.status),status(j.receipt),j.confirmedBy||'—',j.claimedAt?stamp(j.claimedAt):j.strict?t('Not issued','ఇవ్వలేదు'):'—',stationHistory(j)])):el('p',t('No orders yet.','ఆర్డర్లు లేవు.'))],'card'),
     el('details',[el('summary',t('Admin changes · last 50','అడ్మిన్ మార్పులు · చివరి 50')),table(['IST',t('Before','ముందు'),t('After','తరువాత')],changes.map(c=>[stamp(c.time),timeline(c.before),timeline(c.after)]))],'card'));
   window.scrollTo(0,0);
 }

@@ -130,3 +130,7 @@ dialog h2{margin:0}
 #watchQueue[aria-pressed=true]:before{background:radial-gradient(circle at 18px 8px,#fff 5px,transparent 6px),#087650}
 article .shareUpdate{color:#06694c;background:#f3fcf7;border-color:#b8decd;font-size:14px}
 article .shareUpdate:hover{background:#dff6eb}
+
+#jobs .stationProblem,#jobs .stationOK{display:block;margin-top:6px;padding:5px 9px;border-radius:8px;line-height:1.6;font-size:13px}
+#jobs .stationProblem{color:#863900;background:#fff1d8}
+#jobs .stationOK{color:#005842;background:#e3f7ee}

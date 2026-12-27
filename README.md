@@ -1,5 +1,41 @@
 # PayNPrint Web · Calculator and Print ATM demo
 
+## Windows Station 2.6  /  షాపుకు ఆర్డర్ అప్‌డేట్లు
+
+1. Finish pending work before closing an older version. Extract the ZIP
+   to a new folder on Windows 11 x64 and open PayNPrint-Station.exe.
+   Select a ready A4 printer. Use non-sensitive samples in this pilot.
+2. Use a payment key from https://www.paynprint.shop/shops for new
+   Payment first QR orders. Start the agent and keep the station running.
+   Staff must check the actual payment, record it, unlock the online
+   order with the separate code and approve the Windows print.
+3. Check the tray and Windows queue. For a problem select the inspection
+   action. A review update asks the shop to check the job. It does not
+   release another print, cancel the job or refund a payment.
+4. Confirm the actual number of complete, correct sheets in Station. This
+   updates Ready. At handover verify the pickup PIN in Station to update
+   Collected. The PIN stays on this PC during verification. Open the shop
+   dashboard and turn on Auto-refresh or refresh manually to see changes.
+5. Check Shop status updates for Updated online. Interrupted updates retry
+   only the status. Use Retry status update if offered. If the key expired,
+   changed, or the application stopped, reconcile in the shop dashboard.
+   Pending updates live in memory and are cleared when Station closes.
+   Do not reprint to correct a status. Standard and offline orders still
+   need manual status updates. The admin CSV records sync times in UTC.
+
+పాత స్టేషన్‌లో పనులు పూర్తయ్యాక మూసివేయండి. కొత్త ZIPను వేరే ఫోల్డర్‌లోకి
+ఎక్స్‌ట్రాక్ట్ చేసి PayNPrint-Station.exe తెరవండి. మొదట నమూనా ఫైల్ వాడండి.
+‘ముందుగా చెల్లింపు’ ఎంచుకున్న కొత్త QR ఆర్డర్లకు షాపు చెల్లింపు కీతో
+ఏజెంట్ ప్రారంభించండి. చెల్లింపు సరిచూసి నమోదు చేయండి. ఫైల్ తెరిచి
+ప్రింట్‌కు అనుమతి ఇవ్వండి. సమస్య వస్తే స్టేషన్‌లో తనిఖీ ఎంపిక వాడండి.
+
+ప్రింట్లు సరిచూసి షీట్ల సంఖ్య నిర్ధారిస్తే ‘సిద్ధం’ అని మారుతుంది.
+ప్రింట్లు ఇచ్చేటప్పుడు సరైన పికప్ పిన్‌ను స్టేషన్‌లో నిర్ధారిస్తే ‘తీసుకున్నారు’
+అని మారుతుంది. ‘ఆన్‌లైన్‌లో మారింది’ అని కనిపించే వరకు స్టేషన్ తెరిచి ఉంచండి.
+ఇంటర్నెట్ సమస్య ఉంటే స్థితిని మాత్రమే మళ్లీ పంపండి. మళ్లీ ప్రింట్ చేయకండి.
+కీ గడువు ముగిసినా, స్టేషన్ మూసినా షాపు డ్యాష్‌బోర్డ్‌లో స్థితి సరిచూడండి.
+సాధారణ, ఆఫ్‌లైన్ ఆర్డర్ల స్థితిని మీరే మార్చాలి.
+
 ## Order updates  /  ఆర్డర్ స్థితి
 
 * In Print orders at https://www.paynprint.shop/shops, select Auto-refresh off
@@ -36,7 +72,7 @@ WhatsAppలో సరైన వ్యక్తిని ఎంచుకుని
 3. For QR orders the owner can enter an A4 colour price under Shop link,
    QR and pricing at https://www.paynprint.shop/shops and save. Start the
    agent with the correct station key. A blank rate disables new colour
-   orders. Colour needs a ready signal from Station 2.5 within 150 seconds.
+   orders. Colour needs a ready signal from Station 2.6 within 150 seconds.
    A double-sided colour job also needs confirmed colour duplex support.
 4. Colour is charged per printed side. At ₹8, three pages and two copies
    cost ₹48 on four duplex sheets. The public calculator and offline tool
@@ -44,7 +80,7 @@ WhatsAppలో సరైన వ్యక్తిని ఎంచుకుని
 5. Use up to 6 selected source pages for colour or 10 for black and white,
    up to 3 copies and 10 printed sides in total. Larger files can be split
    using Select pages. Encrypted QR uploads still have a 2 MB limit.
-   For colour passes use Station 2.5. Existing grayscale files still open.
+   For colour passes use Station 2.6. Existing grayscale files still open.
    When using the browser print dialog, select Colour and one copy.
 
 పాత స్టేషన్‌లో పనులు పూర్తయ్యాక దాన్ని మూసి ZIPను వేరే ఫోల్డర్‌లో ఎక్స్‌ట్రాక్ట్
@@ -52,7 +88,7 @@ WhatsAppలో సరైన వ్యక్తిని ఎంచుకుని
 ‘కలర్’ నొక్కండి. ప్రివ్యూలో ఆరు రంగులు చూసి ఒక A4 షీట్‌పై పరీక్షించండి.
 
 షాపు లాగిన్‌లో ‘షాపు లింక్, QR, ధరలు’లో కలర్ ఒక్కో వైపు ధర పెట్టి సేవ్ చేయండి.
-స్టేషన్ 2.5లో అదే షాపు కీతో ఏజెంట్ ప్రారంభించండి. ప్రింటర్ సిద్ధంగా ఉంటే
+స్టేషన్ 2.6లో అదే షాపు కీతో ఏజెంట్ ప్రారంభించండి. ప్రింటర్ సిద్ధంగా ఉంటే
 QR కస్టమర్‌కు కలర్ ఎంపిక కనిపిస్తుంది. ధర ఖాళీగా ఉంచితే ఆ ఎంపిక ఉండదు.
 కలర్‌లో ప్రతి ప్రింట్ వైపుకు ధర లెక్కిస్తాం. కాపీకి గరిష్ఠంగా 6 కలర్ పేజీలు,
 మొత్తం 3 కాపీలు, కాపీలన్నీ కలిపి గరిష్ఠంగా 10 ప్రింట్ వైపులు. ఆన్‌లైన్‌లో
@@ -67,7 +103,7 @@ It applies to new QR orders only. Existing holds survive a settings change.
    Payment before printing choose Payment first and Save rule. In Connect
    Windows Station create a payment key. It replaces the previous key and
    lasts 8 hours. A standard agent or view-only key cannot release these jobs.
-2. On Station 2.5 select the printer, paste this key in Printer Agent and
+2. On Station 2.6 select the printer, paste this key in Printer Agent and
    start the agent. Leave this tab open. New protected orders pause without
    an active payment key. Use the printer-ready setting for a readiness check.
 3. The customer must opt into sending the encrypted pass up to 2 MB. It is
@@ -130,7 +166,7 @@ report, not a bank settlement statement.
 ఎంచుకోవచ్చు. ధర మారినా పాత ఆర్డర్ మొత్తం మారదు. సిబ్బందికి వసూళ్లు
 నమోదు చేసే ముందు నిజమైన చెల్లింపు సరిచూడాలని సూచించండి.
 
-### Printer Agent 2.5  /  ప్రింటర్ ఏజెంట్
+### Printer Agent 2.6  /  ప్రింటర్ ఏజెంట్
 
 1. ZIP ను ప్రత్యేక ఫోల్డర్‌లో Extract All చేయండి. పాత స్టేషన్‌లో పెండింగ్
    ఆర్డర్లు పూర్తయ్యాక దాన్ని మూసి PayNPrint-Station.exe తెరవండి.
@@ -155,7 +191,7 @@ Agent mode sends the private station key and readiness and duplex flags to
 www.paynprint.shop about once a minute. No printer name, port or file password
 is sent. It refreshes the queue and can retrieve an encrypted waiting file when
 you press Open encrypted file. Check the long code, reference and preview.
-Confirm the payment and authorize printing yourself. Update status in /shops.
+Confirm the payment and authorize printing yourself. For standard orders update status in /shops.
 
 Optional printer-ready mode stops new orders during a reported fault, a busy
 queue, or after 150 seconds without a signal. A sleeping PC or suspended tab
@@ -170,7 +206,7 @@ sheets. Each copy’s unpaired page can use the single-side price or the sheet p
 Existing sheet tariffs keep their earlier rule. For new tariffs, the initial
 choice is the single-side price. Black and white is the default. The theme changes the page appearance only.
 
-## PayNPrint 2.5  /  Shop network  /  షాపుల నిర్వహణ
+## PayNPrint 2.6  /  Shop network  /  షాపుల నిర్వహణ
 
 యజమాని కోసం https://www.paynprint.shop/admin
 మొదటిసారి మీ ప్రైవేట్ సెటప్ కోడ్‌తో పాస్‌వర్డ్ పెట్టండి.
@@ -186,7 +222,7 @@ choice is the single-side price. Black and white is the default. The theme chang
 షాపు లాగిన్‌లో Windows స్టేషన్ కీ తీసుకుని ఆపరేటర్ కంప్యూటర్‌లో ఆన్‌లైన్
 షాపు డ్యాష్‌బోర్డ్ తెరిచి ఇవ్వండి. ఆర్డర్ నంబర్, ధర, కాపీలు సరిచూసుకోండి.
 చెల్లింపు నిజంగా అందిందో సరిచూసి మాత్రమే ప్రింట్‌కు అనుమతి ఇవ్వాలి.
-ఆర్డర్ స్థితిని షాపు లాగిన్‌లో విడిగా మార్చండి. నమూనా ఫైళ్లతో పరీక్షించండి.
+సాధారణ ఆర్డర్ స్థితిని షాపు లాగిన్‌లో విడిగా మార్చండి. నమూనా ఫైళ్లతో పరీక్షించండి.
 
 The owner activates the Super Admin account privately at /admin on www.paynprint.shop.
 Only the owner can list shops, pause access, change plans and expiry or view
@@ -209,7 +245,7 @@ Download the .pnp in /shops, open it in the Station and match the reference,
 page count and copies before printing. Confirm the price in the shop dashboard.
 The local station uses a sample tariff. Avoid adding an online order twice.
 Confirm payment yourself. Approve the job on the operator PC, check physical
-output and update the online status separately. No automatic charge or refund.
+output and update standard orders in the dashboard. No automatic charge or refund.
 
 ## Printing with different printers  /  వివిధ ప్రింటర్ల వాడకం
 
@@ -270,7 +306,7 @@ Each shop has its own sign-in and queue. Sign out on shared computers.
 Use Add order to choose local files, enter page counts or read a pickup .pnp file with its
 long code. Confirm the details to save the reference, settings, estimate and
 status in your shop account. The dashboard does not upload the file or codes.
-Update the status manually. The dashboard is separate from the Windows
+Update counter orders manually. The dashboard is separate from the Windows
 printer queue. Up to 500 entries per shop are retained, oldest closed orders
 are replaced first. Estimates are examples. There is no payment collection.
 
@@ -285,7 +321,7 @@ are replaced first. Estimates are examples. There is no payment collection.
 2. Download the .pnp file, copy its long opening code and save the private PNG.
    Give the file and opening code separately to trusted staff. Keep the six-digit
    pickup code to yourself until collection. Close the dialog on a shared device.
-3. In Station 2.5 on the operator PC select Open .pnp file. Enter the long code,
+3. In Station 2.6 on the operator PC select Open .pnp file. Enter the long code,
    check the reference and settings, then choose Add to counter queue.
 4. Select Review pages, then Simulate print for a paperless test. Confirm pickup
    using the six digits on the private pass. Remove the downloaded test files.
@@ -343,7 +379,7 @@ Open the [English sample](https://www.paynprint.shop/demo?lang=en&inbox=1) or [�
 ## Take a sample from the website to Windows
 
 1. In the [Print ATM demo](https://www.paynprint.shop/demo), choose the three-page sample, two copies and both sides. Choose **Save for Windows**. Copy the file opening code before closing the dialog, then download the .pnp file.
-2. Open **PayNPrint Station 2.5** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
+2. Open **PayNPrint Station 2.6** or its offline demo. Choose **Open .pnp file**, select the download, paste the code and choose **Open preview**. Check three pages, six printed sides, four A4 sheets and the ₹12 sample estimate. No payment has been made.
 3. For a paperless pickup test, open the file in the offline demo or the station's customer tab and submit the test order. The six-digit pickup code is separate from the file opening code.
 
 Use sample documents. Keep the file and code separate. Anyone with both can read the page images. The browser does not save the opening code for recovery. Clear the clipboard and remove downloaded copies after testing. The same file can be reopened. Check the queue before submitting again.

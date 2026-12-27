@@ -18,8 +18,10 @@ async function password(value,salt) {
 }
 const active = j=>!['cancelled','collected'].includes(j.status);
 const paid = j=>['cash','upi'].includes(j.receipt);
-const safeJob = ({ref,pages,copies,sides,sheets,amount,created,updated,status,receipt='unpaid',source='counter',fileUntil=0,strict=false,claimedAt=0,color=false})=>
-  ({ref,pages,copies,sides,sheets,amount,created,updated,status,receipt,source,fileUntil,strict,claimedAt,color});
+const safeJob = ({ref,pages,copies,sides,sheets,amount,created,updated,status,receipt='unpaid',source='counter',fileUntil=0,strict=false,claimedAt=0,color=false,station})=>
+  ({ref,pages,copies,sides,sheets,amount,created,updated,status,receipt,source,fileUntil,strict,claimedAt,color,...(station?{station:{
+    reviewAt:station.reviewAt||0,readyAt:station.readyAt||0,collectedAt:station.collectedAt||0
+  }}:{})});
 const rules=r=>({colorRate:r.colorRate||0,strict:!!r.strict,oddSingle:r.oddSingle??!r.duplexRate,maxCopies:r.maxCopies||3,maxSides:r.maxSides||10});
 const account = r=>({...rules(r),id:r.id,name:r.name,revision:r.revision,created:r.created,slug:r.slug||'',rate:r.rate??200,duplexRate:r.duplexRate||0,
   tagline:r.tagline||'',theme:r.theme||'blue',accepting:r.accepting!==false,requireAgent:!!r.requireAgent,
@@ -139,12 +141,48 @@ async function mayOrder(store,shop,now){
   return {open:!shop.requireAgent||a.state==='ready',duplex:!shop.requireAgent||a.duplex,
     ...(shop.colorRate?{colorRate:ink||0,colorDuplex:!!(ink&&a.colorDuplex)}:{})};
 }
+// A successful claim can authorize status changes on that order only.
+// The station keeps the random claim nonce in memory. Pairing changes
+// invalidate the digest. Original files and pickup codes stay out of this API.
+const updateDigest=(shop,ref,attempt)=>hash(shop.device.key+':'+ref+':'+attempt);
+async function stationUpdate(store,b,now){
+  if(!checkID(b.id)||!tokenOK(b.attempt)||typeof b.ref!=='string'||!/^PN-[A-F0-9]{12}$/.test(b.ref))fail('expired',401);
+  const item=await store.read(b.id);
+  const shop=item?.record;
+  const j=shop?.jobs?.find(row=>row.ref===b.ref);
+  if(!j?.strict||!j.claimedAt||closed(shop,now)||!shop.device?.agent||!shop.device.release||shop.device.until<=now||
+    now<j.claimedAt||now-j.claimedAt>=65*60000||j.syncDigest!==updateDigest(shop,b.ref,b.attempt))fail('expired',401);
+  const event=b.event;
+  if(!['review','ready','collected'].includes(event)||b.sheets!==j.sheets)fail('details');
+  if(!paid(j)||j.status==='cancelled')fail('held',403);
+  const ack={data:{ref:j.ref,event,recorded:true}};
+  const station=j.station??={};
+  // A retry after a lost acknowledgement cannot repeat a transition or
+  // move a manually completed order backwards.
+  if(station[event+'At'])return ack;
+  if(event==='review'){
+    if(j.status!=='printing')fail('held',403);
+  }else if(event==='ready'){
+    if(j.status!=='printing'&&j.status!=='ready')fail('held',403);
+    j.status='ready';
+  }else{
+    if(!station.readyAt||j.status!=='ready')fail('held',403);
+    j.status='collected';
+  }
+  station[event+'At']=now;
+  j.updated=now;
+  shop.revision++;
+  await store.write(shop,item.tag);
+  return ack;
+}
+
 // All reads outside the active account use a separate, scoped credential.
 export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_SETUP_SHA256) {
   return async (body, cookie='')=>{
     const now=clock();
     const {action} = body;
     if(action.startsWith('admin'))return owner(store,now,body,cookie,setup);
+    if(action==='stationUpdate')return stationUpdate(store,body,now);
     if(['stationJobs','stationPulse','stationFile','stationClaim'].includes(action)){
       const [id,code,...extra]=String(body.link).split('.');
       if(!checkID(id)||!tokenOK(code)||extra.length)fail('expired',401);
@@ -160,9 +198,10 @@ export function shopService(store, clock=Date.now, setup=process.env.PNP_OWNER_S
             !j.fileKey||body.binding!==hash(j.fileKey)||body.pages!==j.pages||body.copies!==j.copies||
             (body.color??false)!==!!j.color||body.sides!==j.sides||body.amount!==j.amount||!tokenOK(body.attempt))fail('held',409);
           // Commit once before allowing the Windows call. A lost reply stays in review.
+          if(body.sync===true)j.syncDigest=updateDigest(shop,j.ref,body.attempt);
           j.status='printing';j.claimedAt=now;j.updated=now;shop.revision++;
           await store.write(shop,accountItem.tag);
-          return {data:{ref:j.ref,attempt:body.attempt,permitted:true}};
+          return {data:{ref:j.ref,attempt:body.attempt,permitted:true,...(body.sync===true?{sync:true}:{})}};
         }
         if(action==='stationFile'){
           const j=shop.jobs.find(j=>j.ref===body.ref);

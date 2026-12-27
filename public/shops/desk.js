@@ -20,14 +20,18 @@ const messages = {
   inkReady:['Colour ready','కలర్ సిద్ధం'],inkIdle:['Colour unavailable for QR orders','QR ఆర్డర్లకు కలర్ అందుబాటులో లేదు'],
   inkInfo:['Leave blank to disable colour. QR colour orders require a ready colour printer connected via Station 2.5. Both sides are billed separately. Duplex sheet rates apply only to black and white.','కలర్ అవసరం లేకపోతే ఖాళీగా ఉంచండి. QR కలర్ ఆర్డర్ల కోసం స్టేషన్ 2.5తో కలర్ ప్రింటర్ కనెక్ట్ చేసి సిద్ధంగా ఉంచండి. కలర్‌లో ప్రతి వైపుకు విడిగా ధర. డూప్లెక్స్ షీట్ ధర నలుపు తెలుపుకే.'],
   paymentTitle:['Payment before printing','ప్రింట్‌కు ముందు చెల్లింపు'],
-  paymentInfo:['Applies only to new QR orders. Payment first requires an encrypted .pnp up to 2 MB and an active payment key under Connect Windows Station. Confirm cash or UPI received at the counter. Station 2.5 checks the receipt after operator approval. If interrupted, inspect the printer and queue before closing the order. Manual files are separate.','కొత్త QR ఆర్డర్లకే ఈ నియమం. ముందుగా చెల్లింపు ఎంచుకుంటే 2 MB లోపు ఎన్‌క్రిప్ట్ చేసిన .pnp, Windows స్టేషన్‌లో చెల్లింపు కీ అవసరం. నగదు లేదా UPI అందాకే నమోదు చేయండి. ఆపరేటర్ అనుమతి ఇచ్చాక స్టేషన్ 2.5 రసీదును తనిఖీ చేస్తుంది. మధ్యలో ఆగితే ప్రింటర్, క్యూ పరిశీలించండి. మాన్యువల్ ఫైళ్లకు ఈ నియమం వర్తించదు.'],
+  paymentInfo:['Applies only to new QR orders. Payment first requires an encrypted .pnp up to 2 MB and an active payment key under Connect Windows Station. Confirm cash or UPI received at the counter. Station 2.6 checks the receipt and updates Ready after sheet confirmation and Collected after PIN verification. If interrupted, inspect the printer and queue before closing the order. Manual files are separate.','కొత్త QR ఆర్డర్లకే ఈ నియమం. ముందుగా చెల్లింపు ఎంచుకుంటే 2 MB లోపు ఎన్‌క్రిప్ట్ చేసిన .pnp, Windows స్టేషన్‌లో చెల్లింపు కీ అవసరం. నగదు లేదా UPI అందాకే నమోదు చేయండి. స్టేషన్ 2.6 రసీదు తనిఖీ చేస్తుంది. షీట్లు నిర్ధారించాక సిద్ధమని, పిన్ సరిపోయాక తీసుకున్నట్లు నమోదు చేస్తుంది. మధ్యలో ఆగితే ప్రింటర్, క్యూ పరిశీలించండి. మాన్యువల్ ఫైళ్లకు ఈ నియమం వర్తించదు.'],
   newQR:['New QR orders','కొత్త QR ఆర్డర్లు'],standard:['Standard','సాధారణం'],first:['Payment first','ముందుగా చెల్లింపు'],applyRule:['Save rule','నియమం సేవ్ చేయండి'],
-  pairRelease:['Create payment key · 2.5','చెల్లింపు కీ తయారు చేయండి · 2.5'],
+  pairRelease:['Create payment key · 2.5+','చెల్లింపు కీ తయారు చేయండి · 2.5+'],
   releaseWarn:['Replace the current key? This station can open encrypted orders and request one print authorization per paid order.','ఇప్పటి కీని మార్చాలా? ఈ స్టేషన్ ఎన్‌క్రిప్ట్ చేసిన ఆర్డర్లు తెరిచి, చెల్లించిన ఆర్డర్‌కు ఒకసారి ప్రింట్ అనుమతి పొందగలదు.'],
   releaseOff:['No active payment key. Payment-first orders are paused until you create one.','చెల్లింపు కీ లేదు. కొత్త కీ తయారు చేసే వరకు ముందుగా చెల్లించే QR ఆర్డర్లు ఆగుతాయి.'],
   releaseOn:['Payment key valid until','చెల్లింపు కీ గడువు'],held:['Print on hold. Refresh and check the receipt, file expiry and station.','ప్రింట్ నిలిపాం. రిఫ్రెష్ చేసి రసీదు, ఫైల్ గడువు, స్టేషన్ తనిఖీ చేయండి.'],
-  stationOnly:['Payment recorded · use Station 2.5','చెల్లింపు నమోదైంది · స్టేషన్ 2.5 వాడండి'],
+  stationOnly:['Payment recorded · use Station 2.5+','చెల్లింపు నమోదైంది · స్టేషన్ 2.5+ వాడండి'],
   expiredFile:['File expired · review at counter','ఫైల్ గడువు ముగిసింది · కౌంటర్‌లో తనిఖీ చేయండి'],
+  stationReview:['Station flagged a problem. Check the printer and paper before proceeding.','స్టేషన్ సమస్యను గుర్తించింది. ముందుగా ప్రింటర్, పేపర్లు పరిశీలించండి.'],
+  stationReady:['Station · sheets checked','స్టేషన్ · షీట్లు తనిఖీ చేశారు'],
+  stationCollected:['Station · pickup PIN verified','స్టేషన్ · పికప్ పిన్ సరిపోయింది'],
+  authorized:['Print authorized','ప్రింట్ అనుమతి ఇచ్చారు'],
   claimed:['Print authorized · check paper','అనుమతి ఇచ్చాం · ప్రింట్ పరిశీలించండి'],
   testTitle:['Razorpay · test mode only','Razorpay · టెస్ట్ మాత్రమే'],
   testInfo:['Owner test only. Use test details. The ₹10 test link expires in 30 minutes. It cannot pay an order, change sales or release a print.','యజమాని పరీక్షకు మాత్రమే. టెస్ట్ వివరాలే వాడండి. ₹10 టెస్ట్ లింక్ గడువు 30 నిమిషాలు. ఆర్డర్ల చెల్లింపులు, వసూళ్లు, ప్రింటింగ్‌పై ప్రభావం ఉండదు.'],
@@ -241,7 +245,13 @@ function render(){
       return b;
     };
     const expired=j.strict&&j.status==='waiting'&&j.fileUntil<=Date.now();
-    if(j.strict)details.append(node('span',j.claimedAt?t('claimed')+' · '+stamp.format(j.claimedAt):t(expired?'expiredFile':['cash','upi'].includes(j.receipt)&&j.status==='waiting'?'stationOnly':'first')));
+    if(j.strict&&j.claimedAt){
+      const attention=j.status==='printing'&&j.station?.reviewAt;
+      details.append(node('span',t(j.status==='printing'&&!attention?'claimed':'authorized')+' · '+stamp.format(j.claimedAt)));
+      if(attention)details.append(node('strong',t('stationReview')+' · '+stamp.format(attention),'stationProblem'));
+      if(j.station?.readyAt)details.append(node('span',t('stationReady')+' · '+stamp.format(j.station.readyAt),'stationOK'));
+      if(j.station?.collectedAt)details.append(node('span',t('stationCollected')+' · '+stamp.format(j.station.collectedAt),'stationOK'));
+    }else if(j.strict&&j.status==='waiting')details.append(node('span',t(expired?'expiredFile':['cash','upi'].includes(j.receipt)?'stationOnly':'first')));
     if(!expired&&j.receipt==='unpaid'&&j.status!=='cancelled')buttons.append(receipt('cash'),receipt('upi'));
     if(j.confirmedBy)code.append(node('span',t('operator')+' · '+j.confirmedBy));
     if(!(j.strict&&j.status==='printing')&&!shop.member&&['cash','upi'].includes(j.receipt))buttons.append(receipt('refunded'));

@@ -80,7 +80,8 @@ export async function outlet(slug,isTelugu){
       t('Encrypted file sent. Save a backup and give the opening code separately to the operator. Keep your PIN private.','ఎన్‌క్రిప్ట్ చేసిన ఫైల్ పంపాం. బ్యాకప్ ఉంచి, పొడవైన కోడ్‌ను విడిగా సిబ్బందికి ఇవ్వండి. పిన్ రహస్యంగా ఉంచండి.'):
       t('Bring your .pnp file and opening code separately. Keep your PIN private.','.pnp ఫైల్, పొడవైన కోడ్ విడిగా ఇవ్వండి. పిన్ రహస్యంగా ఉంచండి.')));
     if(ready)root.append(node('p',t('Your prints are ready. Show your pickup PIN only at the counter.','మీ ప్రింట్లు సిద్ధంగా ఉన్నాయి. పికప్ పిన్ కౌంటర్‌లోనే చూపించండి.')));
-    if(job.status==='printing'&&job.claimedAt)root.append(node('p',t('Print authorized. Wait for the shop to check the paper and mark it ready.','ప్రింట్‌కు అనుమతి వచ్చింది. షాపు ప్రింట్లు చూసి సిద్ధమని తెలిపే వరకు వేచి ఉండండి.')));
+    if(job.status==='printing'&&job.station?.reviewAt)root.append(node('p',t('The shop needs to check your print. Contact the counter before ordering or paying again.','మీ ప్రింట్‌ను షాపులో తనిఖీ చేయాలి. మళ్లీ ఆర్డర్ లేదా చెల్లింపు చేసే ముందు కౌంటర్‌లో సంప్రదించండి.')));
+    else if(job.status==='printing'&&job.claimedAt)root.append(node('p',t('Print authorized. Wait for the shop to check the paper and mark it ready.','ప్రింట్‌కు అనుమతి వచ్చింది. షాపు ప్రింట్లు చూసి సిద్ధమని తెలిపే వరకు వేచి ఉండండి.')));
     if(!closedOrder(job)){
       const toggle=button(watching()?t('Pause updates','అప్‌డేట్లు ఆపండి'):t('Resume updates','అప్‌డేట్లు ప్రారంభించండి'),()=>{
         auto=!watching();
@@ -106,7 +107,7 @@ export async function outlet(slug,isTelugu){
     try{
       const data=await send(action,current);
       if(id!==serial||tracking!==current)return true;
-      const changed=job?.updated!==data.job.updated||job?.receipt!==data.job.receipt||job?.status!==data.job.status||
+      const changed=job?.station?.reviewAt!==data.job.station?.reviewAt||job?.updated!==data.job.updated||job?.receipt!==data.job.receipt||job?.status!==data.job.status||
         (job?.fileUntil>lastCheck&&data.job.fileUntil<=Date.now());
       job=data.job;problemText=false;lastCheck=Date.now();
       if(!expires)startTracking();
