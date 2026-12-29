@@ -174,3 +174,5 @@ Use a dedicated least-privilege Firebase backend service account in Preview, cli
 
 ### Restricted-login preview (2.2)
 Alternative to a service-account JSON: server-only Firebase email/password identity, stored in Preview-scoped secrets. The exact backend UID is granted only five ATM collections by Firestore Security Rules (see firestore-preview.rules). The web UI continues to require verified Google sign-in for operators, and rejects password identities. The Firebase provider also technically enables external email/password account creation; such accounts get no database access and cannot use the operator API. This is a test pilot, not a production deployment. Use a properly managed workload identity and commercial hosting for production.
+
+Live pilot verification (30 Dec 2026 IST): restricted backend account provisioned and UID-scoped rules published; real Firestore atomic create/read/delete probe succeeded. Bootstrap and temporary probe endpoints removed. Google sign-in and UID-based Super Admin configuration, live sample kiosk, Windows printing, and test Razorpay payment remain to verify.
