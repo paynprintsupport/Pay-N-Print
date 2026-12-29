@@ -164,7 +164,27 @@ function testView(){
   write('testResult',state?t('test_'+state):'');
 }
 let watching=false,watchError=false,checked=0,added=0,watchEpoch=0,editing=false;
+function updateHealth(){
+  $('shopHealth').hidden=!shop||!!shop.member;
+  if(!shop||shop.member)return;
+  const pick=(a,b)=>en?a:b;
+  const reason=!shop.slug?pick('Publish a shop link to start.','ముందుగా షాపు లింక్ ప్రచురించండి.'):
+    shop.accepting===false?pick('New online orders are paused.','కొత్త ఆన్‌లైన్ ఆర్డర్లు నిలిపివేశారు.'):
+    shop.strict&&!(shop.releaseUntil>Date.now())?pick('Pair a station with print release enabled.','ప్రింట్ అనుమతితో స్టేషన్ కనెక్ట్ చేయండి.'):
+    shop.requireAgent&&shop.agent?.state!=='ready'?pick('Waiting for a ready printer.','ప్రింటర్ సిద్ధం కావాలి.'):'';
+  $('shopHealth').dataset.open=String(!reason);
+  write('portalHealth',reason?pick('Shop QR · Paused','షాపు QR · పాజ్'):pick('Shop QR · Accepting orders','షాపు QR · ఆర్డర్లు తీసుకుంటున్నాం'));
+  write('healthReason',reason||pick('Max copies ','గరిష్ఠ కాపీలు ')+shop.maxCopies+' · '+pick('Max sides ','గరిష్ఠ వైపులు ')+shop.maxSides);
+  const day=n=>new Date(n+19800000).toISOString().slice(0,10);
+  const today=day(Date.now());
+  const n=shop.jobs.filter(j=>day(j.created)===today).length;
+  const pending=shop.jobs.filter(j=>['waiting','printing','ready'].includes(j.status)&&j.receipt==='unpaid').length;
+  const review=shop.jobs.filter(j=>j.station?.reviewAt&&j.status==='printing').length;
+  write('todayTotal',pick('Orders today · IST','ఈరోజు ఆర్డర్లు · IST')+'  '+n);
+  write('needsCheck',pick('Open unpaid ','చెల్లించాల్సినవి ')+pending+' · '+pick('Check prints ','ప్రింట్ తనిఖీ ')+review);
+}
 function paintAgent(orderMode){
+  updateHealth();
   write('agentInfo',t('availability')+' · '+t(orderMode)+'   /   '+t('signal')+' · '+
     (shop.agent?t(shop.agent.state)+(shop.agent.seen?' · '+stamp.format(shop.agent.seen)+' IST':''):t('refresh')));
   if(shop.colorRate)$('agentInfo').textContent+=' · '+t(shop.agent?.color?'inkReady':'inkIdle')+' · '+money(shop.colorRate);
@@ -187,7 +207,7 @@ function render(){
   $('dashboard').hidden=$('out').hidden=!shop;
   mode(creating);
   $('account').hidden=$('management').hidden=$('closed').hidden=!!shop?.member;
-  if(!shop||shop.member)diagnostic=null;
+  if(!shop||shop.member){diagnostic=null;updateHealth()}
   testView();
   if(!shop||shop.member){
     $('invite').reset();$('members').replaceChildren();$('totals').replaceChildren();

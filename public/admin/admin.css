@@ -25,3 +25,20 @@ form button{margin-top:12px}
 #notice.success{background:#ddf8ed;color:#095b41}
 #view a{overflow-wrap:anywhere}
 @media(max-width:720px){.summary{grid-template-columns:1fr 1fr;gap:8px}.summary div{padding:12px}td,th{padding:10px 8px}}
+.stationHero,.stationJump{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:clamp(20px,3.5vw,38px);margin-top:20px;border-radius:22px;background:linear-gradient(112deg,#0b2449,#084c59);color:white}
+.stationHero small,.stationJump small{color:#91f4d9;font-size:12px}
+.stationHero h1,.stationJump h2{margin:6px 0}
+.stationJump button{background:#a6ffe1;border:0;color:#073b41;padding:13px 20px}
+.stationJump button:hover{background:white}
+.atm-readout{font-size:13px;color:#d8f3f4;border-radius:16px;background:#ffffff13;border:1px solid #ffffff36;padding:18px 22px}
+.atm-readout b{font-size:20px;display:block;color:#ffe3ad;margin-bottom:4px}
+.atm-readout[data-state=connected] b{color:#90ffcf}
+.atm-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.limitQuote{display:block;background:#edf5ff;color:#153c93;border-radius:12px;padding:12px 16px;margin:10px 0}
+#stationSettings button{width:fit-content;min-width:185px}
+#stationSettings input:disabled{color:#6d7790;background:#f3f5f8}
+.conflict{color:#994320}
+#filterState{width:auto;margin:0}
+#stationSettings{max-width:820px}
+@media(max-width:590px){.atm-fields{grid-template-columns:1fr}.fields label{margin:4px 0}.stationJump button,.atm-readout,#stationSettings button,#filterState{width:100%}#search{width:100%}}
+.portalTitle{font-size:20px;margin-top:28px}

@@ -2,21 +2,22 @@ import {openFile,drawSheet} from './renderer.js';
 const $=id=>document.getElementById(id),set=(id,v)=>$(id).textContent=v,t=(a,b)=>te?a:b;
 let suffix='',paused=false;
 let checkout='',mode='',deadline=0,recovered=false;
-let te=true,key='',state='checking',timer=0,doc=null,frames=[],shown=0,requested=0,badPage=0,adjusted=false,filename='',loading=false,pressed=false,issue='',seq=0;
+let limits={sheets:6,copies:3};
+let te=new URLSearchParams(location.search).get('lang')!=='en',key='',state='checking',timer=0,doc=null,frames=[],shown=0,requested=0,badPage=0,adjusted=false,filename='',loading=false,pressed=false,issue='',seq=0;
 import {gate,request,guide} from './relay.js';
 const entry=gate;
 const sessionName='pnp-session:'+entry;
 try{key=sessionStorage.getItem(sessionName)||''}catch{}
 function fillRange(){
  const start=Number($('page').value);
- const available=Math.min(5,doc.count-start+1);
+ const available=Math.min(5,limits.sheets,doc.count-start+1);
  $('end').replaceChildren(...Array.from({length:available},(_,i)=>new Option(String(start+i),String(start+i))));
  $('pagebox').parentElement.hidden=doc.count===1;
 }
 function boundSets(){
  const pages=Number($('end').value)-Number($('page').value)+1;
- for(const o of $('copies').options)o.disabled=pages*Number(o.value)>6;
- if(pages*Number($('copies').value)>6){$('copies').value='1';adjusted=true}
+ for(const o of $('copies').options)o.disabled=Number(o.value)>limits.copies||pages*Number(o.value)>limits.sheets;
+ if(pages*Number($('copies').value)>limits.sheets||Number($('copies').value)>limits.copies){$('copies').value='1';adjusted=true}
 }
 function showFrame(n){
  if(loading||pressed||state!=='ready'||n<0||n>=frames.length)return;
@@ -45,6 +46,11 @@ function message(){
 function paint(){
  if(!gate){guide(te);return}
  $('orderUI').hidden=false;
+ const stage=state==='submitted'||state==='cleared'?2:['creating','payment','progress','unpaid'].includes(state)?1:0;
+ $('progressSteps').querySelectorAll('span').forEach((s,i)=>{
+   s.textContent=(i+1)+'  '+(te?['ఫైల్','UPI','ప్రింట్']:['File','UPI','Print'])[i];
+   s.dataset.progress=i<stage||state==='cleared'?'done':i===stage?'here':'later';
+ });
  const ready=state==='ready'&&!pressed,ok=ready&&!!doc&&frames.length>0&&!loading&&!issue;
  document.documentElement.lang=te?'te':'en';
  set('lang',t('English','తెలుగు'));set('local','Q12');
@@ -79,7 +85,7 @@ function paint(){
  const show=live&&state==='payment'&&!!checkout&&deadline>Date.now()&&(!paused&&/^https:\/\/rzp\.io\/(?:[a-zA-Z0-9_-]+\/)?[a-zA-Z0-9_-]{1,128}$/.test(checkout));
  $('pay').hidden=!show;
  if(show)$('pay').href=checkout;else $('pay').removeAttribute('href');
- set('detail',[adjusted?t('6 షీట్ల పరిమితి వల్ల కాపీల సంఖ్యను 1కి మార్చాం. పైన మొత్తం చూడండి.','Copies reset to 1 to stay within six sheets. Check the total above.'):'',doc?.office?t('ఆఫీస్ ఫైల్‌లో అమరిక మారవచ్చు. అక్షరాలు, పట్టికలు సరిగా ఉన్నాయో చూడండి.','Office layout may vary. Check the text and tables.'):'',
+ set('detail',[adjusted?t('షీట్ల పరిమితి వల్ల కాపీల సంఖ్యను 1కి మార్చాం. పైన మొత్తం చూడండి.','Copies reset to 1 to stay within the order limit. Check the total above.'):'',doc?.office?t('ఆఫీస్ ఫైల్‌లో అమరిక మారవచ్చు. అక్షరాలు, పట్టికలు సరిగా ఉన్నాయో చూడండి.','Office layout may vary. Check the text and tables.'):'',
   frames.some(f=>f.reduced)?t('వివరాలు తగ్గించాం. పెద్దగా చేసి చూడండి.','Detail reduced. Enlarge to check.'):''].filter(Boolean).join(' '));
  let tone='info',title=t('తనిఖీ జరుగుతోంది…','Checking…'),tip='',note='';
  if(ready&&loading){
@@ -87,7 +93,7 @@ function paint(){
  }else if(ready&&issue){
   tone='warn';title=t('ప్రింట్ పంపలేదు','No print sent');tip=(badPage?t('పేజీ ','Page ')+badPage+' · ':'')+message();
  }else if(ok){
-  title=t('ప్రింట్ ప్రివ్యూ','Print preview');tip=t('A4 · ఒక వైపు · నలుపు తెలుపు. 5 పేజీల వరకు ఎంచుకోండి. కాపీలతో కలిపి 6 షీట్ల వరకు.','A4 · One side · B&W. Up to 5 consecutive pages, 6 sheets including copies.');
+  title=t('ప్రింట్ ప్రివ్యూ','Print preview');tip=t('A4 · ఒక వైపు · నలుపు తెలుపు. గరిష్ఠ పేజీలు '+Math.min(5,limits.sheets)+' · కాపీలతో కలిపి గరిష్ఠ షీట్లు '+limits.sheets+'.','A4 · One side · B&W. Max consecutive pages '+Math.min(5,limits.sheets)+' · Max sheets including copies '+limits.sheets+'.');
   note=t('ఫోన్‌లో ఒక్కసారి నొక్కండి. కంప్యూటర్ దగ్గర మళ్లీ అనుమతి అవసరం లేదు.','Tap once. No confirmation at the PC.');
  }else if(ready){
   title=t('ఏ ఫైల్ ప్రింట్ చేయాలి?','What would you like to print?');
@@ -154,6 +160,7 @@ function paint(){
    if(state==='unpaid'){title=t('చెల్లింపు లింక్ ముగిసింది','Checkout closed');tip=t('ప్రింట్ పంపలేదు. డబ్బు కట్ అయితే షాపు సిబ్బందిని అడగండి.','No print was sent. If debited, speak to the operator.')}
  }
  if((state==='lost'||state==='closed')&&!pressed){title=t('సెషన్ అందుబాటులో లేదు','Session unavailable');tip=t('చెల్లించి ఉంటే మళ్లీ చెల్లించకండి. స్క్రీన్‌పై QR చూడండి లేదా సిబ్బందిని అడగండి.','Do not pay twice. Check the QR at the station or ask the operator.');note=''}
+ if(state==='paused'){tone='warn';title=t('కొత్త స్కాన్లు ఆపివేశారు','New scans paused');tip=t('పని వేళలు లేదా పేపర్ కోసం షాపు సిబ్బందిని అడగండి.','Ask staff about availability or opening hours.');note=''}
  document.body.dataset.kind=tone;set('status',title);set('tip',tip);set('note',note);
 }
 function erase(){
@@ -199,7 +206,7 @@ async function update(send=false){
  let body;
  if(send){
    const sets=Number($('copies').value);
-   if(![1,2,3].includes(sets)||frames.length>5||frames.length*sets>6){paint();return}
+   if(![1,2,3].includes(sets)||frames.length>5||sets>limits.copies||frames.length*sets>limits.sheets){paint();return}
    requested=frames.length*sets;pressed=true;state='progress';
    headers['X-PNP-Copies']=String(sets);
    if(mode==='live-upi')headers['X-Quoted-Paise']=String(requested*200);
@@ -215,6 +222,7 @@ async function update(send=false){
    }else{
     if(!res.ok)throw Error();
     const info=await res.json();if(ticket!==seq)return;
+    if(info.limits)limits=info.limits;
     suffix=info.suffix||suffix;paused=!!info.paused;requested=info.sheets||requested;state=info.state;mode=info.mode||'free';deadline=info.deadline||0;
     if(info.state==='payment')checkout=info.checkout||'';
     // A reload may land during link creation. Rejoin once as the owner
@@ -254,6 +262,7 @@ async function enter(leave=false){
   const r=await request(leave?'leave':'claim',key);
   if(!r.ok)throw Error();
   const v=await r.json();if(ticket!==seq)return;
+  if(v.limits)limits=v.limits;
   suffix=v.suffix||suffix;requested=v.sheets||requested;state=v.state;mode=v.mode;deadline=v.deadline||0;
   if(['payment','creating','progress','submitted'].includes(state)&&key){
    pressed=true;checkout=v.checkout||'';paint();return update()
@@ -265,10 +274,16 @@ async function enter(leave=false){
    return update();
   }
   if(state==='released'){key='';try{sessionStorage.removeItem(sessionName)}catch{}}
-  if(state==='waiting')timer=setTimeout(()=>enter(),2100);
- }catch{if(ticket!==seq)return;state='lost'}
+  if(state==='waiting')timer=setTimeout(()=>enter(),2500);
+ }catch(error){if(ticket!==seq)return;state=error.message==='paused'?'paused':'lost'}
  paint()
 }
 $('leave').onclick=()=>{if(state==='ready'&&!loading&&!pressed)enter(true)};
 document.addEventListener('visibilitychange',()=>{if(gate&&!document.hidden&&key&&['payment','submitted'].includes(state))update()});
+if(gate)setInterval(()=>{
+ if(state!=='payment'||!deadline||document.hidden)return;
+ const seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+ if(!seconds&&!$('pay').hidden){checkout='';paint()}
+ set('left',t('మిగిలిన సమయం · ','Time remaining · ')+seconds+' s');
+},1000);
 paint();if(gate)enter();

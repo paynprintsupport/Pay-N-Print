@@ -14,8 +14,8 @@ await buildFormats(root,web);
 for (const folder of ['cmaps', 'standard_fonts', 'wasm', 'iccs'])
   cpSync(join(pdfjs, folder), join(web, folder), { recursive: true });
 for (const [from, to] of [
-  ['pdfjs-dist/build/pdf.min.mjs', 'pdf.mjs'],
-  ['pdfjs-dist/build/pdf.worker.min.mjs', 'pdf.worker.mjs'],
+  ['pdfjs-dist/legacy/build/pdf.min.mjs', 'pdf.mjs'],
+  ['pdfjs-dist/legacy/build/pdf.worker.min.mjs', 'pdf.worker.mjs'],
   ['pdfjs-dist/LICENSE', 'pdfjs-license.txt'],
   ['@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2', 'en.woff2'],
   ['@fontsource-variable/noto-sans-telugu/files/noto-sans-telugu-telugu-wght-normal.woff2', 'te.woff2'],

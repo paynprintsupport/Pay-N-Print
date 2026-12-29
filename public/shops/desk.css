@@ -134,3 +134,7 @@ article .shareUpdate:hover{background:#dff6eb}
 #jobs .stationProblem,#jobs .stationOK{display:block;margin-top:6px;padding:5px 9px;border-radius:8px;line-height:1.6;font-size:13px}
 #jobs .stationProblem{color:#863900;background:#fff1d8}
 #jobs .stationOK{color:#005842;background:#e3f7ee}
+#shopHealth{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:20px 24px;margin-bottom:18px;border:1px solid var(--edge);background:#fff;border-radius:18px}
+#portalHealth{color:#914a12}#shopHealth[data-open=true] #portalHealth{color:#086348}
+#shopHealth p{color:var(--hint);font-size:14px;margin:4px 0 0}
+@media(max-width:620px){#shopHealth{grid-template-columns:1fr;gap:12px}}

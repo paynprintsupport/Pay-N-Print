@@ -1,3 +1,4 @@
+import {stationControl} from './atm-control.mjs';
 import {createHash, randomBytes, scrypt, timingSafeEqual} from 'node:crypto';
 import {promisify} from 'node:util';
 import {sandbox} from './gateway-test.mjs';
@@ -37,7 +38,7 @@ const summary = r=>({...account(r),count:r.jobs.length,open:r.jobs.filter(active
   refunded:r.jobs.filter(j=>j.receipt==='refunded').reduce((n,j)=>n+j.amount,0)});
 const rateOK=n=>Number.isInteger(n)&&n>=50&&n<=20000;
 const slugOK=s=>typeof s==='string'&&/^[a-z][a-z0-9-]{1,30}[a-z0-9]$/.test(s)&&
-  !['admin','api','demo','shop','shops','order','track','login','help','paynprint','www','support','owner','about','contact','pay','privacy','terms','dashboard','register','assets','payment','billing','superadmin'].includes(s);
+  !['admin','api','atm','demo','shop','shops','order','track','login','help','paynprint','www','support','owner','about','contact','pay','privacy','terms','dashboard','register','assets','payment','billing','superadmin'].includes(s);
 const tokenOK=x=>typeof x==='string'&&/^[A-F0-9]{64}$/.test(x);
 const closed=(r,now)=>r.paused||(r.expiry&&Date.parse(r.expiry+'T18:30:00Z')<=now);
 const isDate=x=>x===''||typeof x==='string'&&/^20[0-9]{2}-[01][0-9]-[0-3][0-9]$/.test(x)&&
@@ -86,6 +87,8 @@ async function owner(store,now,b,cookie,setup){
     await setPassword(r,b.password);
     return issue(r);
   }
+  if(b.action==='adminStation')return {data:await stationControl(store).snapshot(now,true)};
+  if(b.action==='adminStationSave')return {data:await stationControl(store).edit(b,now,fail)};
   if(b.action==='adminList'){
     if(b.cursor!==undefined&&(typeof b.cursor!=='string'||b.cursor.length>2048))fail('details');
     const {ids,cursor}=await store.ids(b.cursor);
@@ -106,7 +109,17 @@ async function owner(store,now,b,cookie,setup){
     if(!['Pilot','Monthly','Annual','Franchise'].includes(plan)||!isDate(expiry)||!Number.isInteger(fee)||
       fee<0||fee>100000000||!rateOK(rate)||typeof paused!=='boolean')fail('details');
     const before=account(shop);
-    Object.assign(shop,{plan,expiry,fee,paused,rate});
+    const extra={};
+    if(b.portal!==undefined){
+      if(!b.portal||typeof b.portal!=='object')fail('details');
+      const {channel,maxCopies,maxSides,colorRate,duplexRate,oddSingle}=b.portal;
+      if(!['auto','open','stop'].includes(channel)||!Number.isInteger(maxCopies)||maxCopies<1||maxCopies>3||
+        !Number.isInteger(maxSides)||maxSides<1||maxSides>10||typeof oddSingle!=='boolean'||
+        (colorRate!==0&&!rateOK(colorRate))||(duplexRate!==0&&!rateOK(duplexRate)))fail('details');
+      Object.assign(extra,{accepting:channel!=='stop',requireAgent:channel==='stop'?!!shop.requireAgent:channel==='auto',
+        maxCopies,maxSides,colorRate,duplexRate,oddSingle});
+    }
+    Object.assign(shop,{plan,expiry,fee,paused,rate,...extra});
     if(paused||closed(shop,now)){shop.device=null;shop.sessions=[];}
     shop.revision++;
     shop.history=[{time:now,before,after:account(shop)},...(shop.history||[])].slice(0,50);

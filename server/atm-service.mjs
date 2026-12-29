@@ -10,7 +10,7 @@ const done=['cleared','unpaid','review','released','closed'];
 export class ATMError extends Error{constructor(code){super('station');this.status=code}}
 const requireOK=(v,code=400)=>{if(!v)throw new ATMError(code)};
 
-export function atmService(store,deviceHash,clock=Date.now) {
+export function atmService(store,deviceHash,clock=Date.now,control) {
  return async (b,device='')=>{
   const now=clock(),a=b.action;
   requireOK(hex(deviceHash),503);
@@ -20,8 +20,20 @@ export function atmService(store,deviceHash,clock=Date.now) {
   requireOK(hex(b.gate));
   const id=hash(b.gate);
   const got=await store.read(id);
+  const signal=async(stage,sheets,until)=>{
+   if(control)try{await control.signal(stage,now,sheets,until)}catch{/* Never retry a print for a monitor write. */}
+  };
+  async function allow(){
+   const limits=control?await control.controls(now):{reason:'open',copies:3,sheets:6};
+   if(limits.reason!=='open'){
+    if(pc)await signal('hold');
+    throw new ATMError(423);
+   }
+   return {copies:limits.copies,sheets:limits.sheets};
+  }
   if(a==='open'){
    requireOK(b64(b.publicKey,294)&&Number.isSafeInteger(b.until)&&b.until>now&&b.until<=now+360000);
+   await allow();
    if(!got)await store.write(id,{phase:'open',publicKey:b.publicKey,until:b.until,created:now},null);
    else requireOK(got.data.phase==='open'&&got.data.publicKey===b.publicKey,409);
    return {ok:true};
@@ -30,9 +42,14 @@ export function atmService(store,deviceHash,clock=Date.now) {
   const r=got.data;
   const save=()=>store.write(id,r,got.etag);
   const purge=async()=>{try{await store.purge(id)}catch{/* Expiring objects are the fallback. */}};
-  const finish=async(state)=>{const remove=['sent','file'].includes(r.phase);r.phase=state;r.view={state,mode:'live-upi'};delete r.order;delete r.publicKey;await save();if(remove)await purge();return {ok:true}};
+  const finish=async(state)=>{
+   const sheets=(r.order?.pages||0)*(r.order?.copies||0);
+   const remove=['sent','file'].includes(r.phase);r.phase=state;r.view={state,mode:'live-upi'};delete r.order;delete r.publicKey;await save();if(remove)await purge();
+   if(pc&&['cleared','unpaid','review'].includes(state))await signal(state,sheets);
+   return {ok:true};
+  };
   const visible=()=>{
-   if(r.phase==='file')return {state:'ready',publicKey:r.publicKey,mode:'live-upi',deadline:r.until};
+   if(r.phase==='file')return {state:'ready',limits:r.limits,publicKey:r.publicKey,mode:'live-upi',deadline:r.until};
    if(r.phase==='linked')return {state:'waiting',mode:'live-upi'};
    if(r.view?.state==='payment'&&(r.view.deadline<=now||now-r.updated>28000))
     return {state:'payment',mode:'live-upi',sheets:r.order?.pages*r.order?.copies||0,paused:true};
@@ -42,6 +59,7 @@ export function atmService(store,deviceHash,clock=Date.now) {
   if(!pc){
    if(a==='claim'&&r.phase==='open'){
     requireOK(r.until>now,410);
+    r.limits=await allow();
     r.clientHash=hash(b.client);r.phase='linked';r.until=now+300000;
     await save();return visible();
    }
@@ -52,17 +70,21 @@ export function atmService(store,deviceHash,clock=Date.now) {
    if(a==='submit'&&r.order)return visible();
    requireOK(r.phase==='file',409);
    if(a==='page'){
-    requireOK(Number.isInteger(b.i)&&b.i>=0&&b.i<5&&b64(b.data,frameBytes));
+    requireOK(Number.isInteger(b.i)&&b.i>=0&&b.i<Math.min(5,r.limits?.sheets??6)&&b64(b.data,frameBytes));
     await store.upload(id,b.i,Buffer.from(b.data,'base64'));
     return {ok:true};
    }
    requireOK(a==='submit'&&Number.isInteger(b.pages)&&b.pages>=1&&b.pages<=5&&
-    Number.isInteger(b.copies)&&b.copies>=1&&b.copies<=3&&b.pages*b.copies<=6&&
+    Number.isInteger(b.copies)&&b.copies>=1&&b.copies<=(r.limits?.copies??3)&&b.pages*b.copies<=(r.limits?.sheets??6)&&
     b.amount===200*b.pages*b.copies&&b64(b.wrapped,256));
    r.phase='sent';r.order={pages:b.pages,copies:b.copies,amount:b.amount,wrapped:b.wrapped};
    await save();return visible();
   }
-  if(a==='poll')return {phase:r.phase,until:r.until,order:r.order};
+  if(a==='poll'){
+   if(r.phase==='open'){requireOK(r.until>now,410);await allow()}
+   if(['open','linked','file','sent'].includes(r.phase))await signal(r.phase,0,r.until);
+   return {phase:r.phase,until:r.until,order:r.order};
+  }
   if(a==='ack'){
    if(r.phase==='linked'){requireOK(r.until>now,410);r.phase='file';await save()}
    return {ok:true};
@@ -94,6 +116,7 @@ export function atmService(store,deviceHash,clock=Date.now) {
    }
    r.phase='processing';r.view=view;r.updated=now;delete r.publicKey;delete r.order.wrapped;
    await save();if(first)await purge();
+   await signal(v.state);
    return {ok:true};
   }
   throw new ATMError(400);

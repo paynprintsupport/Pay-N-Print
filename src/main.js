@@ -23,6 +23,7 @@ el('close').onclick=()=>el('dialog').close();
 function applyLanguage(){
  document.documentElement.lang=en?'en':'te';document.title='PayNPrint | '+t('tool');
  all('[data-t]').forEach(n=>n.textContent=t(n.dataset.t));
+ el('atmEntry').href='/atm?lang='+(en?'en':'te');
  el('adminLink').href='/admin?lang='+(en?'en':'te');
  el('shopLink').href='/shops?lang='+(en?'en':'te');
  put('locale',en?'తెలుగు':'English');

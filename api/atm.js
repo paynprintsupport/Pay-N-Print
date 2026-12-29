@@ -1,3 +1,5 @@
+import {store as shopStore} from '../server/shop-store.mjs';
+import {stationControl} from '../server/atm-control.mjs';
 import {get, put, del, BlobPreconditionFailedError} from '@vercel/blob';
 import {atmService,ATMError} from '../server/atm-service.mjs';
 const scope={storeId:'store_j9HtYo69kXqGK7Hl',access:'private'};
@@ -26,7 +28,8 @@ const store={
   await del([0,1,2,3,4].map(i=>location(id,i)),{storeId:scope.storeId});
  }
 };
-const service=atmService(store,process.env.PNP_Q12_DEVICE_SHA256);
+const control=stationControl(shopStore);
+const service=atmService(store,process.env.PNP_Q12_DEVICE_SHA256,Date.now,control);
 const limits=new Map();
 export default async function handler(req,res){
  const reply=(code,data)=>{
@@ -35,7 +38,10 @@ export default async function handler(req,res){
   res.end(JSON.stringify(data));
  };
  try{
-  if(req.method==='GET')return reply(200,{version:'Q12',scanRequired:true,configured:/^[a-f0-9]{64}$/.test(process.env.PNP_Q12_DEVICE_SHA256||'')});
+  if(req.method==='GET'){
+   const configured=/^[a-f0-9]{64}$/.test(process.env.PNP_Q12_DEVICE_SHA256||'');
+   return reply(200,{version:'Q12',scanRequired:true,configured,...(configured?await control.snapshot(Date.now()):{state:'unknown'})});
+  }
   if(req.method!=='POST')return reply(405,{});
   const device=req.headers['x-pnp-device']||'';
   if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||'')||

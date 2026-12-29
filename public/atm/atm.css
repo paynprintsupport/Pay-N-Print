@@ -200,3 +200,13 @@ body:not(.phone) main,body:not(.phone) .bar{width:min(1120px,94%)}
 #how li{display:flex;align-items:center;gap:16px;padding:13px 0;border-bottom:1px solid #d4deec;font-weight:650;line-height:1.6}
 #how li:before{counter-increment:step;content:counter(step);display:grid;place-items:center;min-width:34px;height:34px;color:#0f57b8;background:#e0ebff;border-radius:50%;font-weight:800}
 #info{color:#435771;line-height:1.6;font-size:14px}#home{display:block;margin-top:20px;color:#1148a3;font-weight:720}
+#availability{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:16px 0 4px;padding:16px 18px;border:1px solid #dbe4f2;border-radius:16px;background:white;font-size:14px;color:#784818}
+#availability[data-state=connected]{color:#086449;background:#e7faf4}
+#hours{display:block;font-variant-numeric:tabular-nums}
+#refreshState{padding:8px 12px;font-size:14px;flex:none;width:auto;background:white;color:#1243ae;border:1px solid #c7d5f2;border-radius:12px}
+#support{border-radius:12px;padding:14px 16px;background:#e4edff;color:#143968;font-size:15px;margin:14px 0}
+#support summary{cursor:pointer;font-weight:800}
+#progressSteps{display:flex;gap:6px;margin:0 0 14px}
+#progressSteps span{flex:1;text-align:center;border-bottom:3px solid #d3ddee;color:#566b8a;padding:6px;font-weight:700;font-size:14px}
+#progressSteps [data-progress=here]{color:#114fc7;border-color:#1356eb}
+#progressSteps [data-progress=done]{color:#07685e;border-color:#079e86}

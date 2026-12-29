@@ -18,6 +18,7 @@ async function post(action,extra={}){
  const res=await fetch('/api/atm',{method:'POST',headers:{'Content-Type':'application/json','X-PNP-ATM':'1'},
    credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(40000),
    body:JSON.stringify({action,gate,client:id,...extra})});
+ if(res.status===423)throw Error('paused');
  if(!res.ok)throw Error('Station unavailable');
  return res.json();
 }
@@ -47,7 +48,24 @@ export async function request(action,key,body,copies,amount){
  if(v.publicKey)publicKey=v.publicKey;
  return {ok:true,status:200,json:async()=>({...v,mode:'live-upi',key:id})};
 }
+let info,checking=false,currentTe=true;
+async function refresh(){
+ if(gate||checking)return;
+ checking=true;guide(currentTe);
+ try{
+  const r=await fetch('/api/atm',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(12000)});
+  if(!r.ok)throw Error();
+  info=await r.json();
+ }catch{info={state:'unknown'}}
+ checking=false;guide(currentTe);
+}
+if(!gate){
+ document.getElementById('refreshState').onclick=refresh;
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+ queueMicrotask(refresh);
+}
 export function guide(te){
+ currentTe=te;
  document.documentElement.lang=te?'te':'en';
  const $=id=>document.getElementById(id);
  $('scanGuide').hidden=false;
@@ -58,7 +76,34 @@ export function guide(te){
  set('cost','A4 · నలుపు తెలుపు · షీట్‌కు ₹2','A4 · Black & white · ₹2 per sheet');
  const steps=te?['ఫైల్ ఎంచుకుని ప్రివ్యూ, పేజీలు, కాపీలు చూడండి.','మొత్తం చూసి PhonePe లేదా Google Payతో ఒక్కసారి చెల్లించండి.','చెల్లింపు నిర్ధారణ తర్వాత ప్రింట్ వస్తుంది. ట్రేలో మీ షీట్లు తీసుకోండి.']:['Choose a file and check the preview, pages and copies.','Check the amount and pay once with PhonePe or Google Pay.','After verification, collect your sheets from the printer tray.'];
  $('how').querySelectorAll('li').forEach((item,i)=>item.textContent=steps[i]);
- set('info','PDF, Word, Excel, PowerPoint, JPG లేదా PNG · 10 MB వరకు. ఒక్కో ఆర్డర్‌కు గరిష్ఠంగా 6 షీట్లు. QR కనిపించకపోతే షాపు సిబ్బందిని అడగండి.','PDF, Word, Excel, PowerPoint, JPG or PNG. One file up to 10 MB and up to 6 sheets. Ask the operator if the QR is unavailable.');
+ const state=checking?'loading':info?.state||'unknown';
+ const names={
+  loading:['కనెక్షన్ తనిఖీ చేస్తున్నాం…','Checking the station…'],
+  connected:['స్టేషన్ కనెక్ట్ అయింది · స్క్రీన్‌పై QR చూడండి','Station connected · Check the screen for a QR'],
+  waiting:['తదుపరి QR కోసం ఆగండి','Wait for the next QR'],
+  unknown:['స్టేషన్ కనెక్షన్ నిర్ధారణ కాలేదు. స్క్రీన్ చూడండి.','Connection unconfirmed. Check the station screen.'],
+  busy:['ఆర్డర్ నడుస్తోంది. కొత్త QR కోసం ఆగండి.','In use. Wait for the next QR.'],
+  paper:['పేపర్ వేసే వరకు విరామం','Paused for a paper refill'],
+  service:['మెషిన్ నిర్వహణ కోసం విరామం','Paused for maintenance'],
+  break:['ప్రస్తుతం కొత్త స్కాన్లు ఆపివేశారు','New scans are paused'],
+  hours:['ప్రస్తుతం పని వేళలు కావు','Outside service hours']
+ };
+ if(['paper','break','service','hours'].includes(state)){
+  set('gateTitle','ప్రస్తుతం కొత్త ప్రింట్లు తీసుకోవడం లేదు','New prints are paused');
+  set('gateText','సేవ తిరిగి ప్రారంభమైనప్పుడు మెషిన్ స్క్రీన్‌పై కొత్త QR స్కాన్ చేయండి. ఇప్పటికే చెల్లించినట్లయితే సిబ్బందిని అడగండి.','Scan the new code on the machine when service resumes. If you have already paid, ask the operator for help.');
+ }else if(['busy','waiting'].includes(state)){
+  set('gateTitle','తదుపరి QR కోసం ఆగండి','Wait for the next QR');
+  set('gateText','మీ వంతు వచ్చినప్పుడు మెషిన్ స్క్రీన్‌పై కొత్త QR స్కాన్ చేయండి.','When it is your turn, scan the new code on the machine screen.');
+ }
+ $('availability').dataset.state=state;
+ set('machine',...(names[state]||names.unknown));
+ $('hours').textContent=info?.from?info.from+' – '+info.to+' IST':'';
+ $('refreshState').disabled=checking;
+ set('refreshState','మళ్లీ చూడండి','Refresh');
+ const n=info?.sheets||6,c=info?.copies||3;
+ set('info','PDF, Word, Excel, PowerPoint, JPG లేదా PNG · 10 MB వరకు. గరిష్ఠ కాపీలు '+c+'. కాపీలతో కలిపి గరిష్ఠ షీట్లు '+n+'.','PDF, Word, Excel, PowerPoint, JPG or PNG. One file up to 10 MB. Max copies '+c+' · Max sheets including copies '+n+'.');
+ set('supportLabel','డబ్బు కట్ అయి ప్రింట్ రాలేదా?','Charged but no print?');
+ set('supportText','మళ్లీ చెల్లించకండి. ఫోన్‌లోని ఆర్డర్ కోడ్, మొత్తం, సమయం షాపు సిబ్బందికి చూపించండి. PIN లేదా OTP చెప్పవద్దు.','Do not pay again. Show staff the order code, amount and time. Never share a PIN or OTP.');
  set('home','← హోమ్ పేజీ','← Home');
 }
 
