@@ -3,7 +3,7 @@ export default function handler(req,res){
   res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','application/json');
   if(req.method!=='GET'){res.statusCode=405;return res.end('{}');}
   const e=process.env;
-  return res.end(JSON.stringify({version:'2.1.1-relay',fileMode:e.ATM_FILE_MODE==='relay'?'relay':'server',
+  return res.end(JSON.stringify({version:'2.1.2-relay',fileMode:e.ATM_FILE_MODE==='relay'?'relay':'server',
     firebaseClient:!!(e.ATM_FIREBASE_PROJECT_ID&&e.ATM_FIREBASE_API_KEY&&e.ATM_FIREBASE_AUTH_DOMAIN),
     firebaseBackend:!!e.ATM_FIREBASE_SERVICE_ACCOUNT,
     privateRelay:!!(e.ATM_FILE_MODE==='relay'&&/^[0-9a-f]{64}$/.test(e.ATM_RELAY_KEY??'')),
