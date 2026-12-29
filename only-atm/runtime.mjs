@@ -3,6 +3,7 @@ import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { kioskStore } from './firestore.mjs';
 import { KioskError } from './kiosk-service.mjs';
+import { inspectCredential } from './credential.mjs';
 
 export function clientConfig() {
   const { ATM_FIREBASE_PROJECT_ID: projectId, ATM_FIREBASE_API_KEY: apiKey,
@@ -17,8 +18,9 @@ export function runtime() {
   if (!origin || new URL(origin).protocol !== 'https:') throw new KioskError(503, 'Kiosk website address has not been configured.');
   let app = getApps().find(a => a.name === 'only-atm');
   if (!app) {
-    const credential = JSON.parse(process.env.ATM_FIREBASE_SERVICE_ACCOUNT ?? '{}');
-    if (credential.project_id !== projectId) throw new KioskError(503, 'Firebase server access has not been configured.');
+    const inspected=inspectCredential(process.env.ATM_FIREBASE_SERVICE_ACCOUNT,projectId,process.env.ATM_FIREBASE_SERVICE_ACCOUNT_EMAIL);
+    if(inspected.state!=='configured')throw new KioskError(503,'Firebase server access has not been configured.');
+    const {credential}=inspected;
     app = initializeApp({ projectId, credential: cert(credential) }, 'only-atm');
   }
   const admins = new Set((process.env.ATM_SUPER_ADMIN_UIDS ?? '').split(',').map(s => s.trim()).filter(Boolean));
