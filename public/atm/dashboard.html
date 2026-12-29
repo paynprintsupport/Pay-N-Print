@@ -1,0 +1,19 @@
+<!doctype html><html lang="te"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shop dashboard · PayNPrint</title><link rel="stylesheet" href="/atm/styles.css"><script type="module" src="/atm/dashboard.mjs"></script></head><body>
+<header><a class="brand" href="/atm/admin"><span class="mark" aria-hidden="true">P</span>PayNPrint <small>ATM</small></a><nav><button id="lang" type="button">English</button><button id="logout" hidden data-t="logout"></button></nav></header>
+<main><h1 data-t="title"></h1><p id="notice" role="status" aria-live="polite"></p>
+<section id="signin" class="panel"><h2 data-t="signTitle"></h2><p data-t="signHint"></p><button class="primary" id="login" data-t="login"></button></section>
+<div id="workspace" hidden>
+<section class="panel" id="accounts"><div class="heading"><h2 data-t="shops"></h2><button class="primary" type="button" id="new" hidden data-t="new"></button></div><div id="shopList"></div><button id="more" hidden data-t="more"></button></section>
+<section class="panel" id="create" hidden><h2 data-t="new"></h2>
+<form id="shopForm"><div class="fields">
+<label><span data-t="name"></span><input name="shopName" maxlength="120" required></label>
+<label><span data-t="owner"></span><input name="ownerEmail" type="email" required></label>
+<label><span data-t="phone"></span><input name="whatsappNumber" type="tel" placeholder="+91…" pattern="[+]?[1-9][0-9]{7,14}" required></label>
+<label><span data-t="bw"></span><input name="bw" type="number" inputmode="decimal" step=".01" min=".01" value="2.00" required></label>
+<label><span data-t="colour"></span><input name="colour" type="number" inputmode="decimal" step=".01" min=".01"></label>
+</div><div class="actions"><button class="primary" data-t="create"></button><button id="close" type="button" data-t="cancel"></button></div></form></section>
+<section class="panel" id="detail" hidden><div class="heading"><div><h2 id="shopTitle"></h2><small id="identity"></small></div><button id="print" type="button" data-t="print"></button></div>
+<div id="qrGrid" class="qrGrid"></div>
+<form id="settings" hidden><h3 data-t="settings"></h3><div class="fields"><label><span data-t="bw"></span><input name="bw" type="number" inputmode="decimal" step=".01" min=".01" required></label><label><span data-t="colour"></span><input name="colour" type="number" inputmode="decimal" step=".01" min=".01"></label></div>
+<div class="actions"><label class="check"><input type="checkbox" name="shopActive"><span data-t="shopActive"></span></label><label class="check"><input type="checkbox" name="kioskActive"><span data-t="kioskActive"></span></label><button class="primary" data-t="save"></button></div></form></section>
+</div></main></body></html>
