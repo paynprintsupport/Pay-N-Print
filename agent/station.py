@@ -213,7 +213,8 @@ def main():
         raise SystemExit("Set printer, SumatraPDF path and HTTPS origin in station.json.")
     while True:
         try:
-            response=send(config,"poll",ready=printer_ready(config["printer"]),colour=bool(config.get("colour",False)),relayReady=converter_ready(config))
+            ready=printer_ready(config["printer"]); conversion=converter_ready(config)
+            response=send(config,"poll",ready=ready,colour=bool(config.get("colour",False)),relayReady=conversion)
             if response.get("held"):recover(config,response["held"])
             elif response.get("job"):process(config,response["job"])
             elif response.get("prepare"):prepare(config,response["prepare"])
@@ -223,7 +224,7 @@ def main():
                 if old and old.get("status")=="completed":
                     for p in SPOOL.glob(old["id"]+"-*.pdf"):p.unlink(missing_ok=True)
                 LEDGER.unlink(missing_ok=True)
-            print("PayNPrint station · connected",flush=True)
+            print("PayNPrint station | Connected | Printer: "+("READY" if ready else "NOT READY")+" | A4 converter: "+("READY" if conversion else "NOT READY"),flush=True)
         except Exception:
             print("PayNPrint station · connection or print review pending",flush=True)
         time.sleep(12)

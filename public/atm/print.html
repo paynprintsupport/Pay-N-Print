@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="te"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Print kiosk · PayNPrint</title><link rel="stylesheet" href="/atm/styles.css"><script src="https://checkout.razorpay.com/v1/checkout.js" defer></script><script type="module" src="/atm/print.mjs"></script></head>
 <body><header><span class="brand"><span class="mark" aria-hidden="true">P</span>PayNPrint <small>ATM</small></span><button id="lang" type="button">English</button></header>
-<main class="narrow printPage"><section class="panel"><h1 id="shopTitle" data-t="kiosk"></h1><p id="notice" role="status" aria-live="polite" data-t="loading"></p><dl id="details" class="rateGrid" hidden></dl>
+<main class="narrow printPage"><section class="panel"><h1 id="shopTitle" data-t="kiosk"></h1><p class="subtle" data-t="pilotNotice"></p><p id="notice" role="status" aria-live="polite" data-t="loading"></p><dl id="details" class="rateGrid" hidden></dl>
 <ol id="steps" class="steps" hidden aria-label="Order progress"></ol></section>
 <section class="panel" id="uploadPanel" hidden><h2 data-t="chooseFiles"></h2>
 <p data-t="supported"></p><p id="relayLimit" class="subtle" hidden data-t="relayLimit"></p><label class="dropZone" for="files"><strong data-t="browse"></strong><input id="files" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp,.rtf,.txt,.csv,.jpg,.jpeg,.png,.bmp,.tif,.tiff,.webp,.gif"></label><div id="uploadList" class="fileList"></div><button id="upload" class="primary" disabled data-t="uploadNow"></button></section>

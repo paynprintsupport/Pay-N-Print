@@ -1,4 +1,7 @@
 const labels = {
+  agentSetup: ["ZIP డౌన్‌లోడ్ చేసి Extract చేయండి. ఏజెంట్ కనెక్షన్ ఫైల్ డౌన్‌లోడ్ చేసి, 1-CONNECT-PRINTER.cmd రన్ చేయండి. తర్వాత 2-START-AGENT.cmd రన్ చేసి ప్రింటర్ స్థితి చూడండి.", "Download and extract the ZIP. Download the pairing file, run 1-CONNECT-PRINTER.cmd, then 2-START-AGENT.cmd and check printer status."],
+  qrNote: ["ఈ రెండు QRలు Preview పరీక్ష కోసం మాత్రమే. WhatsApp QR చాట్‌తో పాటు print link ఉన్న సందేశాన్ని తెరుస్తుంది; auto-reply ఇంకా కనెక్ట్ కాలేదు.", "Both QR codes are for preview testing only. WhatsApp opens a chat with a prefilled print link; automatic reply is not yet connected."],
+  pilotNotice: ["పరీక్షా వెర్షన్ · నిజమైన కస్టమర్ ఫైళ్లు లేదా పేమెంట్లు చేయవద్దు.", "Pilot preview · Do not upload real customer files or make real payments."],
   adminTitle: ['సూపర్ అడ్మిన్ డ్యాష్‌బోర్డ్', 'Super Admin Dashboard'], adminRole: ['సూపర్ అడ్మిన్', 'Super Admin'], ownerRole: ['షాప్ యజమాని', 'Shop Owner'],
   relayLimit:['పైలట్: ఒక్కో ఫైల్ 10 MB; మొత్తం 25 MB గరిష్ఠం.','Pilot: 10 MB per file; 25 MB per order.'], stationConversion:['షాపు PCలో A4 ఫైల్ సిద్ధమవుతోంది. ఇంకా పేమెంట్ ప్రారంభం కాలేదు.','Preparing A4 files at the shop PC. No payment requested yet.'], conversionFailed:['ఫైల్ కన్వర్షన్ విఫలమైంది లేదా గడువు ముగిసింది. ఎటువంటి పేమెంట్ జరగలేదు.','Conversion failed or timed out. No payment was requested.'],
   chooseFiles:['ఫైళ్లు ఎంచుకోండి','Choose files'], supported:['PDF, Office, JPG, PNG తదితర ఫార్మాట్లు · ప్రతి ఫైల్ 50 పేజీల వరకు · A4','PDF, Office, JPG, PNG and more · up to 50 pages per file · A4'],
