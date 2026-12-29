@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function previewBackend() {
+      return request.auth != null && request.auth.uid == 'REPLACE_WITH_EXACT_BACKEND_UID'
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+    match /onlyAtmAccounts/{id} { allow read, write: if previewBackend(); }
+    match /onlyAtmProvisionRequests/{id} { allow read, write: if previewBackend(); }
+    match /onlyAtmStations/{id} { allow read, write: if previewBackend(); }
+    match /onlyAtmJobs/{id} { allow read, write: if previewBackend(); }
+    match /onlyAtmRelayChunks/{id} { allow read, write: if previewBackend(); }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

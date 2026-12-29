@@ -4,6 +4,9 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { kioskStore } from './firestore.mjs';
 import { KioskError } from './kiosk-service.mjs';
 import { inspectCredential } from './credential.mjs';
+import { backendTokenProvider, checkGoogleIdentity } from './firebase-login.mjs';
+import { firestoreRest } from './firestore-rest.mjs';
+let restrictedToken;
 
 export function clientConfig() {
   const { ATM_FIREBASE_PROJECT_ID: projectId, ATM_FIREBASE_API_KEY: apiKey,
@@ -13,9 +16,24 @@ export function clientConfig() {
 }
 
 export function runtime() {
-  const { projectId } = clientConfig();
+  const { projectId, apiKey } = clientConfig();
   const origin = process.env.ATM_PUBLIC_ORIGIN;
   if (!origin || new URL(origin).protocol !== 'https:') throw new KioskError(503, 'Kiosk website address has not been configured.');
+  const admins = new Set((process.env.ATM_SUPER_ADMIN_UIDS ?? '').split(',').map(s => s.trim()).filter(Boolean));
+  if (process.env.ATM_FIREBASE_AUTH_MODE === 'restricted-login') {
+    if(process.env.VERCEL_ENV==='production')throw new KioskError(503,'Restricted pilot is not configured for production.');
+    restrictedToken ??= backendTokenProvider(process.env);
+    const db=firestoreRest({projectId,databaseId:process.env.ATM_DATABASE_ID,token:restrictedToken});
+    const app=getApps().find(a=>a.name==='only-atm-verifier')??initializeApp({projectId},'only-atm-verifier');
+    return {db,store:kioskStore(db),origin,async verify(token){
+      let identity;
+      try{identity=await getAuth(app).verifyIdToken(token,false);}
+      catch(e){if(String(e.code??'').startsWith('auth/'))throw new KioskError(401,'Please sign in again.');throw e;}
+      const user=await checkGoogleIdentity(apiKey,identity,token);
+      if(user.uid===process.env.ATM_FIREBASE_BACKEND_UID)throw new KioskError(403,'Internal account cannot sign in.');
+      return {...user,admin:admins.has(user.uid)};
+    }};
+  }
   let app = getApps().find(a => a.name === 'only-atm');
   if (!app) {
     const inspected=inspectCredential(process.env.ATM_FIREBASE_SERVICE_ACCOUNT,projectId,process.env.ATM_FIREBASE_SERVICE_ACCOUNT_EMAIL);
@@ -23,7 +41,6 @@ export function runtime() {
     const {credential}=inspected;
     app = initializeApp({ projectId, credential: cert(credential) }, 'only-atm');
   }
-  const admins = new Set((process.env.ATM_SUPER_ADMIN_UIDS ?? '').split(',').map(s => s.trim()).filter(Boolean));
   const db = process.env.ATM_DATABASE_ID ? getFirestore(app, process.env.ATM_DATABASE_ID) : getFirestore(app);
   return {
     store: kioskStore(db), db, origin,

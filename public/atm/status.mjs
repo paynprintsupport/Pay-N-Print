@@ -2,11 +2,11 @@ const version=document.getElementById('version'), list=document.getElementById('
 try{
   const response=await fetch('/api/health',{cache:'no-store'});if(!response.ok)throw Error();
   const h=await response.json();version.textContent='Preview version '+h.version;button.disabled=!h.firebaseBackend;
-  const reasons={missing:'Service Account secret is missing.',invalid_json:'Invalid JSON; paste the complete downloaded Service Account JSON.',not_object:'Service Account must be a JSON object.',missing_project_id:'JSON is missing project_id.',wrong_project:'JSON project_id differs from this Firebase project.',incomplete_service_account:'JSON is not a complete service account credential.',unexpected_account:'JSON belongs to a different service account.'};
+  const reasons={missing_backend_login:'Restricted backend login is not configured.',backend_account_pending:'Backend account creation and permission verification in progress.',missing:'Service Account secret is missing.',invalid_json:'Invalid JSON; paste the complete downloaded Service Account JSON.',not_object:'Service Account must be a JSON object.',missing_project_id:'JSON is missing project_id.',wrong_project:'JSON project_id differs from this Firebase project.',incomplete_service_account:'JSON is not a complete service account credential.',unexpected_account:'JSON belongs to a different service account.'};
   if(!h.firebaseBackend)result.textContent=reasons[h.firebaseBackendState]||'Backend configuration needs attention.';
-  for(const [name,enabled] of [['Firebase web configuration',h.firebaseClient],['Limited Firebase backend',h.firebaseBackend],['Encrypted file relay',h.privateRelay],['Razorpay test settings',h.paymentTest]]){
+  for(const [name,enabled] of [['Firebase web configuration',h.firebaseClient],['Restricted Firebase backend login',h.firebaseBackend],['Encrypted file relay',h.privateRelay],['Razorpay test settings',h.paymentTest]]){
     const div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
-    dt.textContent=name;dd.textContent=enabled?'Configured · verification pending':name==='Limited Firebase backend'?'Needs configuration review':'Not configured';div.append(dt,dd);list.append(div);
+    dt.textContent=name;dd.textContent=enabled?'Configured · verification pending':name==='Restricted Firebase backend login'?'Needs configuration review':'Not configured';div.append(dt,dd);list.append(div);
   }
 }catch{version.textContent='Preview configuration check unavailable.'}
 
