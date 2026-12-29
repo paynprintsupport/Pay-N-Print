@@ -153,7 +153,9 @@ def prepare(config, job):
         send(config,"relayResult",jobId=job["id"],claimId=job["claimId"],error=True)
         return
     # Lost response must not remove a valid locally prepared document after server acceptance.
-    send(config,"relayResult",jobId=job["id"],claimId=job["claimId"],files=results)
+    result=send(config,"relayResult",jobId=job["id"],claimId=job["claimId"],files=results)
+    if result.get("status")=="conversion_failed":
+        for path in paths:path.unlink(missing_ok=True)
 
 def process(config, job):
     journal={"id":job["id"],"claimId":job["claimId"],"printedSheets":0,"status":"printing"}
@@ -195,7 +197,10 @@ def recover(config, held):
             journal["status"]="print_review";journal["message"]="Interrupted print; manual review required."
     else:
         journal={**held,"status":"print_review","message":"Claim was interrupted before acknowledgement; manual review required."}
-    save(journal);report(config,journal);LEDGER.unlink(missing_ok=True)
+    save(journal);report(config,journal)
+    if journal["status"]=="completed":
+        for p in SPOOL.glob(journal["id"]+"-*.pdf"):p.unlink(missing_ok=True)
+    LEDGER.unlink(missing_ok=True)
 
 def main():
     if os.name!="nt":raise SystemExit("This printer agent requires Windows.")
