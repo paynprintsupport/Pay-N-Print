@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="te"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pay N Print ATM · Q12 · Mobile</title><link rel="stylesheet" href="/atm/atm.css"><link rel="icon" href="/icon.svg"><script type="module" src="/atm/guest.js"></script></head>
+<body class="phone">
+<header><div class="bar"><div class="brand"><img src="/icon.svg" alt="" width="39" height="39">Pay N Print <b>ATM</b></div><button id="lang">English</button></div></header>
+<main id="scanGuide" hidden>
+<section class="steps"><div class="scan"><svg width="52" height="52" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M3 12h18"/></svg></div>
+<div class="kicker">MAHESH XEROX &nbsp; · &nbsp; SRISAILAM</div>
+<h1 id="gateTitle"></h1><p id="gateText"></p><b id="cost"></b></section>
+<ol id="how"><li></li><li></li><li></li></ol>
+<p id="info"></p><a id="home" href="/">PayNPrint</a>
+</main><main id="orderUI" hidden>
+<div class="intro"><span class="kicker">CANON &nbsp; / &nbsp; A4 &nbsp; · &nbsp; Q12</span><span id="local"></span></div>
+<section class="card">
+<div class="control">
+<div class="state" aria-live="polite"><div id="indicator" aria-hidden="true"></div><div><h2 id="status">ఫైల్ ప్రింట్</h2><p id="tip">Chrome లేదా Safariలో తెరవండి.</p></div></div>
+<p id="receipt" hidden></p>
+<p id="left" hidden></p>
+<a id="pay" hidden target="_blank" rel="noopener noreferrer"></a>
+<div id="pick" hidden>
+<input id="file" hidden type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/jpeg,image/png">
+<button id="choose"></button>
+</div>
+<div id="options" hidden>
+<div class="filename"><span id="filename" dir="auto"></span><button id="change"></button></div>
+<div class="options">
+<div id="pagebox"><label id="pageLabel" for="page"></label><select id="page"></select></div>
+<div id="endbox"><label id="endLabel" for="end"></label><select id="end"></select></div>
+</div>
+<div class="options">
+<div><label id="copiesLabel" for="copies"></label><select id="copies"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+<div><label id="toneLabel" for="tone"></label><select id="tone"><option value="normal"></option><option value="strong"></option></select></div>
+</div>
+</div>
+<div id="proof" hidden>
+<div id="totals" aria-live="polite"><strong id="summary"></strong><span id="order"></span></div>
+<div id="pager"><button id="back" type="button">←</button><span id="current"></span><button id="next" type="button">→</button></div>
+<button type="button" id="sheetView"><canvas width="1600" height="2264" id="preview"></canvas><span id="zoom"></span></button>
+<p id="detail"></p>
+<div class="actions"><button id="print" disabled></button></div>
+</div>
+<p id="note"></p><button id="leave" hidden></button></div>
+</section>
+<footer><span id="privacy"></span></footer>
+</main></body></html>

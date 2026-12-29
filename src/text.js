@@ -1,4 +1,6 @@
 export const words={
+ atmInfo:['షాపులో QR స్కాన్ చేసి UPIతో చెల్లించండి','Scan the shop QR and pay by UPI'],
+ atmCost:['A4 · ₹2 / షీట్ ↗','A4 · ₹2 per sheet ↗'],
  printers:['ఏ ప్రింటర్‌తో పనిచేస్తుంది?','Which printers can I use?'],
  printersA:['ఫోన్ లేదా కంప్యూటర్‌లో ప్రింట్ డైలాగ్‌లో కనిపించే ప్రింటర్‌ను ఎంచుకోండి. USB, Wi-Fi లేదా నెట్‌వర్క్ ప్రింటర్ మీ పరికరంలో ముందుగా సెటప్ చేయండి. పేపర్ సైజు సరిచూసి ఒక టెస్ట్ పేజీతో ప్రారంభించండి. రెండు వైపులా ప్రింట్ కోసం ఆ సదుపాయం ఉన్న ప్రింటర్ కావాలి.','Use the print dialog to select a printer set up on your computer or phone. USB, Wi-Fi and shared printers work through your device. Start with one test page. Match the paper size and select two-sided printing only if the printer supports it.'],
  printerTitle:['మీ ప్రింటర్‌తో పరీక్షించండి','Try your printer'],

@@ -154,3 +154,12 @@ dialog::backdrop{background:#08193577;backdrop-filter:blur(4px)}
 .inputs .paperRow{grid-column:1/-1}
 .bw:has(#printInk[data-color="true"]) i{border:none;background:conic-gradient(#ed2342,#fcc22a,#1bb95e,#2299f4,#7d24e8,#ed2342)}
 .inputs legend[data-t="ink"]+.switch label:first-child{flex:1.5}
+
+#atmEntry{display:flex;align-items:center;gap:16px;background:linear-gradient(110deg,#092c4f,#075453);color:#fff;padding:16px 22px;border-radius:18px;text-decoration:none;margin-top:24px}
+#atmEntry .atmLogo{border-radius:12px;background:#9effdb;color:#0b3953;padding:11px;display:grid;place-items:center}
+#atmEntry b{display:block;font-weight:800;font-size:19px;letter-spacing:-.03em}
+#atmEntry small{display:block;font-size:14px;line-height:1.6;color:#d6edfa}
+#atmEntry strong{margin-left:auto;color:#9effdb;font-size:16px;white-space:nowrap}
+#atmEntry:focus-visible{outline:3px solid #1860ff;outline-offset:4px}
+@media(max-width:650px){#atmEntry{padding:15px;gap:12px;display:grid;grid-template-columns:auto 1fr}#atmEntry strong{grid-column:2;margin:-6px 0 0;font-size:14px}#atmEntry .atmLogo{grid-row:span 2;align-self:start}#atmEntry small{font-size:13px}}
+@media print{#atmEntry{display:none}}

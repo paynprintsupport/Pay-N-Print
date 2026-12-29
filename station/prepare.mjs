@@ -125,3 +125,10 @@ writeFileSync(join(web, 'duplex.pdf'), await sample.save());
 const qr = readFileSync(join(root,'node_modules/qrcode-generator/qrcode.js'),'utf8');
 writeFileSync(join(web,'qrcode.mjs'),qr.split('(function (factory) {')[0]+'\nexport default qrcode;\n');
 copyFileSync(join(here,'qr-license.txt'),join(web,'qr-license.txt'));
+
+// The mobile checkout needs PDF.js compatibility helpers on older phones.
+const atm = join(root, 'dist', 'atm');
+mkdirSync(atm, {recursive: true});
+for (const name of ['pdf', 'pdf.worker'])
+  copyFileSync(join(pdfjs, 'legacy', 'build', name + '.min.mjs'), join(atm, name + '.mjs'));
+copyFileSync(join(pdfjs, 'LICENSE'), join(atm, 'pdfjs-license.txt'));
