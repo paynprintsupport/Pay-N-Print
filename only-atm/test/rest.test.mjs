@@ -16,9 +16,10 @@ test('REST adapter supports missing documents, transaction create, query, mask a
   }});
   const ref=db.collection('onlyAtmAccounts').doc('abc');
   assert.equal((await ref.get()).exists,false);
-  await db.runTransaction(async tx=>{assert.equal((await tx.get(ref)).exists,false);tx.create(ref,{shop:{active:true},revision:1});});
+  await db.runTransaction(async tx=>{assert.equal((await tx.get(ref)).exists,false);await tx.get(db.collection('onlyAtmAccounts').doc('guard'));tx.create(ref,{shop:{active:true},revision:1});});
   assert.deepEqual(requests.at(-1).body.writes[0].currentDocument,{exists:false});
-  assert.equal(requests.at(-1).body.transaction,'tx');
+  assert.equal(requests.at(-1).body.transaction,undefined);
+  assert.deepEqual(requests.at(-1).body.writes[1],{verify:base+'/onlyAtmAccounts/guard',currentDocument:{exists:false}});
   const rows=await db.collection('onlyAtmAccounts').where('shop.ownerEmail','==','owner@example.com').orderBy('__name__').startAfter('a').limit(51).get();
   assert.deepEqual(rows.docs[0].data(),{revision:1});
   assert.equal(requests.at(-1).body.structuredQuery.startAt.before,false);

@@ -15,21 +15,21 @@ export default async function handler(req,res){
     }
     // No real order, no customer content; unique ephemeral provisioning document.
     const db=runtime().db,ref=db.collection('onlyAtmProvisionRequests').doc('probe-'+randomUUID());
-    let created=false;
+    let created=false, phase='transaction';
     try{
-      await db.runTransaction(async tx=>{const before=await tx.get(ref);if(before.exists)throw Error('Collision');tx.create(ref,{pilotProbe:true});});
-      created=true;const read=await ref.get();
+      await db.runTransaction(async tx=>{const before=await tx.get(ref);if(before.exists)throw Error('Collision');await tx.get(db.collection('onlyAtmProvisionRequests').doc('probe-guard-'+randomUUID()));tx.create(ref,{pilotProbe:true});});
+      created=true;phase='read';const read=await ref.get();
       if(!read.exists||read.data().pilotProbe!==true)throw Error('Read verification failed');
-      const b=db.batch();b.delete(ref);await b.commit();created=false;
+      phase='delete';const b=db.batch();b.delete(ref);await b.commit();created=false;
       if((await ref.get()).exists)throw Error('Deletion verification failed');
       return res.end(JSON.stringify({state:'read_write_delete_verified'}));
     }catch(err){
       if(created)try{const b=db.batch();b.delete(ref);await b.commit();created=false;}catch{}
-      res.statusCode=503;return res.end(JSON.stringify({state:'probe_failed',code:['PERMISSION_DENIED','UNAUTHENTICATED','NOT_FOUND','FAILED_PRECONDITION'].includes(err.code)?err.code:'unavailable',cleanupPending:created}));
+      res.statusCode=503;return res.end(JSON.stringify({state:'probe_failed',phase,code:['PERMISSION_DENIED','UNAUTHENTICATED','NOT_FOUND','FAILED_PRECONDITION'].includes(err.code)?err.code:'unavailable',cleanupPending:created}));
     }
   }
   const firebaseBackendState=restricted?backendState(e):inspectCredential(e.ATM_FIREBASE_SERVICE_ACCOUNT,e.ATM_FIREBASE_PROJECT_ID,e.ATM_FIREBASE_SERVICE_ACCOUNT_EMAIL).state;
-  return res.end(JSON.stringify({version:'2.2.1-restricted',fileMode:e.ATM_FILE_MODE==='relay'?'relay':'server',
+  return res.end(JSON.stringify({version:'2.2.2-restricted',fileMode:e.ATM_FILE_MODE==='relay'?'relay':'server',
     firebaseClient:!!(e.ATM_FIREBASE_PROJECT_ID&&e.ATM_FIREBASE_API_KEY&&e.ATM_FIREBASE_AUTH_DOMAIN),
     firebaseBackend:firebaseBackendState==='configured',firebaseBackendState,backendMode:restricted?'restricted-login':'service-account',
     privateRelay:!!(e.ATM_FILE_MODE==='relay'&&/^[0-9a-f]{64}$/.test(e.ATM_RELAY_KEY??'')),

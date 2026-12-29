@@ -23,7 +23,7 @@ export function decodeValue(v){
   throw Error('Unsupported Firestore response.');
 }
 const unpack=f=>Object.fromEntries(Object.entries(f??{}).map(([k,v])=>[k,decodeValue(v)]));
-const snap=(doc,id)=>({exists:!!doc,id,data:()=>doc?unpack(doc.fields):undefined});
+const snap=(doc,id)=>({exists:!!doc,id,updateTime:doc?.updateTime,data:()=>doc?unpack(doc.fields):undefined});
 const validId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,150}$/.test(id);
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 export function firestoreRest({projectId,databaseId='(default)',token,fetchImpl=fetch}){
@@ -72,23 +72,37 @@ export function firestoreRest({projectId,databaseId='(default)',token,fetchImpl=
     async getAll(...args){const opts=args.at(-1)?.fieldMask?args.pop():{};return batchRead(args,undefined,opts.fieldMask);},
     batch(){const writes=[];return {delete(ref){writes.push({delete:ref.name});},commit:()=>commit(writes)};},
     async runTransaction(fn){
+      // Firebase ID tokens use the optimistic model of the Firestore web SDK:
+      // compare every read version in one atomic commit, rather than IAM-only BeginTransaction.
       for(let i=0;i<5;i++){
-        let transaction,committed=false;
         try{
-          ({transaction}=await req(':beginTransaction','POST',{options:{readWrite:{}}}));
-          if(typeof transaction!=='string'||!transaction)throw Error('Transaction unavailable.');
-          const writes=[],tx={
-            async get(ref){if(writes.length)throw Error('Firestore transaction reads must precede writes.');return (await batchRead([ref],transaction))[0];},
-            set(ref,data){writes.push(write(ref,data,false));},
-            create(ref,data){writes.push(write(ref,data,true));}
+          const reads=new Map(),writes=new Map();
+          const precondition=s=>s.exists?{updateTime:s.updateTime}:{exists:false};
+          const conflict=()=>Object.assign(Error('Document changed while reading.'),{code:'ABORTED'});
+          const tx={
+            async get(ref){
+              if(writes.size)throw Error('Firestore transaction reads must precede writes.');
+              const s=(await batchRead([ref]))[0];
+              if(s.exists&&!s.updateTime)throw Error('Firestore response missing version.');
+              if(reads.has(ref.name)&&JSON.stringify(precondition(reads.get(ref.name)))!==JSON.stringify(precondition(s)))throw conflict();
+              reads.set(ref.name,s);return s;
+            },
+            set(ref,data){
+              if(!reads.has(ref.name))throw Error('Unconditional transaction write is not permitted.');
+              writes.set(ref.name,{...write(ref,data,false),currentDocument:precondition(reads.get(ref.name))});
+            },
+            create(ref,data){writes.set(ref.name,write(ref,data,true));}
           };
           const result=await fn(tx);
-          if(writes.length){await commit(writes,transaction);committed=true;}
-          else {await req(':rollback','POST',{transaction});committed=true;}
+          // The verify write operation is used by the official Firebase JS SDK to
+          // ensure unchanged read-only documents in the same atomic commit.
+          if(writes.size){
+            for(const [name,s] of reads)if(!writes.has(name))writes.set(name,{verify:name,currentDocument:precondition(s)});
+            await commit([...writes.values()]);
+          }
           return result;
         }catch(e){
-          if(transaction&&!committed)try{await req(':rollback','POST',{transaction});}catch{}
-          if(e.code!=='ABORTED'||i===4)throw e;
+          if(!['ABORTED','FAILED_PRECONDITION','ALREADY_EXISTS'].includes(e.code)||i===4)throw e;
           await delay(20*2**i);
         }
       }
