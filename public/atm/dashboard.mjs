@@ -1,4 +1,4 @@
-import { api, byId, node, status, t, translate } from './common.mjs';
+import { api, byId, node, status, t, translate, jobsApi } from './common.mjs';
 import { connect } from './auth.mjs';
 
 let user, admin = false, accounts = [], next, selected, selection = 0, viewerVersion = 0, busy = false;
@@ -58,6 +58,7 @@ async function openShop(id) {
 }
 function showRecord(record) {
   selected = record;
+  byId('agentState').textContent='';byId('releaseAgent').hidden=true;
   byId('create').hidden = true;
   renderList();
   renderDetail();
@@ -161,3 +162,25 @@ try {
   byId('login').onclick = () => auth.login().catch(err => status(err.message, true));
   byId('logout').onclick = () => { if (!busy) auth.logout().catch(err => status(err.message, true)); };
 } catch (err) { status(err.message, true); }
+
+byId('pairAgent').onclick=()=>run(async()=>{
+  if(!selected)return;
+  if(!confirm('Pair printer? This replaces the previous machine credential.'))return;
+  const config=await jobsApi('pair',{kioskId:selected.kiosk.id},user);
+  const blob=new Blob([JSON.stringify({...config,origin:location.origin,printer:"",colour:false,sumatra:"C:\\Program Files\\SumatraPDF\\SumatraPDF.exe"},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download='station.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+  return 'Pairing file downloaded. Keep it private.';
+});
+byId('checkAgent').onclick=()=>run(async()=>{
+  if(!selected)return;
+  const id=selected.kiosk.id;
+  const s=await jobsApi('stationStatus',{kioskId:id},user);
+  if(selected?.kiosk.id!==id)return;
+  byId('agentState').textContent=(s.online?'Online / ready':s.paired?'Paired / offline or busy':'Not paired')+' · Pending: '+s.pending+(s.hold?' · Review: '+s.hold:'');
+  byId('releaseAgent').hidden=!s.hold;
+});
+byId('releaseAgent').onclick=()=>run(async()=>{
+  if(!selected||!confirm('Confirm that you investigated the print fault. This does not reprint or refund the order.'))return;
+  await jobsApi('release',{kioskId:selected.kiosk.id},user);
+  byId('releaseAgent').hidden=true;byId('agentState').textContent='Review acknowledged. Awaiting printer heartbeat.';
+});

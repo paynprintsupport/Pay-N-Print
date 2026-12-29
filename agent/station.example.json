@@ -1,0 +1,8 @@
+{
+  "origin": "https://YOUR-PREVIEW-DOMAIN",
+  "kioskId": "FROM-DASHBOARD",
+  "machineSecret": "FROM-DASHBOARD",
+  "printer": "ENTER EXACT WINDOWS PRINTER NAME",
+  "colour": false,
+  "sumatra": "C:\\Program Files\\SumatraPDF\\SumatraPDF.exe"
+}

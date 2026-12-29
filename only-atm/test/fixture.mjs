@@ -3,7 +3,7 @@ import { kioskStore } from '../firestore.mjs';
 import { createHandler } from '../http.mjs';
 import { KioskError } from '../kiosk-service.mjs';
 
-function database() {
+export function database() {
   const records = new Map();
   let lastTransaction = Promise.resolve();
   function collection(name) {

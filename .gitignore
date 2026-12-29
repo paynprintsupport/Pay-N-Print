@@ -1,0 +1,10 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+agent/station.json
+agent/station-ledger.json
+agent/station.lock
+agent/spool/
+converter/private-files/

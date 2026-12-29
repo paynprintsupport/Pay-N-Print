@@ -1,0 +1,119 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID,createHmac} from 'node:crypto';
+import {database} from './fixture.mjs';
+import {jobStore} from '../job-store.mjs';
+import {kioskStore} from '../firestore.mjs';
+import {createJobs} from '../jobs.mjs';
+import {razorpay} from '../gateway.mjs';
+import {sign,verifyToken} from '../tokens.mjs';
+
+const key='test-only-conversion-key-not-for-production-0000';
+async function setup(){
+  const db=database(),store=jobStore(db),kiosks=kioskStore(db);
+  let now=1000000000000, next=1, payment=null, calls=0;
+  const kioskId=randomUUID(), viewer={admin:false,email:'owner@example.test'};
+  await kiosks.createShopAndKiosk({shop:{id:randomUUID(),active:true,ownerEmail:viewer.email,createdBy:'admin'},kiosk:{id:kioskId,active:true,ratesPaise:{bw:200,colour:1000}},requestId:randomUUID(),requestData:'sample'});
+  const gateway={keyId:'rzp_test_sample',async create(){calls++;return 'order_'+next++;},async captured(job){return payment?.order_id===job.gatewayId?payment:null;},verifyCallback(){return true;}};
+  const service=createJobs({store,gateway,conversionOrigin:'https://convert.example.test',conversionKey:key,now:()=>now});
+  const pair=await service.pair({kioskId,viewer});
+  const agent={kioskId,machineSecret:pair.machineSecret};
+  await service.poll({...agent,ready:true,colour:true});
+  async function create(count=1){
+    const session=await service.create({kioskId,count});
+    const auth={kioskId,jobId:session.id,accessToken:session.accessToken};
+    const makeProof=(index,pages=2,add={})=>sign({type:'proof',jobId:session.id,fileId:session.uploads[index].fileId,name:'sample.pdf',pages,sha256:'a'.repeat(64),exp:now+600000,...add},key);
+    return {session,auth,makeProof};
+  }
+  const pay=id=>{payment={id:'pay_TEST',order_id:id,status:'captured',amount:400,currency:'INR',method:'upi'};};
+  return {service,store,agent,viewer,kioskId,create,pay,advance:n=>now+=n,calls:()=>calls};
+}
+
+test('signed conversion ticket, exact server-side quote and trusted page count',async()=>{
+  const {service,create}=await setup();
+  const {session,auth,makeProof}=await create(2);
+  assert.equal(verifyToken(session.uploads[0].ticket,key,'upload',1000000000000).jobId,session.id);
+  await assert.rejects(service.quote({...auth,files:[{proof:makeProof(0,51),copies:1,mode:'bw'},{proof:makeProof(1),copies:1,mode:'bw'}]}),/Invalid converted/);
+  await assert.rejects(service.quote({...auth,files:[{proof:makeProof(0,2),copies:1,mode:'bw'},{proof:makeProof(0,3),copies:1,mode:'colour'}]}),/Invalid converted/);
+  await assert.rejects(service.quote({...auth,files:[{proof:makeProof(0,2)+'x',copies:1,mode:'bw'},{proof:makeProof(1),copies:1,mode:'bw'}]}),/invalid or expired/i);
+  const quoted=await service.quote({...auth,amountPaise:1,files:[{proof:makeProof(0,50),copies:2,mode:'bw'},{proof:makeProof(1,3),copies:1,mode:'colour'}]});
+  assert.equal(quoted.amountPaise,23000);assert.equal(quoted.totalSheets,103);
+  await assert.rejects(service.state({...auth,accessToken:'wrong'}),/Order unavailable/);
+});
+test('unpaid cannot print, concurrent checkout creates one gateway order, and captured payment dispatches exactly once',async()=>{
+  const {service,agent,create,pay,calls}=await setup();
+  const {auth,makeProof}=await create();
+  await service.quote({...auth,files:[{proof:makeProof(0),copies:1,mode:'bw'}]});
+  const responses=await Promise.allSettled([service.checkout(auth),service.checkout(auth)]);
+  assert.equal(calls(),1);
+  const opened=responses.find(r=>r.status==='fulfilled').value;
+  assert.equal(opened.amountPaise,400);
+  assert.equal((await service.checkout(auth)).gatewayId,opened.gatewayId);
+  assert.equal((await service.poll({...agent,ready:true,colour:true})).job,undefined);
+  assert.equal((await service.state(auth)).status,'awaiting_payment');
+  pay(opened.gatewayId);
+  const claimed=await Promise.all([service.poll({...agent,ready:true,colour:true}),service.poll({...agent,ready:true,colour:true})]);
+  const jobs=claimed.filter(r=>r.job);
+  assert.equal(jobs.length,1);
+  const j=jobs[0].job;
+  assert.equal(verifyToken(j.files[0].downloadToken,key,'download',1000000000000).jobId,j.id);
+  assert.equal((await service.state(auth)).status,'printing');
+  await assert.rejects(service.event({...agent,jobId:j.id,claimId:j.claimId,status:'completed',printedSheets:1}),/All sheets/);
+  await service.event({...agent,jobId:j.id,claimId:j.claimId,status:'printing',printedSheets:1});
+  await service.event({...agent,jobId:j.id,claimId:j.claimId,status:'completed',printedSheets:2});
+  assert.equal((await service.state(auth)).status,'completed');
+  assert.equal((await service.poll({...agent,ready:true,colour:true})).job,undefined);
+});
+test('offline and wrong machine block checkout or printing; print-review prevents further claim',async()=>{
+  const {service,agent,create,pay,advance,viewer}=await setup();
+  const {auth,makeProof}=await create();
+  await service.quote({...auth,files:[{proof:makeProof(0),copies:1,mode:'bw'}]});
+  advance(20000);
+  await assert.rejects(service.checkout(auth),/not ready/);
+  await assert.rejects(service.poll({...agent,machineSecret:'wrong',ready:true,colour:true}),/not paired/);
+  await service.poll({...agent,ready:true,colour:true});
+  const opened=await service.checkout(auth);pay(opened.gatewayId);
+  const {job}=await service.poll({...agent,ready:true,colour:true});
+  await service.event({...agent,jobId:job.id,claimId:job.claimId,status:'print_review',printedSheets:0});
+  assert.equal((await service.state(auth)).status,'print_review');
+  assert.equal((await service.stationStatus({kioskId:agent.kioskId,viewer})).online,false);
+  assert.equal((await service.poll({...agent,ready:true,colour:true})).job,undefined);
+  await service.release({kioskId:agent.kioskId,viewer});
+  assert.equal((await service.poll({...agent,ready:true,colour:true})).job,undefined);
+});
+test('Razorpay verification rejects wrong amount, method, order, currency, uncaptured payment and forged signature',async()=>{
+  const base={id:'pay_abcd',status:'captured',order_id:'order_abcd',amount:200,currency:'INR',method:'upi'};
+  let items=[];
+  const gateway=razorpay({keyId:'rzp_test_x',keySecret:'test-secret',fetchImpl:async()=>({ok:true,json:async()=>({items})})});
+  const order={gatewayId:'order_abcd',amountPaise:200};
+  for(const patch of [{amount:199},{status:'authorized'},{order_id:'order_other'},{currency:'USD'},{method:'card'}]){
+    items=[{...base,...patch}];assert.equal(await gateway.captured(order),undefined);
+  }
+  items=[base];assert.equal((await gateway.captured(order)).id,base.id);
+  const callback={razorpay_order_id:order.gatewayId,razorpay_payment_id:base.id,razorpay_signature:'bad'};
+  assert.equal(gateway.verifyCallback(order,callback),false);
+  callback.razorpay_signature=createHmac('sha256','test-secret').update(order.gatewayId+'|'+base.id).digest('hex');
+  assert.equal(gateway.verifyCallback(order,callback),true);
+});
+
+test('expired checkout leaves active queue; later captured payment is restored via webhook',async()=>{
+  const {service,agent,create,pay,advance,viewer}=await setup();
+  const {auth,makeProof}=await create();
+  await service.quote({...auth,files:[{proof:makeProof(0),copies:1,mode:'bw'}]});
+  const opened=await service.checkout(auth);
+  advance(31*60000);
+  assert.equal((await service.state(auth)).status,'payment_expired');
+  assert.equal((await service.stationStatus({kioskId:agent.kioskId,viewer})).pending,0);
+  pay(opened.gatewayId);
+  await service.webhook({jobId:auth.jobId,gatewayId:opened.gatewayId});
+  assert.equal((await service.state(auth)).status,'queued');
+  const claimed=await service.poll({...agent,ready:true,colour:true});
+  assert.ok(claimed.job);
+});
+test('raw webhook signature validation rejects tampering',async()=>{
+  const {parseWebhook}=await import('../webhook.mjs');
+  const raw=Buffer.from(JSON.stringify({event:'order.paid',payload:{order:{entity:{id:'order_abc',receipt:randomUUID()}}}}));
+  const sig=createHmac('sha256','webhook_test').update(raw).digest('hex');
+  assert.equal(parseWebhook(raw,sig,'webhook_test').gatewayId,'order_abc');
+  assert.throws(()=>parseWebhook(Buffer.concat([raw,Buffer.from(' ')]),sig,'webhook_test'),/Invalid webhook/);
+});

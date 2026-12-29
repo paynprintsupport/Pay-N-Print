@@ -1,4 +1,20 @@
 const labels = {
+  chooseFiles:['ఫైళ్లు ఎంచుకోండి','Choose files'], supported:['PDF, Office, JPG, PNG తదితర ఫార్మాట్లు · ప్రతి ఫైల్ 50 పేజీల వరకు · A4','PDF, Office, JPG, PNG and more · up to 50 pages per file · A4'],
+  browse:['ఫైళ్లు ఎంచుకోవడానికి ఇక్కడ నొక్కండి','Tap to browse files'], uploadNow:['అప్‌లోడ్ చేయండి','Upload files'],
+  options:['ప్రింట్ సెట్టింగులు','Print options'], copies:['కాపీలు','Copies'], mode:['ప్రింట్ రకం','Print mode'], pages:['పేజీలు','pages'],
+  confirmOptions:['ధర నిర్ధారించండి','Confirm print options'], payment:['పేమెంట్','Payment'], total:['మొత్తం','Total'], payUpi:['UPI ద్వారా చెల్లించండి','Pay with UPI'],
+  progressTitle:['ప్రింట్ ప్రోగ్రెస్','Print progress'], stageScan:['QR','QR'], stageUpload:['ఫైళ్లు','Files'], stagePay:['పేమెంట్','Payment'], stagePrint:['ప్రింట్','Print'], stageDone:['పూర్తి','Done'],
+  readyPayment:['చెల్లింపుకు సిద్ధం','Ready for payment'], waitingPayment:['పేమెంట్ నిర్ధారణ కోసం వేచి ఉంది…','Waiting for verified payment…'], paidQueued:['పేమెంట్ నిర్ధారించబడింది; ప్రింటర్ కోసం వేచి ఉంది.','Payment verified; waiting for printer.'],
+  printing:['ప్రింటింగ్ జరుగుతోంది…','Printing in progress…'], complete:['ప్రింట్ క్యూ పూర్తయింది. మీ ప్రింట్లను తీసుకోండి.','Print queue completed. Collect your prints.'],
+  reviewRequired:['ప్రింటర్ సమస్య. దయచేసి షాప్‌ను సంప్రదించండి. మళ్లీ చెల్లించవద్దు.','Printer needs attention. Contact the shop. Do not pay again.'],
+  paymentExpired:['పేమెంట్ సమయం ముగిసింది. ఇప్పటికే చెల్లిస్తే షాప్‌ను సంప్రదించండి.','Checkout expired. If already paid, contact the shop.'],
+  paymentProblem:['పేమెంట్ ఆర్డర్ సమస్య. షాప్‌ను సంప్రదించండి.','Payment order needs attention. Contact the shop.'],
+  sheets:['పూర్తి అయిన షీట్లు:','Sheets completed:'], sheetCount:['షీట్లు','sheets'], nextCustomer:['తదుపరి కస్టమర్','Next customer'], newOrder:['కొత్త ఆర్డర్','New order'],
+  refreshStatus:['తాజా స్థితి','Refresh status'], uploadError:['ఫైల్ అప్‌లోడ్ విఫలమైంది. మళ్లీ ప్రయత్నించండి.','File upload failed. Try again.'],
+  fileLimit:['1–10 ఫైళ్లు; ఒక్కో ఫైల్ 50 MB వరకు.','Choose 1–10 files, 50 MB per file.'], uploading:['అప్‌లోడ్ అవుతోంది','Uploading'], converting:['ఫైల్ ప్రాసెస్ అవుతోంది','Processing file'], converted:['ఫైళ్లు సరిచూశాము. ప్రింట్ సెట్టింగులు ఎంచుకోండి.','Files verified. Choose print options.'],
+  checkoutUnavailable:['పేమెంట్ సేవ అందుబాటులో లేదు.','Payment checkout is unavailable.'],
+  agentTitle:['ప్రింటర్ ఏజెంట్','Printer agent'], pair:['ఏజెంట్ కనెక్షన్ ఫైల్','Download pairing config'], checkAgent:['ప్రింటర్ స్థితి','Check printer status'], releaseAgent:['ప్రింటర్ సమస్య పరిష్కరించబడింది','Acknowledge printer review'],
+  
   title: ['షాప్ డ్యాష్‌బోర్డ్', 'Shop dashboard'], signTitle: ['మీ ఖాతాలోకి ప్రవేశించండి', 'Sign in to your account'],
   signHint: ['షాప్‌కు కేటాయించిన Google ఖాతాను ఉపయోగించండి.', 'Use the Google account assigned to your shop.'],
   login: ['Google ద్వారా లాగిన్', 'Sign in with Google'], logout: ['లాగ్ అవుట్', 'Sign out'],
@@ -57,4 +73,14 @@ export function node(tag, text) {
   const el = document.createElement(tag);
   if (text !== undefined) el.textContent = text;
   return el;
+}
+
+export async function jobsApi(op, body, user) {
+  const url=new URL('/api/jobs',location.origin);url.searchParams.set('op',op);
+  const headers={'Content-Type':'application/json'};
+  if(user)headers.Authorization='Bearer '+await user.getIdToken();
+  const response=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),cache:'no-store'});
+  const data=await response.json();
+  if(!response.ok)throw Object.assign(new Error(data.error),{status:response.status});
+  return data;
 }
