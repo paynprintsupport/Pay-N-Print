@@ -1,7 +1,7 @@
 import { api, byId, node, status, t, translate, jobsApi } from './common.mjs';
 const kioskId=location.pathname.split('/').filter(Boolean).at(-1);
 const key='atm-customer-'+kioskId;
-let record, failed, selected=[], converted=[], session, order, busy=false, uploading=false, pollTimer, uploadText='', refreshing=false;
+let record, failed, selected=[], converted=[], session, order, busy=false, uploading=false, pollTimer, uploadText='', refreshing=false, fileMode='server';
 const fmt=value=>value==null?t('noColour'):new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(value/100);
 const stages=['stageScan','stageUpload','stagePay','stagePrint','stageDone'];
 function stage(){
@@ -58,6 +58,36 @@ function render(){
   renderOptions();renderTracking();step();
   if(uploading)status(uploadText);
 }
+function base64(bytes){
+  let value='';for(let i=0;i<bytes.length;i+=8192)value+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(value);
+}
+async function waitRelay(){
+  const deadline=Date.now()+16*60000;
+  while(Date.now()<deadline){
+    const result=await jobsApi('state',auth());
+    if(result.status==='prepared'){
+      converted=result.converted.map(f=>({...f,copies:1,mode:'bw'}));
+      order=null;status(t('converted'));return;
+    }
+    if(result.status==='conversion_failed')throw Error(t('conversionFailed'));
+    if(result.status!=='processing')throw Error(t('uploadError'));
+    uploadText=t('converting')+' · '+t('stationConversion');status(uploadText);
+    await new Promise(r=>setTimeout(r,3000));
+  }
+  throw Error(t('conversionFailed'));
+}
+async function uploadRelay(){
+  sessionStorage.setItem(key,JSON.stringify(session));
+  for(let i=0;i<selected.length;i++){
+    const file=selected[i],info=session.uploads[i];
+    for(let j=0;j<info.chunks;j++){
+      const bytes=new Uint8Array(await file.slice(j*session.chunkBytes,(j+1)*session.chunkBytes).arrayBuffer());
+      await jobsApi('relayChunk',{...auth(),fileId:info.fileId,index:j,data:base64(bytes)});
+      uploadText=t('uploading')+' '+(i+1)+'/'+selected.length+' · '+Math.round((j+1)/info.chunks*100)+'%';status(uploadText);
+    }
+  }
+  await jobsApi('relayFinish',auth());await waitRelay();
+}
 const auth=()=>({kioskId,jobId:session.id,accessToken:session.accessToken});
 async function refresh(){
   if(!session||!order||refreshing)return;
@@ -72,7 +102,9 @@ async function refresh(){
   }catch(e){status(e.message,true);}finally{refreshing=false;}
 }
 function poll(){clearInterval(pollTimer);pollTimer=setInterval(refresh,3000);}
-function startNew(){
+async function startNew(){
+  if(busy)return;
+  if(session&&(!order||['quoted','processing','prepared','uploading','conversion_failed'].includes(order.status))){try{await jobsApi('cancel',auth());}catch(e){status(e.message,true);return;}}
   clearInterval(pollTimer);sessionStorage.removeItem(key);session=null;order=null;converted=[];selected=[];byId('files').value='';byId('uploadList').replaceChildren();status('');render();
 }
 function uploadFile(file,info,url,index){
@@ -88,20 +120,21 @@ function uploadFile(file,info,url,index){
 async function run(action){if(busy)return;busy=true;render();try{await action();}catch(e){status(e.message,true);}finally{busy=false;render();}}
 byId('files').onchange=()=>{
   selected=[...byId('files').files];const list=byId('uploadList');list.replaceChildren();
-  if(selected.length>10||selected.some(f=>!f.size||f.size>50*1024*1024)){selected=[];byId('files').value='';status(t('fileLimit'),true);}
+  if(selected.length>10||selected.some(f=>!f.size||f.size>(fileMode==='relay'?10:50)*1024*1024)||(fileMode==='relay'&&selected.reduce((a,f)=>a+f.size,0)>25*1024*1024)){selected=[];byId('files').value='';status(t(fileMode==='relay'?'relayLimit':'fileLimit'),true);}
   else {for(const f of selected)list.append(node('p',f.name));status('');}render();
 };
 byId('upload').onclick=()=>run(async()=>{
   if(!selected.length)return;
   uploading=true;converted=[];
   try{
-    session=await jobsApi('create',{kioskId,count:selected.length});
-    for(let i=0;i<selected.length;i++){const data=await uploadFile(selected[i],session.uploads[i],session.uploadUrl,i);converted.push({...data,copies:1,mode:'bw'});}
+    session=await jobsApi('create',{kioskId,count:selected.length,inputFiles:selected.map(f=>({name:f.name,size:f.size}))});
+    if(session.transport==='relay')await uploadRelay();
+    else for(let i=0;i<selected.length;i++){const data=await uploadFile(selected[i],session.uploads[i],session.uploadUrl,i);converted.push({...data,copies:1,mode:'bw'});}
     status(t('converted'));
-  }catch(e){converted=[];session=null;throw e;}finally{uploading=false;}
+  }catch(e){converted=[];if(session)try{await jobsApi('cancel',auth());}catch{}sessionStorage.removeItem(key);session=null;throw e;}finally{uploading=false;}
 });
 byId('quote').onclick=()=>run(async()=>{
-  order=await jobsApi('quote',{...auth(),files:converted.map(({proof,copies,mode})=>({proof,copies,mode}))});
+  order=await jobsApi('quote',{...auth(),files:converted.map(({proof,fileId,copies,mode})=>({proof,fileId,copies,mode}))});
   sessionStorage.setItem(key,JSON.stringify({id:session.id,accessToken:session.accessToken}));status('');
 });
 byId('pay').onclick=()=>run(async()=>{
@@ -117,7 +150,9 @@ byId('cancelQuote').onclick=startNew;byId('replaceFiles').onclick=startNew;byId(
 translate(render);
 try{
   record=await api('public',{params:{id:kioskId}});
-  try{session=JSON.parse(sessionStorage.getItem(key)||'null');if(session){order=await jobsApi('state',auth());poll();}}catch{sessionStorage.removeItem(key);session=null;order=null;}
-  status('');
+  try{const h=await fetch('/api/health',{cache:'no-store'}).then(r=>r.json());fileMode=h.fileMode;}catch{}
+  byId('relayLimit').hidden=fileMode!=='relay';
+  try{session=JSON.parse(sessionStorage.getItem(key)||'null');if(session){order=await jobsApi('state',auth());if(['processing','prepared'].includes(order.status)){uploading=true;busy=true;order=null;render();await waitRelay();}else if(['uploading','conversion_failed'].includes(order.status)){await jobsApi('cancel',auth());sessionStorage.removeItem(key);session=null;order=null;}else poll();}}catch{sessionStorage.removeItem(key);session=null;order=null;}finally{uploading=false;busy=false;}
+  if(!converted.length)status('');
 }catch(e){failed=e.status===404?404:e.message;}
 render();

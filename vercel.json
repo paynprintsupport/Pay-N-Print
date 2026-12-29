@@ -2,16 +2,44 @@
   "framework": null,
   "outputDirectory": "public",
   "rewrites": [
-    { "source": "/", "destination": "/atm/dashboard.html" },
-    { "source": "/atm/admin", "destination": "/atm/dashboard.html" },
-    { "source": "/atm/shop", "destination": "/atm/dashboard.html" },
-    { "source": "/print/:kioskId", "destination": "/atm/print.html" }
+    {
+      "source": "/",
+      "destination": "/atm/dashboard.html"
+    },
+    {
+      "source": "/atm/admin",
+      "destination": "/atm/dashboard.html"
+    },
+    {
+      "source": "/atm/shop",
+      "destination": "/atm/dashboard.html"
+    },
+    {
+      "source": "/atm/status",
+      "destination": "/atm/status.html"
+    },
+    {
+      "source": "/print/:kioskId",
+      "destination": "/atm/print.html"
+    }
   ],
   "headers": [
-    { "source": "/(.*)", "headers": [
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "Referrer-Policy", "value": "no-referrer" },
-      { "key": "X-Frame-Options", "value": "DENY" }
-    ]}
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    }
   ]
 }

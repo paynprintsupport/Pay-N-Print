@@ -1,7 +1,10 @@
 """Windows 11 PayNPrint station. Run only on a dedicated printer queue.
 A completed Windows spool event is evidence of delivery to the driver, not a physical paper sensor.
 """
+import base64
 import hashlib
+import tempfile
+import re
 import json
 import os
 import subprocess
@@ -112,6 +115,46 @@ def print_file(config, file, path):
         time.sleep(2)
     raise RuntimeError("Completion not confirmed by Windows; review required.")
 
+def converter_ready(config):
+    try:
+        import normalize
+        return Path(config.get("libreoffice", "")).is_file()
+    except ImportError:return False
+
+def prepare(config, job):
+    # The conversion claim contains server-issued UUIDs only; no customer file name used as a path.
+    import normalize
+    if not re.fullmatch(r"[a-f0-9-]{36}",job["id"]):raise ValueError("Bad job ID")
+    paths=[];results=[]
+    SPOOL.mkdir(exist_ok=True)
+    try:
+        for f in job["files"]:
+            if not re.fullmatch(r"[a-f0-9-]{36}",f["fileId"]):raise ValueError("Bad file ID")
+            ext=Path(f["name"]).suffix.lower()
+            if ext not in normalize.IMAGE_EXT|normalize.OFFICE_EXT|{".pdf"}:raise ValueError("Unsupported format")
+            path=SPOOL/(job["id"]+"-"+f["fileId"]+".pdf");paths.append(path)
+            with tempfile.TemporaryDirectory(dir=SPOOL) as tmp:
+                root=Path(tmp);source=root/("source"+ext);target=root/"normal.pdf"
+                size=0
+                with source.open("wb") as out:
+                    for index in range(f["chunks"]):
+                        r=send(config,"relayRead",jobId=job["id"],claimId=job["claimId"],fileId=f["fileId"],index=index)
+                        data=base64.b64decode(r["data"],validate=True);size+=len(data)
+                        if size>f["size"] or size>10*1024*1024:raise ValueError("Upload size mismatch")
+                        out.write(data)
+                if size!=f["size"]:raise ValueError("Upload size mismatch")
+                pages=normalize.normalize(source,target,config["libreoffice"])
+                if target.stat().st_size>50*1024*1024:raise ValueError("Converted file too large")
+                with target.open("rb") as doc:sha=hashlib.file_digest(doc,"sha256").hexdigest()
+                target.replace(path)
+                results.append({"fileId":f["fileId"],"pages":pages,"sha256":sha})
+    except Exception:
+        for path in paths:path.unlink(missing_ok=True)
+        send(config,"relayResult",jobId=job["id"],claimId=job["claimId"],error=True)
+        return
+    # Lost response must not remove a valid locally prepared document after server acceptance.
+    send(config,"relayResult",jobId=job["id"],claimId=job["claimId"],files=results)
+
 def process(config, job):
     journal={"id":job["id"],"claimId":job["claimId"],"printedSheets":0,"status":"printing"}
     save(journal)
@@ -121,7 +164,12 @@ def process(config, job):
         paths=[]
         for f in job["files"]:
             path=SPOOL/(job["id"]+"-"+f["fileId"]+".pdf")
-            download(f,path);paths.append(path)
+            if job.get("transport")=="relay":
+                if not path.is_file() or path.stat().st_size>50*1024*1024:raise RuntimeError("Local PDF unavailable.")
+                with path.open("rb") as content:
+                    if hashlib.file_digest(content,"sha256").hexdigest()!=f["sha256"]:raise RuntimeError("Local PDF integrity failed.")
+            else:download(f,path)
+            paths.append(path)
         for f,path in zip(job["files"],paths):
             print_file(config,f,path)
             journal["printedSheets"]+=f["pages"]*f["copies"]
@@ -132,9 +180,10 @@ def process(config, job):
     # Keep a terminal ledger if acknowledgement is lost. The next poll will safely retry only the report.
     report(config,journal)
     if journal["status"]=="completed":
-        for f in job["files"]:
-            try:delete_remote(f)
-            except Exception:pass
+        if job.get("transport")!="relay":
+            for f in job["files"]:
+                try:delete_remote(f)
+                except Exception:pass
         for path in SPOOL.glob(job["id"]+"-*.pdf"):path.unlink(missing_ok=True)
     LEDGER.unlink(missing_ok=True)
 
@@ -159,9 +208,10 @@ def main():
         raise SystemExit("Set printer, SumatraPDF path and HTTPS origin in station.json.")
     while True:
         try:
-            response=send(config,"poll",ready=printer_ready(config["printer"]),colour=bool(config.get("colour",False)))
+            response=send(config,"poll",ready=printer_ready(config["printer"]),colour=bool(config.get("colour",False)),relayReady=converter_ready(config))
             if response.get("held"):recover(config,response["held"])
             elif response.get("job"):process(config,response["job"])
+            elif response.get("prepare"):prepare(config,response["prepare"])
             elif LEDGER.exists():
                 # Server already accepted a terminal report; never send the job again.
                 old=load()
@@ -171,6 +221,6 @@ def main():
             print("PayNPrint station · connected",flush=True)
         except Exception:
             print("PayNPrint station · connection or print review pending",flush=True)
-        time.sleep(3)
+        time.sleep(12)
 
 if __name__=="__main__":main()

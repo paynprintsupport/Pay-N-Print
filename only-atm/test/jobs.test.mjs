@@ -9,18 +9,18 @@ import {razorpay} from '../gateway.mjs';
 import {sign,verifyToken} from '../tokens.mjs';
 
 const key='test-only-conversion-key-not-for-production-0000';
-async function setup(){
+async function setup(relay){
   const db=database(),store=jobStore(db),kiosks=kioskStore(db);
   let now=1000000000000, next=1, payment=null, calls=0;
   const kioskId=randomUUID(), viewer={admin:false,email:'owner@example.test'};
   await kiosks.createShopAndKiosk({shop:{id:randomUUID(),active:true,ownerEmail:viewer.email,createdBy:'admin'},kiosk:{id:kioskId,active:true,ratesPaise:{bw:200,colour:1000}},requestId:randomUUID(),requestData:'sample'});
   const gateway={keyId:'rzp_test_sample',async create(){calls++;return 'order_'+next++;},async captured(job){return payment?.order_id===job.gatewayId?payment:null;},verifyCallback(){return true;}};
-  const service=createJobs({store,gateway,conversionOrigin:'https://convert.example.test',conversionKey:key,now:()=>now});
+  const service=createJobs({store,gateway,conversionOrigin:'https://convert.example.test',conversionKey:key,relay,now:()=>now});
   const pair=await service.pair({kioskId,viewer});
   const agent={kioskId,machineSecret:pair.machineSecret};
-  await service.poll({...agent,ready:true,colour:true});
+  await service.poll({...agent,ready:true,colour:true,relayReady:!!relay});
   async function create(count=1){
-    const session=await service.create({kioskId,count});
+    const session=await service.create({kioskId,count,inputFiles:Array.from({length:count},()=>({name:'sample.pdf',size:3}))});
     const auth={kioskId,jobId:session.id,accessToken:session.accessToken};
     const makeProof=(index,pages=2,add={})=>sign({type:'proof',jobId:session.id,fileId:session.uploads[index].fileId,name:'sample.pdf',pages,sha256:'a'.repeat(64),exp:now+600000,...add},key);
     return {session,auth,makeProof};
@@ -68,7 +68,7 @@ test('offline and wrong machine block checkout or printing; print-review prevent
   const {service,agent,create,pay,advance,viewer}=await setup();
   const {auth,makeProof}=await create();
   await service.quote({...auth,files:[{proof:makeProof(0),copies:1,mode:'bw'}]});
-  advance(20000);
+  advance(50000);
   await assert.rejects(service.checkout(auth),/not ready/);
   await assert.rejects(service.poll({...agent,machineSecret:'wrong',ready:true,colour:true}),/not paired/);
   await service.poll({...agent,ready:true,colour:true});
@@ -116,4 +116,52 @@ test('raw webhook signature validation rejects tampering',async()=>{
   const sig=createHmac('sha256','webhook_test').update(raw).digest('hex');
   assert.equal(parseWebhook(raw,sig,'webhook_test').gatewayId,'order_abc');
   assert.throws(()=>parseWebhook(Buffer.concat([raw,Buffer.from(' ')]),sig,'webhook_test'),/Invalid webhook/);
+});
+
+test('VPS-free pilot: complete authenticated upload, trusted pages, no unpaid print, exact payment dispatch',async()=>{
+  const chunks=new Map();
+  const k=(jobId,f,i)=>[jobId,f.fileId,i].join(':');
+  const relay={
+    async put(jobId,f,i,b){chunks.set(k(jobId,f,i),b)},
+    async verify(j){return j.inputFiles.every(f=>chunks.has(k(j.id,f,0)))},
+    async get(jobId,f,i){return chunks.get(k(jobId,f,i))},
+    async remove(j){for(const f of j.inputFiles)for(let i=0;i<f.chunks;i++)chunks.delete(k(j.id,f,i))}
+  };
+  const {agent,create,service,pay,kioskId}=await setup(relay);
+  const {auth,session}=await create(),fileId=session.uploads[0].fileId;
+  const poll=()=>service.poll({...agent,ready:true,colour:true,relayReady:true});
+  assert.equal(session.transport,'relay');
+  await assert.rejects(service.create({kioskId,count:1,inputFiles:[{name:'x.exe',size:3}]}),/Unsupported/);
+  await assert.rejects(service.create({kioskId,count:1,inputFiles:[{name:'x.pdf',size:11*1024*1024}]}),/10 MB/);
+  await assert.rejects(service.relayFinish(auth),/missing/);
+  await assert.rejects(service.checkout(auth),/not ready/);
+  assert.equal((await poll()).job,undefined);
+  await assert.rejects(service.relayChunk({...auth,fileId,index:0,data:'eA=='}),/size|chunk/);
+  await service.relayChunk({...auth,fileId,index:0,data:'YWJj'});
+  await service.relayFinish(auth);
+  assert.equal((await service.state(auth)).status,'processing');
+  const {prepare}=await poll();assert.equal(prepare.id,auth.jobId);
+  const pa={...agent,jobId:prepare.id,claimId:prepare.claimId};
+  await assert.rejects(service.relayRead({...pa,machineSecret:'wrong',fileId,index:0}),/not paired/);
+  assert.equal((await service.relayRead({...pa,fileId,index:0})).data,'YWJj');
+  await assert.rejects(service.relayResult({...pa,files:[{fileId,pages:51,sha256:'a'.repeat(64)}]}),/Invalid conversion/);
+  await service.relayResult({...pa,files:[{fileId,pages:2,sha256:'a'.repeat(64)}]});
+  assert.equal(chunks.size,0);assert.equal((await service.state(auth)).status,'prepared');
+  const quote=await service.quote({...auth,files:[{fileId,pages:1,copies:1,mode:'bw'}]});
+  assert.equal(quote.amountPaise,400);
+  const check=await service.checkout(auth);
+  assert.equal((await poll()).job,undefined);
+  pay(check.gatewayId);
+  const {job}=await poll();assert.equal(job.transport,'relay');assert.equal(job.files[0].pages,2);
+  await service.event({...agent,jobId:job.id,claimId:job.claimId,status:'completed',printedSheets:2});
+  assert.equal((await service.state(auth)).status,'completed');assert.equal((await poll()).job,undefined);
+});
+test('encrypted relay chunk is bound to its job, file, and index; tampering rejected',async()=>{
+  const {encodeChunk,decodeChunk}=await import('../relay.mjs');
+  const key=Buffer.alloc(32,42),original=Buffer.from('sample document');
+  const record=encodeChunk(key,'j','f',0,original);
+  assert.notEqual(record.ciphertext,original.toString('base64'));
+  assert.deepEqual(decodeChunk(key,'j','f',0,record),original);
+  assert.throws(()=>decodeChunk(key,'j','f',1,record));
+  assert.throws(()=>decodeChunk(key,'j','f',0,{...record,tag:Buffer.alloc(16).toString('base64')}));
 });

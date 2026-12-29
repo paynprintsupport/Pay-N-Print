@@ -167,7 +167,7 @@ byId('pairAgent').onclick=()=>run(async()=>{
   if(!selected)return;
   if(!confirm('Pair printer? This replaces the previous machine credential.'))return;
   const config=await jobsApi('pair',{kioskId:selected.kiosk.id},user);
-  const blob=new Blob([JSON.stringify({...config,origin:location.origin,printer:"",colour:false,sumatra:"C:\\Program Files\\SumatraPDF\\SumatraPDF.exe"},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({...config,origin:location.origin,printer:"",colour:false,libreoffice:"C:\\Program Files\\LibreOffice\\program\\soffice.exe",sumatra:"C:\\Program Files\\SumatraPDF\\SumatraPDF.exe"},null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download='station.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
   return 'Pairing file downloaded. Keep it private.';
 });
@@ -176,7 +176,7 @@ byId('checkAgent').onclick=()=>run(async()=>{
   const id=selected.kiosk.id;
   const s=await jobsApi('stationStatus',{kioskId:id},user);
   if(selected?.kiosk.id!==id)return;
-  byId('agentState').textContent=(s.online?'Online / ready':s.paired?'Paired / offline or busy':'Not paired')+' · Pending: '+s.pending+(s.hold?' · Review: '+s.hold:'');
+  byId('agentState').textContent=(s.online?'Online / ready':s.paired?'Paired / offline or busy':'Not paired')+' · Converter: '+(s.relayReady?'Ready':'Not ready')+' · Pending: '+s.pending+(s.hold?' · Review: '+s.hold:'');
   byId('releaseAgent').hidden=!s.hold;
 });
 byId('releaseAgent').onclick=()=>run(async()=>{

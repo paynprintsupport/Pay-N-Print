@@ -1,0 +1,8 @@
+<!doctype html><html lang="te"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PayNPrint ATM · Project status</title><link rel="stylesheet" href="/atm/styles.css"><script type="module" src="/atm/status.mjs"></script></head>
+<body><header><a href="/" class="brand"><span class="mark" aria-hidden="true">P</span>PayNPrint <small>ATM</small></a><nav><a href="/atm/admin">Dashboard</a></nav></header>
+<main class="narrow printPage"><section class="panel"><h1>ప్రాజెక్ట్ ప్రోగ్రెస్</h1><p class="subtle">Pilot preview · No real payments or customer documents until integration testing is complete.</p><p id="version" role="status">Checking preview configuration…</p></section>
+<section class="panel"><h2>Development &amp; configuration</h2>
+<dl id="configuration" class="fileList"><div><dt>Firestore · Mumbai</dt><dd>Database created</dd></div><div><dt>Google sign-in</dt><dd>Provider enabled in Firebase</dd></div><div><dt>Static Web / WhatsApp QR</dt><dd>Code implemented; backend test pending</dd></div><div><dt>Windows A4 converter</dt><dd>Code implemented; physical PC test pending</dd></div><div><dt>Payment and print</dt><dd>Test integration pending</dd></div></dl>
+<h3>Deployment settings</h3><dl id="env" class="fileList"></dl><p class="subtle">Settings presence is not an end-to-end connection test. A preview configuration never enables production payments.</p></section>
+<section class="panel"><h2>తదుపరి దశ</h2><p>Connect least-privilege Firebase backend, pair the shop PC, then test a sample file and Razorpay test payment. For this pilot: maximum 10 MB per file, 25 MB per order, 50 pages per file and A4 only.</p><a href="/atm/admin">Shop dashboard</a></section>
+</main></body></html>

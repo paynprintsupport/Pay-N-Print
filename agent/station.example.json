@@ -4,5 +4,6 @@
   "machineSecret": "FROM-DASHBOARD",
   "printer": "ENTER EXACT WINDOWS PRINTER NAME",
   "colour": false,
-  "sumatra": "C:\\Program Files\\SumatraPDF\\SumatraPDF.exe"
+  "sumatra": "C:\\Program Files\\SumatraPDF\\SumatraPDF.exe",
+  "libreoffice": "C:\\Program Files\\LibreOffice\\program\\soffice.exe"
 }

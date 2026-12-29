@@ -3,8 +3,8 @@ import { equal } from './tokens.mjs';
 import { KioskError } from './kiosk-service.mjs';
 
 export function razorpay({keyId,keySecret,fetchImpl=fetch}) {
-  if (!keyId || !keySecret) throw new KioskError(503,'Online payment is not configured.');
   async function request(path, body) {
+    if (!keyId || !keySecret) throw new KioskError(503,'Online payment is not configured.');
     const res = await fetchImpl('https://api.razorpay.com/v1'+path,{
       method:body ? 'POST':'GET',
       headers:{Authorization:'Basic '+Buffer.from(keyId+':'+keySecret).toString('base64'),'Content-Type':'application/json'},
@@ -14,7 +14,7 @@ export function razorpay({keyId,keySecret,fetchImpl=fetch}) {
     return res.json();
   }
   return {
-    keyId,
+    keyId,configured:!!keyId&&!!keySecret,
     async create(amount, receipt) {
       const order = await request('/orders',{amount,currency:'INR',receipt});
       if (!/^order_[A-Za-z0-9]+$/.test(order.id) || order.amount !== amount || order.currency !== 'INR') throw new KioskError(502,'Unexpected gateway order.');
@@ -26,6 +26,7 @@ export function razorpay({keyId,keySecret,fetchImpl=fetch}) {
         p.amount===order.amountPaise && p.currency==='INR' && p.method==='upi' && /^pay_[A-Za-z0-9]+$/.test(p.id));
     },
     verifyCallback(order, body) {
+      if (!keySecret) return false;
       if (body.razorpay_order_id !== order.gatewayId || !/^pay_[A-Za-z0-9]+$/.test(body.razorpay_payment_id ?? '')) return false;
       return equal(body.razorpay_signature, createHmac('sha256',keySecret).update(order.gatewayId+'|'+body.razorpay_payment_id).digest('hex'));
     }
