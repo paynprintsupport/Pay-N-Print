@@ -12,3 +12,5 @@ button,.download{font:inherit;font-weight:600;cursor:pointer;text-decoration:non
 @media print{.agentSettings{display:none!important}}
 
 .printPage #notice:empty{display:none}
+
+.availability{background:#fff5df;border:1px solid #e3c881;border-radius:8px;padding:12px;margin:12px 0;color:#60460c}.availability.ready{background:#eaf6ef;border-color:#b2d6be;color:#245d40}.availability p{font-size:.9rem;margin:7px 0}.availability button{font-size:.85rem}.dropZone:has(input:disabled){opacity:.62;cursor:not-allowed}

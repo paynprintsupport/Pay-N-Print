@@ -15,6 +15,13 @@ export function razorpay({keyId,keySecret,fetchImpl=fetch}) {
   }
   return {
     keyId,configured:!!keyId&&!!keySecret,
+    async checkTestConnection(){
+      if(!/^rzp_test_[A-Za-z0-9]+$/.test(keyId??'')||!keySecret)throw new KioskError(503,'Razorpay test credentials are not configured.');
+      // Read-only sandbox request; never create a payment or return orders.
+      const result=await request('/orders?count=1');
+      if(!Array.isArray(result?.items))throw new KioskError(502,'Unexpected payment gateway response.');
+      return {verified:true};
+    },
     async create(amount, receipt) {
       const order = await request('/orders',{amount,currency:'INR',receipt});
       if (!/^order_[A-Za-z0-9]+$/.test(order.id) || order.amount !== amount || order.currency !== 'INR') throw new KioskError(502,'Unexpected gateway order.');

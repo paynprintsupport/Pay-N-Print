@@ -6,6 +6,7 @@ import { KioskError } from './kiosk-service.mjs';
 import { inspectCredential } from './credential.mjs';
 import { backendTokenProvider, checkGoogleIdentity } from './firebase-login.mjs';
 import { firestoreRest } from './firestore-rest.mjs';
+import { publicAvailability } from './availability.mjs';
 let restrictedToken;
 
 export function clientConfig() {
@@ -25,7 +26,7 @@ export function runtime() {
     restrictedToken ??= backendTokenProvider(process.env);
     const db=firestoreRest({projectId,databaseId:process.env.ATM_DATABASE_ID,token:restrictedToken});
     const app=getApps().find(a=>a.name==='only-atm-verifier')??initializeApp({projectId},'only-atm-verifier');
-    return {db,store:kioskStore(db),origin,async verify(token){
+    return {db,store:kioskStore(db),origin,availability:async id=>publicAvailability((await db.collection('onlyAtmStations').doc(id).get()).data(),process.env),async verify(token){
       let identity;
       try{identity=await getAuth(app).verifyIdToken(token,false);}
       catch(e){if(String(e.code??'').startsWith('auth/'))throw new KioskError(401,'Please sign in again.');throw e;}
@@ -44,6 +45,7 @@ export function runtime() {
   const db = process.env.ATM_DATABASE_ID ? getFirestore(app, process.env.ATM_DATABASE_ID) : getFirestore(app);
   return {
     store: kioskStore(db), db, origin,
+    availability:async id=>publicAvailability((await db.collection('onlyAtmStations').doc(id).get()).data(),process.env),
     async verify(token) {
       let identity;
       try { identity = await getAuth(app).verifyIdToken(token, true); }

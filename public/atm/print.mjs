@@ -1,7 +1,9 @@
 import { api, byId, node, status, t, translate, jobsApi } from './common.mjs';
 const kioskId=location.pathname.split('/').filter(Boolean).at(-1);
 const key='atm-customer-'+kioskId;
-let record, failed, selected=[], converted=[], session, order, busy=false, uploading=false, pollTimer, uploadText='', refreshing=false, fileMode='server';
+let record, failed, selected=[], converted=[], session, order, busy=false, uploading=false, pollTimer, uploadText='', refreshing=false, fileMode='server',checkingAvailability=false,availabilityFailed=false;
+const canUpload=()=>Boolean(record?.availability?.uploadReady&&!availabilityFailed);
+const canPay=()=>Boolean(record?.availability?.paymentTestConfigured&&canUpload());
 const fmt=value=>value==null?t('noColour'):new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(value/100);
 const stages=['stageScan','stageUpload','stagePay','stagePrint','stageDone'];
 function stage(){
@@ -38,10 +40,27 @@ function renderOptions(){
     const row=node('div');row.className='fileControls';
     const copies=node('label',t('copies'));const input=node('input');input.type='number';input.min=1;input.max=20;input.value=file.copies;input.onchange=()=>file.copies=Number(input.value);copies.append(input);
     const mode=node('label',t('mode'));const select=node('select');
-    for(const m of ['bw','colour']){const option=node('option',t(m)+(record.ratesPaise[m]===null?' ('+t('noColour')+')':' · '+fmt(record.ratesPaise[m])));option.value=m;option.disabled=record.ratesPaise[m]===null;select.append(option);}
+    for(const m of ['bw','colour']){const option=node('option',t(m)+(record.ratesPaise[m]===null?' ('+t('noColour')+')':' · '+fmt(record.ratesPaise[m])));option.value=m;option.disabled=record.ratesPaise[m]===null||(m==='colour'&&!record.availability?.colourReady);select.append(option);}
     select.value=file.mode;select.onchange=()=>file.mode=select.value;mode.append(select);
     row.append(copies,mode);f.append(name,desc,row);list.append(f);
   });
+}
+function renderAvailability(){
+  if(!record)return;
+  const a=record.availability;
+  const labels={offline:'readinessOffline',busy:'readinessBusy',review:'readinessReview',converter:'readinessConverter',ready:'readinessReady'};
+  const el=byId('availability');el.hidden=false;el.classList.toggle('ready',canUpload());
+  byId('availabilityTitle').textContent=t(availabilityFailed||!a?'readinessUnavailable':labels[a.state]||'readinessUnavailable');
+  byId('availabilityPayment').textContent=t(a?.paymentTestConfigured?'readinessTest':'readinessPayment');
+  byId('checkAvailability').disabled=checkingAvailability||busy;
+}
+async function refreshAvailability(){
+  if(checkingAvailability||busy||!record)return;
+  checkingAvailability=true;renderAvailability();
+  const before=JSON.stringify([record.availability,record.ratesPaise,availabilityFailed]);
+  try{const current=await api('public',{params:{id:kioskId}});record.availability=current.availability;record.ratesPaise=current.ratesPaise;availabilityFailed=false;}
+  catch{availabilityFailed=true;}
+  finally{checkingAvailability=false;if(before!==JSON.stringify([record.availability,record.ratesPaise,availabilityFailed]))render();else renderAvailability();}
 }
 function render(){
   if(failed){status(failed===404?t('unavailable'):failed,true);return;}
@@ -52,8 +71,9 @@ function render(){
   d.hidden=false;byId('steps').hidden=false;
   byId('uploadPanel').hidden=!!order||!!converted.length;
   byId('optionsPanel').hidden=!converted.length||!!order;
-  byId('upload').disabled=busy||!selected.length;
-  byId('pay').disabled=busy;byId('cancelQuote').hidden=order?.status!=='quoted';byId('quote').disabled=busy;byId('replaceFiles').disabled=busy;byId('files').disabled=busy;
+  renderAvailability();
+  byId('upload').disabled=busy||!selected.length||!canUpload();
+  byId('pay').disabled=busy||!canPay();byId('cancelQuote').hidden=order?.status!=='quoted';byId('quote').disabled=busy;byId('replaceFiles').disabled=busy;byId('files').disabled=busy||!canUpload();
   if(!order){byId('trackingPanel').hidden=true;byId('paymentPanel').hidden=true;}
   renderOptions();renderTracking();step();
   if(uploading)status(uploadText);
@@ -124,7 +144,7 @@ byId('files').onchange=()=>{
   else {for(const f of selected)list.append(node('p',f.name));status('');}render();
 };
 byId('upload').onclick=()=>run(async()=>{
-  if(!selected.length)return;
+  if(!selected.length||!canUpload())return;
   uploading=true;converted=[];
   try{
     session=await jobsApi('create',{kioskId,count:selected.length,inputFiles:selected.map(f=>({name:f.name,size:f.size}))});
@@ -138,6 +158,7 @@ byId('quote').onclick=()=>run(async()=>{
   sessionStorage.setItem(key,JSON.stringify({id:session.id,accessToken:session.accessToken}));status('');
 });
 byId('pay').onclick=()=>run(async()=>{
+  if(!canPay())throw Error(t('readinessPayment'));
   if(!window.Razorpay)throw Error(t('checkoutUnavailable'));
   const result=await jobsApi('checkout',auth());order=result;render();poll();
   const checkout=new window.Razorpay({key:result.keyId,amount:result.amountPaise,currency:'INR',order_id:result.gatewayId,name:'PayNPrint · '+record.shopName,
@@ -146,13 +167,17 @@ byId('pay').onclick=()=>run(async()=>{
     modal:{ondismiss:()=>refresh()}});
   checkout.open();
 });
+byId('checkAvailability').onclick=refreshAvailability;
 byId('cancelQuote').onclick=startNew;byId('replaceFiles').onclick=startNew;byId('nextCustomer').onclick=startNew;byId('refresh').onclick=refresh;
 translate(render);
 try{
   record=await api('public',{params:{id:kioskId}});
-  try{const h=await fetch('/api/health',{cache:'no-store'}).then(r=>r.json());fileMode=h.fileMode;}catch{}
+  fileMode=record.availability?.fileMode??'relay';
   byId('relayLimit').hidden=fileMode!=='relay';
   try{session=JSON.parse(sessionStorage.getItem(key)||'null');if(session){order=await jobsApi('state',auth());if(['processing','prepared'].includes(order.status)){uploading=true;busy=true;order=null;render();await waitRelay();}else if(['uploading','conversion_failed'].includes(order.status)){await jobsApi('cancel',auth());sessionStorage.removeItem(key);session=null;order=null;}else poll();}}catch{sessionStorage.removeItem(key);session=null;order=null;}finally{uploading=false;busy=false;}
   if(!converted.length)status('');
 }catch(e){failed=e.status===404?404:e.message;}
 render();
+
+// Poll only while the page is visible and not uploading or tracking a paid order.
+setInterval(()=>{if(!document.hidden&&!busy&&(!order||['quoted','awaiting_payment'].includes(order.status)))refreshAvailability();},30000);

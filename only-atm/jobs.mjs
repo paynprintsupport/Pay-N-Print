@@ -43,7 +43,7 @@ export function createJobs({store,gateway,conversionOrigin,conversionKey,relay,n
       return store.atomic(kioskId,null,({account,station})=>{
         if(!account||(!viewer.admin&&account.shop.ownerEmail!==viewer.email))bad(404,'Shop unavailable.');
         if(station.current||station.hold||station.prepareCurrent||station.relayJobs?.length||station.pending.length)bad(409,'Resolve the current print job before pairing.');
-        station.secretHash=digest(machineSecret);station.ready=false;station.heartbeat=0;
+        station.secretHash=digest(machineSecret);station.ready=false;station.relayReady=false;station.colour=false;station.heartbeat=0;
         return {station,value:{kioskId,machineSecret}};
       });
     },
@@ -302,7 +302,7 @@ export function createJobs({store,gateway,conversionOrigin,conversionKey,relay,n
     async stationStatus({kioskId,viewer}) {
       kioskId=id(kioskId);return store.atomic(kioskId,null,({account,station})=>{
         if(!account||(!viewer.admin&&account.shop.ownerEmail!==viewer.email))bad(404,'Shop unavailable.');
-        return {value:{paired:!!station.secretHash,online:online(station,now()),current:station.current,hold:station.hold,pending:station.pending.length,relayReady:station.relayReady===true,preparing:station.relayJobs?.length??0}};
+        return {value:{paired:!!station.secretHash,online:online(station,now()),heartbeatFresh:!!station.secretHash&&now()-station.heartbeat>=0&&now()-station.heartbeat<45000,current:station.current,hold:station.hold,pending:station.pending.length,relayReady:!!station.secretHash&&now()-station.heartbeat>=0&&now()-station.heartbeat<45000&&station.relayReady===true,preparing:station.relayJobs?.length??0}};
       });
     }
   };

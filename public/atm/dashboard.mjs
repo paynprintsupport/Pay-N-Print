@@ -1,11 +1,13 @@
 import { api, byId, node, status, t, translate, jobsApi } from './common.mjs';
 import { connect } from './auth.mjs';
 
+let stationChecking=false;
 let user, admin = false, accounts = [], next, selected, selection = 0, viewerVersion = 0, busy = false;
 const settings = byId('settings'), shopForm = byId('shopForm');
 
 function renderIdentity() {
   byId('dashboardTitle').textContent=t(admin?'adminTitle':'title');
+  byId('paymentStatusPanel').hidden=!admin;
   byId('operatorIdentity').hidden=!user;
   byId('operatorIdentity').textContent=user?(admin?t('adminRole'):t('ownerRole'))+' · '+(user.email||''):'';
 }
@@ -69,6 +71,7 @@ function showRecord(record) {
   byId('create').hidden = true;
   renderList();
   renderDetail();
+  refreshStation();
 }
 async function loadList(append = false) {
   const current = viewerVersion;
@@ -179,16 +182,28 @@ byId('pairAgent').onclick=()=>run(async()=>{
   const url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download='station.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
   return 'Pairing file downloaded. Keep it private.';
 });
-byId('checkAgent').onclick=()=>run(async()=>{
-  if(!selected)return;
-  const id=selected.kiosk.id;
-  const s=await jobsApi('stationStatus',{kioskId:id},user);
-  if(selected?.kiosk.id!==id)return;
-  byId('agentState').textContent=(s.online?'Online / ready':s.paired?'Paired / offline or busy':'Not paired')+' · Converter: '+(s.relayReady?'Ready':'Not ready')+' · Pending: '+s.pending+(s.hold?' · Review: '+s.hold:'');
-  byId('releaseAgent').hidden=!s.hold;
-});
+async function refreshStation(){
+  if(!selected||!user||stationChecking)return;
+  stationChecking=true;const id=selected.kiosk.id;
+  byId('checkAgent').disabled=true;
+  try{
+    const s=await jobsApi('stationStatus',{kioskId:id},user);
+    if(selected?.kiosk.id!==id)return;
+    byId('agentState').textContent=t(s.online?'stationOnline':!s.paired?'stationNotPaired':s.heartbeatFresh?'stationBusy':'stationOffline')+' · '+t('stationConverter')+': '+t(s.relayReady?'stationReady':'stationNotReady')+' · '+t('stationPending')+': '+s.pending+(s.hold?' · Review: '+s.hold:'');
+    byId('releaseAgent').hidden=!s.hold;
+  }catch{if(selected?.kiosk.id===id)byId('agentState').textContent=t('readinessUnavailable');}
+  finally{stationChecking=false;byId('checkAgent').disabled=false;}
+}
+byId('checkAgent').onclick=refreshStation;
+setInterval(()=>{if(!document.hidden&&!busy)refreshStation();},20000);
 byId('releaseAgent').onclick=()=>run(async()=>{
   if(!selected||!confirm('Confirm that you investigated the print fault. This does not reprint or refund the order.'))return;
   await jobsApi('release',{kioskId:selected.kiosk.id},user);
   byId('releaseAgent').hidden=true;byId('agentState').textContent='Review acknowledged. Awaiting printer heartbeat.';
 });
+
+byId('checkPayment').onclick=async()=>{
+  if(!user||!admin)return;const button=byId('checkPayment'),out=byId('paymentConnection');button.disabled=true;out.textContent=t('loading');
+  try{const result=await jobsApi('paymentStatus',{},user);out.textContent=t(!result.configured?'paymentTestMissing':result.verified?'paymentTestVerified':'paymentTestFailed');}
+  catch{out.textContent=t('paymentTestFailed');}finally{button.disabled=false;}
+};

@@ -22,11 +22,15 @@ export function createHandler({ clientConfig, runtime }) {
       let result;
       if (op === 'config') result = clientConfig();
       else {
-        const { store, verify, origin } = await runtime();
+        const { store, verify, origin, availability } = await runtime();
         const service = createKioskService({ store, origin, renderQr, auth: {
           requireSuperAdmin: viewer => viewer?.admin ? viewer : null
         } });
-        if (op === 'public') result = await service.resolvePublic(kioskId(query.get('id')));
+        if (op === 'public') {
+          const id=kioskId(query.get('id'));
+          result=await service.resolvePublic(id);
+          if(availability)result.availability=await availability(id);
+        }
         else {
           const header = req.headers.authorization ?? '';
           if (!header.startsWith('Bearer ') || !header.slice(7)) throw new KioskError(401, 'Sign in to continue.');
