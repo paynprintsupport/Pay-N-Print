@@ -4,7 +4,14 @@ import { connect } from './auth.mjs';
 let user, admin = false, accounts = [], next, selected, selection = 0, viewerVersion = 0, busy = false;
 const settings = byId('settings'), shopForm = byId('shopForm');
 
+function renderIdentity() {
+  byId('dashboardTitle').textContent=t(admin?'adminTitle':'title');
+  byId('operatorIdentity').hidden=!user;
+  byId('operatorIdentity').textContent=user?(admin?t('adminRole'):t('ownerRole'))+' · '+(user.email||''):'';
+}
+
 function renderList() {
+  renderIdentity();
   const list = byId('shopList');
   list.replaceChildren();
   if (!accounts.length) list.append(node('p', t('empty')));
@@ -150,6 +157,7 @@ try {
     next = null;
     admin = false;
     byId('workspace').hidden = true;
+    renderIdentity();
     byId('create').hidden = true;
     byId('signin').hidden = !!user;
     byId('logout').hidden = !user;

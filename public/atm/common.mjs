@@ -1,4 +1,5 @@
 const labels = {
+  adminTitle: ['సూపర్ అడ్మిన్ డ్యాష్‌బోర్డ్', 'Super Admin Dashboard'], adminRole: ['సూపర్ అడ్మిన్', 'Super Admin'], ownerRole: ['షాప్ యజమాని', 'Shop Owner'],
   relayLimit:['పైలట్: ఒక్కో ఫైల్ 10 MB; మొత్తం 25 MB గరిష్ఠం.','Pilot: 10 MB per file; 25 MB per order.'], stationConversion:['షాపు PCలో A4 ఫైల్ సిద్ధమవుతోంది. ఇంకా పేమెంట్ ప్రారంభం కాలేదు.','Preparing A4 files at the shop PC. No payment requested yet.'], conversionFailed:['ఫైల్ కన్వర్షన్ విఫలమైంది లేదా గడువు ముగిసింది. ఎటువంటి పేమెంట్ జరగలేదు.','Conversion failed or timed out. No payment was requested.'],
   chooseFiles:['ఫైళ్లు ఎంచుకోండి','Choose files'], supported:['PDF, Office, JPG, PNG తదితర ఫార్మాట్లు · ప్రతి ఫైల్ 50 పేజీల వరకు · A4','PDF, Office, JPG, PNG and more · up to 50 pages per file · A4'],
   browse:['ఫైళ్లు ఎంచుకోవడానికి ఇక్కడ నొక్కండి','Tap to browse files'], uploadNow:['అప్‌లోడ్ చేయండి','Upload files'],
