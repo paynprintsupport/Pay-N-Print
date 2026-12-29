@@ -5,7 +5,7 @@ export default function handler(req,res){
   if(req.method!=='GET'){res.statusCode=405;return res.end('{}');}
   const e=process.env;
   const {state:firebaseBackendState}=inspectCredential(e.ATM_FIREBASE_SERVICE_ACCOUNT,e.ATM_FIREBASE_PROJECT_ID,e.ATM_FIREBASE_SERVICE_ACCOUNT_EMAIL);
-  return res.end(JSON.stringify({version:'2.1.3-relay',fileMode:e.ATM_FILE_MODE==='relay'?'relay':'server',
+  return res.end(JSON.stringify({version:'2.1.4-relay',fileMode:e.ATM_FILE_MODE==='relay'?'relay':'server',
     firebaseClient:!!(e.ATM_FIREBASE_PROJECT_ID&&e.ATM_FIREBASE_API_KEY&&e.ATM_FIREBASE_AUTH_DOMAIN),
     firebaseBackend:firebaseBackendState==='configured',firebaseBackendState,
     privateRelay:!!(e.ATM_FILE_MODE==='relay'&&/^[0-9a-f]{64}$/.test(e.ATM_RELAY_KEY??'')),
