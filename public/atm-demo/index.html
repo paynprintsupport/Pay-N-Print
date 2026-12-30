@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="te">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#075d4e">
+<title>PayNPrint ATM | Live Demo</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/atm-demo/demo.css"><script type="module" src="/atm-demo/demo.mjs"></script></head>
+<body><header><a class="brand" href="/"><img src="/icon.svg" alt="" width="38" height="38">PayNPrint <small>ATM</small></a><div class="nav"><a href="/" data-te="హోమ్" data-en="Home">హోమ్</a><button id="lang" type="button">English</button></div></header>
+<main>
+<div class="intro"><div><p class="overline">MAHESH XEROX · SRISAILAM</p><h1 data-te="మీ ప్రింట్. మీ చేతుల్లో." data-en="Your print. In your hands.">మీ ప్రింట్. మీ చేతుల్లో.</h1><p data-te="QR స్కాన్ చేయండి. ఫైల్ ఎంచుకోండి. పేమెంట్ చేసి ప్రింట్ పొందండి." data-en="Scan the QR, select a file, pay and collect your print.">QR స్కాన్ చేయండి. ఫైల్ ఎంచుకోండి. పేమెంట్ చేసి ప్రింట్ పొందండి.</p></div><span class="tag"><i></i> Live Demo</span></div>
+<div class="notice" role="note"><b data-te="నమూనా పరీక్ష మాత్రమే" data-en="Demonstration only">నమూనా పరీక్ష మాత్రమే</b><span data-te="నిజమైన డబ్బు వసూలు చేయము. ఫైళ్లు అప్లోడ్ కావు; ప్రింటర్‌కు పంపబడవు." data-en="No money is charged, no files are uploaded, and no physical prints are sent.">నిజమైన డబ్బు వసూలు చేయము. ఫైళ్లు అప్లోడ్ కావు; ప్రింటర్‌కు పంపబడవు.</span></div>
+<ol class="steps" aria-label="Progress">
+<li data-step="0"><span>1</span><b data-te="QR స్కాన్" data-en="Scan QR">QR స్కాన్</b></li>
+<li data-step="1"><span>2</span><b data-te="ఫైల్ ఎంపిక" data-en="Choose file">ఫైల్ ఎంపిక</b></li>
+<li data-step="2"><span>3</span><b data-te="పేమెంట్" data-en="Payment">పేమెంట్</b></li>
+<li data-step="3"><span>4</span><b data-te="ఆటో ప్రింట్" data-en="Auto print">ఆటో ప్రింట్</b></li>
+<li data-step="4"><span>5</span><b data-te="తదుపరి QR" data-en="Next QR">తదుపరి QR</b></li>
+</ol>
+<div class="layout">
+<section class="panel work" aria-label="Customer print demo">
+<div class="worktop"><span class="ready"><i></i><span id="stageLabel">QR సిద్ధం</span></span><span id="phase">1 / 5</span></div>
+<div id="scanPanel">
+<h2 data-te="ప్రింటింగ్ ప్రారంభించండి" data-en="Start your print">ప్రింటింగ్ ప్రారంభించండి</h2>
+<p class="muted" data-te="ఈ వెబ్ QR స్కాన్ చేస్తే ఈ నమూనా పేజీ తెరుచుకుంటుంది." data-en="Scan this web QR to open this demonstration on another device.">ఈ వెబ్ QR స్కాన్ చేస్తే ఈ నమూనా పేజీ తెరుచుకుంటుంది.</p>
+<div class="qrRow"><div class="qrBox"><img src="/atm-demo/web-qr.png" alt="Static QR for this live demo" width="185" height="185"><b>Web QR</b><small data-te="Static · నమూనా" data-en="Static · Demo">Static · నమూనా</small></div><div class="waBox"><div class="waIcon" aria-hidden="true">✆</div><b>WhatsApp QR</b><small data-te="QR సెటప్ Previewలో సిద్ధం. ఆటో రిప్లై ఇంకా పెండింగ్." data-en="QR setup prepared in Preview. Automatic reply is pending.">QR సెటప్ Previewలో సిద్ధం. ఆటో రిప్లై ఇంకా పెండింగ్.</small></div></div>
+<button class="primary full" id="start" data-te="నమూనా ప్రారంభించండి →" data-en="Start demo →">నమూనా ప్రారంభించండి →</button>
+</div>
+<div id="filePanel" hidden><h2 data-te="నమూనా ఫైళ్లను ఎంచుకోండి" data-en="Choose sample files">నమూనా ఫైళ్లను ఎంచుకోండి</h2><p class="muted" data-te="ప్రింట్ ప్రక్రియను పరీక్షించడానికి ఒకటి లేదా అంతకంటే ఎక్కువ నమూనాలను ఎంచుకోండి. మీ అసలు ఫైళ్లు అవసరం లేదు." data-en="Select one or more sample files to try the process. No personal documents are needed.">ప్రింట్ ప్రక్రియను పరీక్షించడానికి ఒకటి లేదా అంతకంటే ఎక్కువ నమూనాలను ఎంచుకోండి. మీ అసలు ఫైళ్లు అవసరం లేదు.</p>
+<div id="samples" class="samples"></div>
+<div class="note" data-te="ఒక్కో ఫైల్ గరిష్టంగా 50 పేజీలు · A4 మాత్రమే" data-en="Up to 50 pages per file · A4 only">ఒక్కో ఫైల్ గరిష్టంగా 50 పేజీలు · A4 మాత్రమే</div>
+<button class="primary full" id="select" disabled data-te="ఫైళ్లు నిర్ధారించండి →" data-en="Confirm files →">ఫైళ్లు నిర్ధారించండి →</button>
+</div>
+<div id="optionsPanel" hidden><h2 data-te="ప్రింట్ ఎంపికలు" data-en="Print options">ప్రింట్ ఎంపికలు</h2><p class="muted" data-te="ప్రతి ఫైల్‌కి రంగు మరియు కాపీల సంఖ్యను ఎంచుకోండి." data-en="Choose print mode and number of copies for each file.">ప్రతి ఫైల్‌కి రంగు మరియు కాపీల సంఖ్యను ఎంచుకోండి.</p><div id="options"></div>
+<div class="actions"><button id="backFiles" data-te="ఫైళ్లు మార్చండి" data-en="Change files">ఫైళ్లు మార్చండి</button><button class="primary" id="toQuote" data-te="మొత్తం నిర్ధారించండి →" data-en="Confirm quote →">మొత్తం నిర్ధారించండి →</button></div>
+</div>
+<div id="paymentPanel" hidden><h2 data-te="పేమెంట్ వివరాలు" data-en="Payment details">పేమెంట్ వివరాలు</h2><div id="receipt"></div>
+<div class="total"><span data-te="నమూనా మొత్తం" data-en="Demo total">నమూనా మొత్తం</span><strong id="total">₹0</strong></div>
+<p class="muted" data-te="ఇది Razorpay/UPI పేమెంట్ దశకు నమూనా మాత్రమే. మీ UPI యాప్ తెరవబడదు." data-en="This is a simulation of the Razorpay/UPI step. No payment app will open.">ఇది Razorpay/UPI పేమెంట్ దశకు నమూనా మాత్రమే. మీ UPI యాప్ తెరవబడదు.</p>
+<div class="actions"><button id="backOptions" data-te="ఎంపికలు మార్చండి" data-en="Change options">ఎంపికలు మార్చండి</button><button class="primary" id="pay" data-te="నమూనా UPI పేమెంట్ →" data-en="Simulate UPI payment →">నమూనా UPI పేమెంట్ →</button></div>
+</div>
+<div id="printPanel" hidden><h2 id="printTitle"></h2><p id="printText" class="muted" role="status" aria-live="polite"></p><progress id="progress" value="0" max="100"></progress><div class="printCount"><span id="printed"></span><b id="percentage"></b></div><div class="note" data-te="ఈ ప్రోగ్రెస్ నమూనా మాత్రమే. భౌతిక ప్రింటర్‌కు ఏ ఫైల్ పంపలేదు." data-en="This progress is simulated. No file was sent to a physical printer.">ఈ ప్రోగ్రెస్ నమూనా మాత్రమే. భౌతిక ప్రింటర్‌కు ఏ ఫైల్ పంపలేదు.</div></div>
+<div id="donePanel" hidden><div class="completeIcon" aria-hidden="true">✓</div><h2 data-te="నమూనా ప్రింటింగ్ పూర్తయింది" data-en="Demo printing complete">నమూనా ప్రింటింగ్ పూర్తయింది</h2><p id="doneText"></p><div class="success"><b data-te="తదుపరి కస్టమర్‌కు QR సిద్ధం" data-en="QR ready for next customer">తదుపరి కస్టమర్‌కు QR సిద్ధం</b><span data-te="అదే Static QR మళ్లీ ఉపయోగించవచ్చు." data-en="The same static QR can be used again.">అదే Static QR మళ్లీ ఉపయోగించవచ్చు.</span></div><button class="primary full" id="next" data-te="తదుపరి కస్టమర్ →" data-en="Next customer →">తదుపరి కస్టమర్ →</button></div>
+</section>
+<aside><section class="panel station"><div class="worktop"><h3 data-te="ప్రింటింగ్ సెట్టింగులు" data-en="Print settings">ప్రింటింగ్ సెట్టింగులు</h3><span class="badge">A4</span></div><dl><div><dt data-te="పేజీ పరిమితి" data-en="Page limit per file">పేజీ పరిమితి</dt><dd>50</dd></div><div><dt data-te="బ్లాక్ & వైట్" data-en="Black & white">బ్లాక్ & వైట్</dt><dd>₹2 / <span data-te="పేజీ" data-en="page">పేజీ</span></dd></div><div><dt data-te="కలర్ (నమూనా రేటు)" data-en="Colour (example rate)">కలర్ (నమూనా రేటు)</dt><dd>₹10 / <span data-te="పేజీ" data-en="page">పేజీ</span></dd></div></dl><small class="muted" data-te="నిజమైన కలర్ ధర ఇంకా నిర్ణయించలేదు." data-en="The actual colour price has not been configured.">నిజమైన కలర్ ధర ఇంకా నిర్ణయించలేదు.</small></section>
+<section class="panel station"><h3 data-te="అసలు కియోస్క్ సిద్ధత" data-en="Actual kiosk readiness">అసలు కియోస్క్ సిద్ధత</h3><ul class="readiness"><li><i class="green"></i><span>Static QR</span><b data-te="Preview సిద్ధం" data-en="Preview ready">Preview సిద్ధం</b></li><li><i class="green"></i><span>Firebase</span><b data-te="Preview సిద్ధం" data-en="Preview ready">Preview సిద్ధం</b></li><li><i class="amber"></i><span>Razorpay</span><b data-te="Test సెటప్ పెండింగ్" data-en="Test setup pending">Test సెటప్ పెండింగ్</b></li><li><i class="amber"></i><span data-te="ప్రింటర్ / కన్వర్టర్" data-en="Printer / converter">ప్రింటర్ / కన్వర్టర్</span><b data-te="కనెక్ట్ చేయాలి" data-en="Not connected">కనెక్ట్ చేయాలి</b></li></ul><p class="muted small" data-te="ప్రయోగాత్మక వెర్షన్‌లో చివరిగా నిర్ధారించిన స్థితి. ఇది రియల్ టైమ్ మానిటర్ కాదు." data-en="Last verified pilot status; this is not a real-time monitor.">ప్రయోగాత్మక వెర్షన్‌లో చివరిగా నిర్ధారించిన స్థితి. ఇది రియల్ టైమ్ మానిటర్ కాదు.</p></section></aside>
+</div>
+<footer>PayNPrint ATM · <span data-te="పబ్లిక్ నమూనా" data-en="Public demonstration">పబ్లిక్ నమూనా</span></footer>
+<noscript>JavaScript is needed for the demonstration. ఈ నమూనాకు JavaScript అవసరం.</noscript>
+</main></body></html>
