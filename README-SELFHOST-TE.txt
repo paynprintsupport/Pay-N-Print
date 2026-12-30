@@ -31,7 +31,7 @@ Public website target: https://paynprint.shop
    Download station.json. కొత్త Agent EXEని public\atm\downloads\ లో కనుగొనండి;
    దాన్ని వేరే private folderకి కాపీ చేసి run చేయండి. Menu 1: connect, select station.json,
    actual Canon queue, SumatraPDF, LibreOffice paths. Menu 2: physical one-sheet test.
-   Menu 3: start Agent. Server & agent రెండు ఒకే Windows PCలో నడుస్తాయి.
+   Menu 3: start Agent. ప్రారంభ పరీక్షలో Server & Agent ఒకే Windows PCలో నడుస్తాయి. ఇతర షాప్ PCల కోసం pairing downloadలో remote ఎంపిక చేయండి; HTTPS ద్వారా serverకి కనెక్ట్ అవుతుంది.
    Verification: shop dashboardలో station Ready. పాత Preview configను వాడవద్దు.
    Agent executable unsigned; verify the supplied SHA256 and normal security checks.
 

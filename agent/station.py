@@ -22,6 +22,8 @@ SPOOL=BASE/"spool"
 NO_WINDOW=0x08000000 if os.name=="nt" else 0
 ORIGIN="https://paynprint.shop"
 AGENT_ENDPOINT="http://127.0.0.1:8787/api/jobs"
+ORIGINS={ORIGIN,"https://atm-test.paynprint.shop"}
+ENDPOINTS={AGENT_ENDPOINT,*{origin+"/api/jobs" for origin in ORIGINS}}
 DIAGNOSTIC_REVIEW=BASE/"diagnostic-review.json"
 OPS={"probe","poll","event","relayRead","relayResult"}
 
@@ -31,7 +33,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def post_json(url, data):
     # Only the fixed public machine gateway may receive a machine credential.
-    if not url.startswith(AGENT_ENDPOINT+"?op="):raise RuntimeError("Unexpected machine endpoint.")
+    if not any(url.startswith(endpoint+"?op=") for endpoint in ENDPOINTS):raise RuntimeError("Unexpected machine endpoint.")
     req=urllib.request.Request(url,data=json.dumps(data).encode(),headers={"Content-Type":"application/json"},method="POST")
     opener=urllib.request.build_opener(NoRedirect())
     try:
@@ -46,7 +48,7 @@ def post_json(url, data):
         raise RuntimeError("Local gateway HTTP "+str(exc.code)) from None
 
 def validate_connection(config):
-    if not isinstance(config,dict) or config.get("origin")!=ORIGIN or config.get("agentEndpoint",AGENT_ENDPOINT)!=AGENT_ENDPOINT:
+    if not isinstance(config,dict) or config.get("origin") not in ORIGINS or config.get("agentEndpoint",AGENT_ENDPOINT) not in {AGENT_ENDPOINT,config.get("origin","")+"/api/jobs"}:
         raise RuntimeError("Unexpected PayNPrint pilot connection origin.")
     if not re.fullmatch(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}",str(config.get("kioskId",""))):
         raise RuntimeError("Invalid kiosk ID.")
@@ -128,7 +130,7 @@ def load():
 def send(config, op, **data):
     validate_connection(config)
     if op not in OPS or {"kioskId","machineSecret"}.intersection(data):raise RuntimeError("Invalid machine operation.")
-    return post_json(AGENT_ENDPOINT+"?"+urlencode({"op":op}),{"kioskId":config["kioskId"],"machineSecret":config["machineSecret"],**data})
+    return post_json(config.get("agentEndpoint",AGENT_ENDPOINT)+"?"+urlencode({"op":op}),{"kioskId":config["kioskId"],"machineSecret":config["machineSecret"],**data})
 
 def report(config, ledger):
     return send(config,"event",jobId=ledger["id"],claimId=ledger["claimId"],status=ledger["status"],printedSheets=ledger["printedSheets"],message=ledger.get("message",""))

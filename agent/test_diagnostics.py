@@ -16,6 +16,13 @@ class DiagnosticsTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):station.send(self.config,"checkout")
             with self.assertRaises(RuntimeError):station.send(self.config,"probe",machineSecret="x")
             self.assertEqual(post.call_count,1)
+    def test_remote_station_exact_domain(self):
+        with patch("station.post_json",return_value={"paired":True}) as post:
+            for origin in station.ORIGINS:
+                config={**self.config,"origin":origin,"agentEndpoint":origin+"/api/jobs"}
+                station.send(config,"probe")
+                self.assertEqual(post.call_args.args[0],origin+"/api/jobs?op=probe")
+            with self.assertRaises(RuntimeError):station.send({**self.config,"agentEndpoint":"https://atm-test.paynprint.shop/api/jobs"},"probe")
     def test_generated_a4_samples(self):
         self.assertEqual(run_converter_checks({},include_office=False),{"PDF":True,"PNG":True,"JPG":True})
         self.assertFalse(run_converter_checks({},include_office=True)["Office RTF"])

@@ -25,7 +25,7 @@ const labels = {
   stationReady:['Ready','Ready'], stationNotReady:['Not ready','Not ready'],
   stationPending:['Pending','Pending'],
 
-  agentSetup: ["ZIP డౌన్‌లోడ్ చేసి Extract చేయండి. ఏజెంట్ కనెక్షన్ ఫైల్ డౌన్‌లోడ్ చేసి, 1-CONNECT-PRINTER.cmd రన్ చేయండి. తర్వాత 2-START-AGENT.cmd రన్ చేసి ప్రింటర్ స్థితి చూడండి.", "Download and extract the ZIP. Download the pairing file, run 1-CONNECT-PRINTER.cmd, then 2-START-AGENT.cmd and check printer status."],
+  agentSetup: ["Windows Agent EXE, కనెక్షన్ ఫైల్ డౌన్‌లోడ్ చేయండి. Menu 1 ద్వారా కనెక్ట్ చేసి, Menu 2 ద్వారా పరీక్షించండి, Menu 3 ద్వారా ప్రారంభించండి.", "Download the Windows Agent EXE and its pairing file. Connect (menu 1), test (menu 2), then start (menu 3)."],
   qrNote: ["LIVE షాప్ తయారయ్యే వరకు శాశ్వత QR స్టిక్కర్లు ప్రింట్ చేయవద్దు. WhatsApp QR చాట్‌తో పాటు print link ఉన్న సందేశాన్ని తెరుస్తుంది; auto-reply ఇంకా కనెక్ట్ కాలేదు.", "Use these QR codes for this data environment; do not print permanent stickers before the live shop is provisioned. WhatsApp opens a chat with a prefilled print link; automatic reply is not yet connected."],
   pilotNotice: ["పరీక్షా వెర్షన్ · నిజమైన కస్టమర్ ఫైళ్లు లేదా పేమెంట్లు చేయవద్దు.", "Pilot preview · Do not upload real customer files or make real payments."],
   adminTitle: ['సూపర్ అడ్మిన్ డ్యాష్‌బోర్డ్', 'Super Admin Dashboard'], adminRole: ['సూపర్ అడ్మిన్', 'Super Admin'], ownerRole: ['షాప్ యజమాని', 'Shop Owner'],

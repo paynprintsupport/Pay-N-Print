@@ -13,13 +13,16 @@ AGENT_ENDPOINT="http://127.0.0.1:8787/api/jobs"
 
 def read_pairing(path):
     data=json.loads(Path(path).read_text(encoding="utf-8-sig"))
-    if not isinstance(data,dict) or data.get("origin")!=ORIGIN or data.get("agentEndpoint",AGENT_ENDPOINT)!=AGENT_ENDPOINT:
-        raise ValueError("Choose a connection file downloaded from the PayNPrint local PayNPrint dashboard.")
+    from station import validate_connection
+    try:validate_connection(data)
+    except RuntimeError as exc:raise ValueError(str(exc)) from None
     if not re.fullmatch(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}",str(data.get("kioskId",""))):
         raise ValueError("Invalid kiosk ID.")
     if not re.fullmatch(r"[A-Za-z0-9_-]{43}",str(data.get("machineSecret",""))):
         raise ValueError("Invalid machine credential.")
-    return {k:data[k] for k in ("origin","kioskId","machineSecret")}
+    out={k:data[k] for k in ("origin","kioskId","machineSecret")}
+    if "agentEndpoint" in data:out["agentEndpoint"]=data["agentEndpoint"]
+    return out
 
 def ps(command):
     result=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-Command",
@@ -116,7 +119,7 @@ def main():
     print("Select that file in the window that opens.")
     source=select_file("Select PayNPrint connection file", [("Connection JSON","*.json")],Path.home()/"Downloads")
     config=read_pairing(source)
-    config["agentEndpoint"]=AGENT_ENDPOINT
+    config.setdefault("agentEndpoint",AGENT_ENDPOINT)
     print("\nInstalled Windows printers:")
     config["printer"]=choose_number(installed_printers())
     print("Selected printer:",config["printer"])

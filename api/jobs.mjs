@@ -15,7 +15,7 @@ export default async function handler(req,res) {
     if(!body||typeof body!=='object'||Array.isArray(body))throw new KioskError(400,'Invalid request.');
     const op=new URL(req.url,'http://localhost').searchParams.get('op');
     if(!['probe','pair','release','stationStatus','paymentStatus','create','quote','checkout','state','poll','event','relayChunk','relayFinish','relayRead','relayResult','cancel'].includes(op))throw new KioskError(404,'Unknown operation.');
-    const {db,verify}=runtime();
+    const {db,verify,origin}=runtime();
     let viewer;
     if(['pair','release','stationStatus','paymentStatus'].includes(op)){
       const token=req.headers.authorization;
@@ -32,7 +32,7 @@ export default async function handler(req,res) {
     }
     const service=jobRuntime(db);
     const result=await service[op]({...body,viewer});
-    res.end(JSON.stringify(result));
+    res.end(JSON.stringify(op==='pair'?{...result,origin}:result));
   }catch(e){
     res.statusCode=e instanceof KioskError?e.status:503;
     res.end(JSON.stringify({error:e instanceof KioskError?e.message:'Service unavailable. Please try again.'}));
