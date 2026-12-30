@@ -13,7 +13,7 @@ class OnefileTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);folder=root/"Existing";folder.mkdir()
             (folder/"station-ledger.json").write_text("{}")
-            self.assertEqual(location(folder/"Agent.exe",root/"local"),folder)
+            self.assertEqual(location(folder/"Agent.exe",root/"local"),folder.resolve())
     def test_converter(self):
         self.assertEqual(self_test(),0)
 
