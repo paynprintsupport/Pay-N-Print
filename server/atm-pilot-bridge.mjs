@@ -85,19 +85,22 @@ async function health(getToken,fetchImpl){
  if(probeCache&&Date.now()<probeCache.until)return probeCache.data;
  if(probePromise)return probePromise;
  probePromise=(async()=>{
-  let agentReachable=false,webhook='unverified';
+  let agentReachable=false,webhook='unverified',agentStatus='unverified',webhookStatus='unverified';
+  const status=e=>e instanceof BridgeError?({'Preview authorization unavailable.':'authorization_unavailable','Preview connection unavailable.':'connection_unavailable','Preview connection is protected or unavailable.':'protected_or_unavailable','Invalid preview response.':'invalid_response'})[e.message]||'unverified':'unverified';
   try{
    const result=await relay('/api/jobs?op=probe',JSON.stringify({kioskId:'00000000-0000-0000-0000-000000000000',machineSecret:'A'.repeat(43)}),getToken,fetchImpl);
    agentReachable=result.status===401&&result.data.error==='Printer is not paired.';
-  }catch{}
+   agentStatus=agentReachable?'connected':'unexpected_response';
+  }catch(e){agentStatus=status(e);}
   try{
    // A fabricated order and invalid signature cannot create, capture or print a payment.
    const body=JSON.stringify({event:'order.paid',payload:{order:{entity:{id:'order_pnpdiagnostic',receipt:'00000000-0000-0000-0000-000000000000'}}}});
    const result=await relay('/api/payment-webhook',body,getToken,fetchImpl,{'x-razorpay-signature':'0'.repeat(64)});
    if(result.status===503&&result.data.error==='Webhook not configured.')webhook='configuration_pending';
    if(result.status===401&&result.data.error==='Invalid webhook signature.')webhook='signature_check_ready';
-  }catch{}
-  const data={pilot:true,agentReachable,webhook};probeCache={until:Date.now()+60000,data};return data;
+   webhookStatus=webhook==='unverified'?'unexpected_response':'connected';
+  }catch(e){webhookStatus=status(e);}
+  const data={pilot:true,agentReachable,webhook,agentStatus,webhookStatus};probeCache={until:Date.now()+60000,data};return data;
  })();
  try{return await probePromise;}finally{probePromise=null;}
 }
@@ -105,7 +108,7 @@ export async function agentBridge(request,{getToken,fetchImpl=fetch,environment=
  try{
   const url=access(request,environment);
   if(request.method==='GET'){
-   if(url.searchParams.size!==1||url.searchParams.get('check')!=='1')return error(405,'POST required.');
+   if(url.searchParams.getAll('check').length!==1||url.searchParams.get('check')!=='1')return error(405,'POST required.');
    limit('health:'+source(request),10);
    return response(await health(getToken,fetchImpl));
   }
@@ -134,3 +137,4 @@ export async function webhookBridge(request,{getToken,fetchImpl=fetch,environmen
   return response({received:true,accepted:result.data.accepted===true},result.status);
  }catch(e){return error(e instanceof BridgeError?e.status:503,e instanceof BridgeError?e.message:'Test webhook unavailable.');}
 }
+

@@ -39,9 +39,10 @@ test('unsigned or unrelated webhook never reaches Preview',async()=>{
 });
 test('read-only connectivity check does not expose token or create a payment or shop',async()=>{
  const calls=[];
- const r=await agentBridge(new Request(origin+'/api/atm-pilot-agent?check=1'),opts(async(url,opt)=>{
+ const r=await agentBridge(new Request(origin+'/api/atm-pilot-agent?check=1&provider_check=1'),opts(async(url,opt)=>{
   calls.push(url);if(url.endsWith('op=probe')){const p=JSON.parse(opt.body);assert.equal(p.kioskId,'00000000-0000-0000-0000-000000000000');return Response.json({error:'Printer is not paired.'},{status:401});}
   assert.equal(opt.headers['x-razorpay-signature'],'0'.repeat(64));return Response.json({error:'Webhook not configured.'},{status:503});
  }));
- assert.deepEqual(await r.json(),{pilot:true,agentReachable:true,webhook:'configuration_pending'});assert.equal(calls.length,2);
+ assert.deepEqual(await r.json(),{pilot:true,agentReachable:true,webhook:'configuration_pending',agentStatus:'connected',webhookStatus:'connected'});assert.equal(calls.length,2);
 });
+
