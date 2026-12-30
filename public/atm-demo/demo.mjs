@@ -62,3 +62,8 @@ $('pay').addEventListener('click',()=>{
 });
 $('next').addEventListener('click',()=>{if(!finished)return;choice=[];quote=null;printed=0;finished=false;choose();show(0,'scanPanel')});
 translate();
+
+let gatewayState='unchecked';
+function renderGateway(){const labels={unchecked:['తనిఖీ చేయండి','Check status'],checking:['తనిఖీ…','Checking…'],ready:['కనెక్షన్ సిద్ధం','Connected'],failed:['కనెక్షన్ పెండింగ్','Connection pending']};$('gatewayResult').textContent=labels[gatewayState][te?0:1];$('gatewayDot').className=gatewayState==='ready'?'green':'amber';}
+$('checkGateway').addEventListener('click',async()=>{gatewayState='checking';renderGateway();$('checkGateway').disabled=true;try{const res=await fetch('/api/atm-pilot-agent?check=1',{cache:'no-store'});const data=await res.json();gatewayState=res.ok&&data.pilot===true&&data.agentReachable===true?'ready':'failed';}catch{gatewayState='failed';}finally{renderGateway();$('checkGateway').disabled=false;}});
+$('lang').addEventListener('click',renderGateway);renderGateway();
