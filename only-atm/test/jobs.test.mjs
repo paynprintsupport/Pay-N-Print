@@ -197,3 +197,12 @@ test('duplicate paid webhook cannot create two print claims or reopen a complete
   const next=await create();assert.notEqual(next.auth.jobId,auth.jobId);
   assert.equal((await service.poll({...agent,ready:true,colour:true})).job,undefined);
 });
+
+test('machine probe authenticates without mutating readiness or claiming a print job',async()=>{
+  const {service,agent,viewer,kioskId}=await setup();
+  const before=await service.stationStatus({kioskId,viewer});
+  assert.deepEqual(await service.probe(agent),{paired:true,pilot:true,version:'2.3.4-agent-gateway'});
+  await assert.rejects(service.probe({...agent,machineSecret:'A'.repeat(43)}),/not paired/);
+  await assert.rejects(service.probe({kioskId:randomUUID(),machineSecret:'A'.repeat(43)}),/not paired/);
+  assert.deepEqual(await service.stationStatus({kioskId,viewer}),before);
+});

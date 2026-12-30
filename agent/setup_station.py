@@ -9,10 +9,11 @@ from pathlib import Path
 
 BASE=Path(__file__).resolve().parent
 ORIGIN="https://pay-n-print-git-only-atm-v2-pay-n-print.vercel.app"
+AGENT_ENDPOINT="https://www.paynprint.shop/api/atm-pilot-agent"
 
 def read_pairing(path):
     data=json.loads(Path(path).read_text(encoding="utf-8-sig"))
-    if not isinstance(data,dict) or data.get("origin")!=ORIGIN:
+    if not isinstance(data,dict) or data.get("origin")!=ORIGIN or data.get("agentEndpoint",AGENT_ENDPOINT)!=AGENT_ENDPOINT:
         raise ValueError("Choose a connection file downloaded from the PayNPrint preview dashboard.")
     if not re.fullmatch(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}",str(data.get("kioskId",""))):
         raise ValueError("Invalid kiosk ID.")
@@ -115,6 +116,7 @@ def main():
     print("Select that file in the window that opens.")
     source=select_file("Select PayNPrint connection file", [("Connection JSON","*.json")],Path.home()/"Downloads")
     config=read_pairing(source)
+    config["agentEndpoint"]=AGENT_ENDPOINT
     print("\nInstalled Windows printers:")
     config["printer"]=choose_number(installed_printers())
     print("Selected printer:",config["printer"])
@@ -123,6 +125,15 @@ def main():
     config["libreoffice"]=ensure_program("LibreOffice/program/soffice.exe","soffice.exe","LibreOffice")
     setup_logging()
     ensure_converter()
+    from preflight import run_converter_checks
+    checks=run_converter_checks(config)
+    for name,ready in checks.items():print("A4 "+name+": "+("PASS" if ready else "NOT READY"))
+    if not all(checks.values()):raise RuntimeError("A4 sample conversion failed. Check LibreOffice and Python libraries.")
+    try:
+        from station import send
+        if send(config,"probe").get("paired") is not True:raise RuntimeError("Connection not verified.")
+        print("Test gateway: CONNECTED; machine pairing verified.")
+    except Exception:print("Test gateway: NOT VERIFIED. Configuration can be saved for offline diagnostics; no customer print is enabled.")
     dest=BASE/"station.json"
     if dest.exists() and source.resolve()!=dest.resolve():
         if input("Replace the local station configuration? [y/N]: ").strip().lower() not in ("y","yes"):
@@ -132,7 +143,7 @@ def main():
         tmp.write_text(json.dumps(config,ensure_ascii=False,indent=2),encoding="utf-8")
         os.replace(tmp,dest)
     finally:tmp.unlink(missing_ok=True)
-    print("\nSETUP COMPLETE. Run 2-START-AGENT.cmd and check Printer Status on the dashboard.")
+    print("\nSETUP COMPLETE. Run 3-CHECK-PRINTER.cmd for diagnostics, then 2-START-AGENT.cmd and check Printer Status on the dashboard.")
     print("Keep this folder and station.json private. Use only harmless sample files and test payment.")
 
 if __name__=="__main__":

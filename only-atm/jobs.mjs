@@ -38,6 +38,11 @@ export function createJobs({store,gateway,conversionOrigin,conversionKey,relay,n
     });
   }
   return {
+    async probe({kioskId,machineSecret}) {
+      kioskId=id(kioskId);const station=await store.station(kioskId);
+      paired(station,machineSecret);
+      return {paired:true,pilot:true,version:'2.3.4-agent-gateway'};
+    },
     async pair({kioskId,viewer}) {
       kioskId=id(kioskId);const machineSecret=secret();
       return store.atomic(kioskId,null,({account,station})=>{

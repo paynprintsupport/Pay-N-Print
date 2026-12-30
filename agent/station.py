@@ -11,6 +11,8 @@ import subprocess
 import sys
 import time
 import urllib.request
+import urllib.error
+from urllib.parse import urlencode
 from pathlib import Path
 
 BASE=Path(__file__).resolve().parent
@@ -18,11 +20,40 @@ CONFIG=BASE/"station.json"
 LEDGER=BASE/"station-ledger.json"
 SPOOL=BASE/"spool"
 NO_WINDOW=0x08000000 if os.name=="nt" else 0
+ORIGIN="https://pay-n-print-git-only-atm-v2-pay-n-print.vercel.app"
+AGENT_ENDPOINT="https://www.paynprint.shop/api/atm-pilot-agent"
+DIAGNOSTIC_REVIEW=BASE/"diagnostic-review.json"
+OPS={"probe","poll","event","relayRead","relayResult"}
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self,*args,**kwargs):
+        return None
 
 def post_json(url, data):
+    # Only the fixed public machine gateway may receive a machine credential.
+    if not url.startswith(AGENT_ENDPOINT+"?op="):raise RuntimeError("Unexpected machine endpoint.")
     req=urllib.request.Request(url,data=json.dumps(data).encode(),headers={"Content-Type":"application/json"},method="POST")
-    with urllib.request.urlopen(req,timeout=45) as response:
-        return json.load(response)
+    opener=urllib.request.build_opener(NoRedirect())
+    try:
+        with opener.open(req,timeout=45) as response:
+            if response.headers.get_content_type()!="application/json":raise RuntimeError("Gateway response not JSON.")
+            raw=response.read(1200001)
+            if len(raw)>1200000:raise RuntimeError("Gateway response too large.")
+            result=json.loads(raw)
+            if not isinstance(result,dict):raise RuntimeError("Invalid gateway response.")
+            return result
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError("Test gateway HTTP "+str(exc.code)) from None
+
+def validate_connection(config):
+    if not isinstance(config,dict) or config.get("origin")!=ORIGIN or config.get("agentEndpoint",AGENT_ENDPOINT)!=AGENT_ENDPOINT:
+        raise RuntimeError("Unexpected PayNPrint pilot connection origin.")
+    if not re.fullmatch(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}",str(config.get("kioskId",""))):
+        raise RuntimeError("Invalid kiosk ID.")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{43}",str(config.get("machineSecret",""))):
+        raise RuntimeError("Invalid machine credential.")
+    return config
+
 
 def powershell(script, env=None):
     p=subprocess.run(["powershell.exe","-NoProfile","-NonInteractive","-Command",script],capture_output=True,text=True,timeout=20,
@@ -95,7 +126,9 @@ def load():
     return None
 
 def send(config, op, **data):
-    return post_json(config["origin"].rstrip("/")+"/api/jobs?op="+op,{"kioskId":config["kioskId"],"machineSecret":config["machineSecret"],**data})
+    validate_connection(config)
+    if op not in OPS or {"kioskId","machineSecret"}.intersection(data):raise RuntimeError("Invalid machine operation.")
+    return post_json(AGENT_ENDPOINT+"?"+urlencode({"op":op}),{"kioskId":config["kioskId"],"machineSecret":config["machineSecret"],**data})
 
 def report(config, ledger):
     return send(config,"event",jobId=ledger["id"],claimId=ledger["claimId"],status=ledger["status"],printedSheets=ledger["printedSheets"],message=ledger.get("message",""))
@@ -208,12 +241,19 @@ def main():
     lock=(BASE/"station.lock").open("a+b")
     try:msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
     except OSError:raise SystemExit("The station is already running.")
-    config=json.loads(CONFIG.read_text(encoding="utf-8"))
-    if not config.get("printer") or not Path(config.get("sumatra","")).is_file() or not config.get("origin","").startswith("https://"):
+    if DIAGNOSTIC_REVIEW.exists():raise SystemExit("Review the local diagnostic print before starting the agent.")
+    config=validate_connection(json.loads(CONFIG.read_text(encoding="utf-8")))
+    if not config.get("printer") or not Path(config.get("sumatra","")).is_file():
         raise SystemExit("Set printer, SumatraPDF path and HTTPS origin in station.json.")
+    from preflight import run_converter_checks
+    conversion=False; next_check=0
     while True:
         try:
-            ready=printer_ready(config["printer"]); conversion=converter_ready(config)
+            if time.monotonic()>=next_check:
+                conversion=all(run_converter_checks(config).values())
+                next_check=time.monotonic()+(1800 if conversion else 120)
+            ready=printer_ready(config["printer"]); conversion=conversion and converter_ready(config)
+            if not conversion:next_check=min(next_check,time.monotonic()+120)
             response=send(config,"poll",ready=ready,colour=bool(config.get("colour",False)),relayReady=conversion)
             if response.get("held"):recover(config,response["held"])
             elif response.get("job"):process(config,response["job"])

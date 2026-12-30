@@ -14,7 +14,7 @@ export default async function handler(req,res) {
     if(typeof body==='string')try{body=JSON.parse(body);}catch{throw new KioskError(400,'Invalid JSON.');}
     if(!body||typeof body!=='object'||Array.isArray(body))throw new KioskError(400,'Invalid request.');
     const op=new URL(req.url,'http://localhost').searchParams.get('op');
-    if(!['pair','release','stationStatus','paymentStatus','create','quote','checkout','state','poll','event','relayChunk','relayFinish','relayRead','relayResult','cancel'].includes(op))throw new KioskError(404,'Unknown operation.');
+    if(!['probe','pair','release','stationStatus','paymentStatus','create','quote','checkout','state','poll','event','relayChunk','relayFinish','relayRead','relayResult','cancel'].includes(op))throw new KioskError(404,'Unknown operation.');
     const {db,verify}=runtime();
     let viewer;
     if(['pair','release','stationStatus','paymentStatus'].includes(op)){
