@@ -3,35 +3,50 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="PayNPrint • ఫొటోలు, డాక్యుమెంట్లు ప్రింట్ చేయండి. Preview and print PDFs, Office documents, JPG and PNG files. Manage your shop queue in Telugu or English.">
-<meta name="theme-color" content="#ffffff"><link rel="icon" href="/icon.svg">
-<title>PayNPrint | ప్రింట్ ఖర్చు లెక్కించండి</title>
+<meta name="theme-color" content="#102542"><link rel="icon" href="/icon.svg">
+<title>PayNPrint ATM | Smart self-service printing</title>
 </head>
 <body>
-<header><nav class="wrap">
-<a class="logo" href="./"><img src="/icon.svg" width="39" height="39" alt="">Pay<span>N</span>Print</a>
-<a href="/admin" id="adminLink" data-t="admin">అడ్మిన్</a>
-<a href="/shops" id="shopLink" data-t="shops">షాప్ లాగిన్</a>
-<button id="rates"><i data-lucide="tag"></i><span data-t="rates"></span></button>
-<button id="saved"><i data-lucide="bookmark"></i><span data-t="saved"></span><b id="count" hidden></b></button>
-<button id="lang"><i data-lucide="languages"></i><span id="locale"></span></button>
-</nav></header>
+<header class="corporateHeader">
+<nav class="wrap" aria-label="Main navigation">
+ <a class="logo" href="/" aria-label="PayNPrint home"><img src="/icon.svg" width="40" height="40" alt=""><span class="wordmark">Pay<span>N</span>Print<small>ATM</small></span></a>
+ <div class="navlinks"><a href="#how" data-t="navHow">How it works</a><a href="#calculator" data-t="tool">Print calculator</a><a href="/atm-demo" data-route="/atm-demo" data-t="navDemo">ATM demo</a></div>
+ <div class="navRight"><a href="/admin" id="adminLink" data-t="admin">అడ్మిన్</a><a href="/shops" id="shopLink" data-t="shops">షాప్ లాగిన్</a><button id="lang" type="button"><i data-lucide="languages"></i><span id="locale">English</span></button></div>
+</nav>
+</header>
 <main class="wrap">
-<a id="atmEntry" href="/atm"><span class="atmLogo"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><path d="M2 9V3h6m8 0h6v6M2 15v6h6m8 0h6v-6M5 12h14"/></svg></span><span><b>Pay N Print ATM</b><small data-t="atmInfo">షాపులో QR స్కాన్ చేసి UPIతో చెల్లించండి</small></span><strong data-t="atmCost">A4 · ₹2 / షీట్ ↗</strong></a>
-<section class="hero">
-<div class="intro">
-<div class="eyebrow"><i data-lucide="calculator"></i><span data-t="tool"></span></div>
-<h1><span data-t="headline"></span><br><em data-t="headline2"></em></h1>
-<p data-t="desc"></p>
-<div class="heroActions"><a class="primary" href="#calculator"><span data-t="cta"></span><i data-lucide="arrow-down"></i></a>
-<a class="demoButton" id="atmLiveDemo" href="/atm-demo"><i data-lucide="qr-code"></i><span>ATM Live Demo</span></a>
-<a class="demoButton" id="demoLink" href="/demo"><i data-lucide="circle-play"></i><span data-t="demo">ప్రింట్ టూల్</span></a></div>
-</div>
-<div class="photo"><img src="/printer.webp" alt="" width="1080" height="810" fetchpriority="high"></div>
+<section class="hero corporateHero" aria-labelledby="mainHeading">
+ <div class="intro">
+ <div class="eyebrow"><span class="signal"></span><span data-t="corporateTag">సెల్ఫ్ సర్వీస్ ప్రింటింగ్</span></div>
+ <h1 id="mainHeading"><span data-t="corporateHeadline">స్మార్ట్ ప్రింటింగ్.</span><br><em data-t="corporateHeadline2">మీ చేతుల్లోనే.</em></h1>
+ <p data-t="corporateDesc">QR స్కాన్ చేయండి, డాక్యుమెంట్ ఎంచుకోండి, UPI ద్వారా చెల్లించండి. ప్రింటర్ ATM సేవలో ప్రింట్ పొందండి.</p>
+ <div class="heroActions"><a class="primary" id="atmLiveDemo" href="/atm-demo" data-route="/atm-demo"><i data-lucide="circle-play"></i><span data-t="heroDemo">ATM డెమో చూడండి</span><span aria-hidden="true">→</span></a><a class="heroSecondary" href="#calculator" data-t="cta">ఖర్చు లెక్కించండి</a></div>
+ <p class="heroNotice" data-t="pilotNotice">ప్రస్తుతం ఆటోమేటిక్ ప్రింటింగ్ టెస్ట్ పైలట్‌లో ఉంది. డెమోలో నిజమైన చెల్లింపు లేదు.</p>
+ </div>
+ <div class="photo corporatePhoto"><img src="/printer.webp" alt="A laser printer delivering an A4 document" width="1080" height="810" fetchpriority="high"><div class="photoLabel"><div><span class="photoDot"></span><b>PayNPrint ATM</b></div><small data-t="photoLabel">QR • UPI • A4 ప్రింటింగ్</small></div></div>
 </section>
-<section class="printerHelp" aria-labelledby="printerTitle">
-<div class="symbol"><i data-lucide="printer"></i></div>
-<div><h2 data-t="printerTitle" id="printerTitle"></h2><p data-t="printerText"></p></div>
-<a class="demoButton" href="/demo" id="printerTest"><span data-t="printerTest"></span><i data-lucide="chevron-right"></i></a>
+<section class="businessStrip" aria-label="ATM print service details">
+ <div><strong>₹2</strong><span data-t="stripPrice">A4 B&amp;W నమూనా ధర / పేజీ</span></div>
+ <div><strong>50</strong><span data-t="stripPages">ATMలో ఒక్కో ఫైల్‌కు పేజీలు</span></div>
+ <div><strong>PDF + Office</strong><span data-t="stripFormats">డాక్యుమెంట్లు &amp; ఫొటోలు</span></div>
+ <div><strong>UPI</strong><span data-t="stripPay">ధృవీకరించిన ఆన్‌లైన్ చెల్లింపు</span></div>
+</section>
+<section class="flowSection" id="how" aria-labelledby="flowHeading">
+ <div class="sectionHeading"><div><h2 id="flowHeading" data-t="flowHeading">ప్రింటింగ్ ఇలా పనిచేస్తుంది</h2><p data-t="flowIntro">మీ ఫోన్ నుంచే దగ్గరలోని PayNPrint ATM వద్ద ప్రింట్ తీసుకునే విధానం.</p></div><a class="textLink" href="/atm-demo" data-route="/atm-demo"><span data-t="flowTry">డెమో ప్రయత్నించండి</span><span aria-hidden="true">↗</span></a></div>
+ <ol class="flowSteps">
+ <li><span class="flowIcon"><i data-lucide="scan-line"></i></span><h3 data-t="step1">QR స్కాన్</h3><p data-t="step1desc">మెషిన్‌పై ఉన్న వెబ్ లేదా WhatsApp QR కోడ్ స్కాన్ చేయండి.</p></li>
+ <li><span class="flowIcon"><i data-lucide="file-up"></i></span><h3 data-t="step2">ఫైల్ ఎంచుకోండి</h3><p data-t="step2desc">PDF, Office లేదా ఫొటో; A4, B&amp;W / కలర్, కాపీలు ఎంచుకోండి.</p></li>
+ <li><span class="flowIcon"><i data-lucide="wallet"></i></span><h3 data-t="step3">UPI చెల్లింపు</h3><p data-t="step3desc">మొత్తం తనిఖీ చేసి చెల్లించండి. ధృవీకరించిన తరువాతే ప్రింట్.</p></li>
+ <li><span class="flowIcon"><i data-lucide="printer"></i></span><h3 data-t="step4">ప్రింట్ పొందండి</h3><p data-t="step4desc">ప్రింట్ పూర్తయిన తరువాత అదే QR తదుపరి కస్టమర్‌కు ఉపయోగపడుతుంది.</p></li>
+ </ol>
+</section>
+<section class="accessGrid" aria-label="PayNPrint services">
+ <a id="atmEntry" href="/atm"><span class="atmLogo"><i data-lucide="scan-line"></i></span><span><b data-t="accessATM">ATM కస్టమర్</b><small data-t="accessATMDesc">QR ఆధారిత ప్రింట్ సేవను తెరవండి</small></span><strong aria-hidden="true">↗</strong></a>
+ <a class="accessCard" href="/shops" data-route="/shops"><span class="accessIcon"><i data-lucide="store"></i></span><span><b data-t="accessShop">షాపు యజమాని</b><small data-t="accessShopDesc">షాపు డ్యాష్‌బోర్డ్‌ను తెరవండి</small></span><strong aria-hidden="true">↗</strong></a>
+</section>
+<section class="calculatorHeading" aria-labelledby="estimateTitle">
+ <div><h2 id="estimateTitle" data-t="tool">ప్రింట్ కాలిక్యులేటర్</h2><p data-t="desc">PDF, ఫొటోలు లేదా Office ఫైళ్లు ఎంచుకోండి. ప్రింట్ ధర, కాగితాల సంఖ్య వెంటనే చూడండి.</p></div>
+ <div class="estimateTools"><button id="rates" type="button"><i data-lucide="tag"></i><span data-t="rates">ధరలు</span></button><button id="saved" type="button"><i data-lucide="bookmark"></i><span data-t="saved">సేవ్ చేసినవి</span><b id="count" hidden></b></button></div>
 </section>
 <div class="grid" id="calculator">
 <section class="settings">
@@ -77,7 +92,7 @@
 <details><summary data-t="data"></summary><p data-t="dataA" id="dataA"></p></details>
 </section>
 </main>
-<footer class="wrap"><strong>PayNPrint</strong><span data-t="note"></span></footer>
+<footer class="wrap corporateFooter"><div><a class="logo" href="/"><img src="/icon.svg" width="33" height="33" alt="">Pay<span>N</span>Print</a><small>Mahesh Agencies and Traders · Srisailam</small></div><div><span data-t="note"></span><div class="footerLinks"><a href="/demo" data-route="/demo" data-t="demoStart">ప్రింట్ టూల్ తెరవండి</a><a href="/admin" data-route="/admin" data-t="admin">అడ్మిన్</a><a href="/shops" data-route="/shops" data-t="shops">షాప్ లాగిన్</a></div></div></footer>
 <dialog id="dialog" aria-labelledby="title"><div class="row"><h2 id="title"></h2><button id="close" aria-label="Close / మూసివేయి"><i data-lucide="x"></i></button></div><div id="content"></div></dialog>
 <div role="status" id="toast" hidden></div>
 <script type="module" src="/src/main.js"></script>

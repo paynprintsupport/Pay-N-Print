@@ -1,16 +1,16 @@
 import './style.css';
 import {prepareFiles} from '../station/ui/formats.mjs';
-import {createIcons,CirclePlay, Bookmark, BookmarkPlus, Printer, Tag, Languages, Calculator, ArrowDown, SlidersHorizontal, RotateCcw, FileUp, ChevronRight, LockKeyhole, X} from 'lucide';
+import {createIcons,CirclePlay, Bookmark, BookmarkPlus, Printer, Tag, Languages, Calculator, ArrowDown, SlidersHorizontal, RotateCcw, FileUp, ChevronRight, LockKeyhole, ScanLine, Wallet, Store, X} from 'lucide';
 import {lineQuote,RATES,COLOR_RATES} from './pricing.mjs';
 import {words} from './text.js';
-createIcons({icons:{CirclePlay,Bookmark,BookmarkPlus,Printer,Tag,Languages,Calculator,ArrowDown,SlidersHorizontal,RotateCcw,FileUp,ChevronRight,LockKeyhole,X}});
+createIcons({icons:{CirclePlay,Bookmark,BookmarkPlus,Printer,Tag,Languages,Calculator,ArrowDown,SlidersHorizontal,RotateCcw,FileUp,ChevronRight,LockKeyhole,ScanLine,Wallet,Store,X}});
 const el=id=>document.getElementById(id);
 const all=s=>document.querySelectorAll(s);
 const put=(id,value)=>{el(id).textContent=value};
 const pick=name=>document.querySelector('input[name='+name+']:checked').value;
 function read(key,backup){try{return JSON.parse(localStorage.getItem('pnp.'+key))??backup}catch{return backup}}
 function write(key,value){try{localStorage.setItem('pnp.'+key,JSON.stringify(value));return true}catch{return false}}
-let en=read('language','te')==='en',pdf=null,token=0,reading=false,q=null,warn='',timer;
+let en=(new URLSearchParams(location.search).get('lang')||read('language','te'))==='en',pdf=null,token=0,reading=false,q=null,warn='',timer;
 let saved=read('estimates',[]);
 if(!Array.isArray(saved))saved=[];
 saved=saved.filter(item=>{try{lineQuote(item.pages,item.copies,item.paper,item.sides);return Number.isFinite(item.date)}catch{return false}}).slice(0,20);
@@ -21,13 +21,14 @@ function add(parent,tag,text,click){const n=document.createElement(tag);n.textCo
 function modal(title){put('title',title);el('content').replaceChildren();if(!el('dialog').open)el('dialog').showModal();return el('content')}
 el('close').onclick=()=>el('dialog').close();
 function applyLanguage(){
- document.documentElement.lang=en?'en':'te';document.title='PayNPrint | '+t('tool');
+ document.documentElement.lang=en?'en':'te';document.title='PayNPrint ATM | '+t('corporateTag');
  all('[data-t]').forEach(n=>n.textContent=t(n.dataset.t));
  el('atmEntry').href='/atm?lang='+(en?'en':'te');
  el('adminLink').href='/admin?lang='+(en?'en':'te');
  el('shopLink').href='/shops?lang='+(en?'en':'te');
  put('locale',en?'తెలుగు':'English');
- all('a.demoButton').forEach(link=>link.href='/demo?lang='+(en?'en':'te'));
+ all('a[data-route]').forEach(link=>link.href=link.dataset.route+'?lang='+(en?'en':'te'));
+ all('a.demoButton').forEach(link=>{if(!link.dataset.route)link.href='/demo?lang='+(en?'en':'te')});
  all('[data-step]').forEach(n=>n.setAttribute('aria-label',t(n.dataset.for)+' '+n.textContent));
  update();
 }

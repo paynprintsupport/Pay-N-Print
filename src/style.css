@@ -163,3 +163,89 @@ dialog::backdrop{background:#08193577;backdrop-filter:blur(4px)}
 #atmEntry:focus-visible{outline:3px solid #1860ff;outline-offset:4px}
 @media(max-width:650px){#atmEntry{padding:15px;gap:12px;display:grid;grid-template-columns:auto 1fr}#atmEntry strong{grid-column:2;margin:-6px 0 0;font-size:14px}#atmEntry .atmLogo{grid-row:span 2;align-self:start}#atmEntry small{font-size:13px}}
 @media print{#atmEntry{display:none}}
+
+/* PayNPrint corporate homepage. Existing calculator controls retain their behavior. */
+:root{--blue:#1456cf;--ink:#102542;--muted:#53657b;--line:#dce4ef;--pale:#ecf3ff;background:#f6f8fc}
+.wrap{width:min(1220px,calc(100% - 72px))}
+.corporateHeader{background:#fff;border-bottom:1px solid #e3e9f1}
+.corporateHeader nav{height:82px;gap:34px;justify-content:space-between;flex-wrap:nowrap;padding:0}
+.corporateHeader .logo{min-width:0;flex-shrink:0;margin:0;font-size:27px;gap:0;line-height:1}
+.wordmark{color:#102542!important;white-space:nowrap}
+.wordmark>span{color:#1456cf}
+.wordmark small{display:inline-block;font-size:10px;font-weight:800;background:#eaf2ff;border-radius:4px;color:#1456cf;letter-spacing:.4px;padding:4px 5px;margin-left:5px;vertical-align:middle}
+.navlinks,.navRight{display:flex;align-items:center;gap:24px}
+.navlinks a{white-space:nowrap;font-size:14px;color:#43546a}
+.navlinks a:hover{color:var(--blue)}
+.navRight{gap:17px}
+.navRight #adminLink{font-size:14px;margin:0}
+.navRight #shopLink{background:#102542;color:white;border:0;border-radius:8px;padding:11px 17px;margin:0}
+.navRight #shopLink:hover{background:#1456cf;color:white}
+.navRight #lang{font-size:13px;padding:9px 12px;border-radius:8px}
+.hero.corporateHero{position:relative;margin:30px 0 0;border-radius:18px;grid-template-columns:1.04fr .96fr;min-height:445px;background:linear-gradient(122deg,#102542,#112e58 63%,#17457a);color:#fff;box-shadow:0 10px 36px #10254216}
+.corporateHero .intro{padding:48px 36px 43px 48px;min-width:0}
+.corporateHero .eyebrow{color:#91d7ff;gap:9px;font-size:13px;font-weight:750;letter-spacing:.4px}
+.signal{width:9px;height:9px;border-radius:50%;background:#65e2cb;box-shadow:0 0 0 4px #65e2cb25}
+.corporateHero h1{font-size:clamp(37px,4.25vw,66px);line-height:1.14;letter-spacing:-1.9px;margin:22px 0 17px;max-width:650px;font-weight:800}
+.corporateHero h1 em{color:#8bd6ff}
+.corporateHero .intro>p{color:#d2e1f1;font-size:17px;line-height:1.7;max-width:535px}
+.corporateHero .heroActions{gap:13px;margin:28px 0 0}
+.corporateHero .primary{border:1px solid #68bfff;background:#e7f5ff;color:#143458;padding:14px 17px;border-radius:8px;box-shadow:none;font-size:14px;gap:10px}
+.corporateHero .primary:hover{background:#fff;color:#1456cf}
+.heroSecondary{border:1px solid #ffffff48;color:#fff;padding:14px 17px;border-radius:8px;font-size:14px}
+.heroSecondary:hover{color:#fff;background:#ffffff1a}
+.corporateHero .intro .heroNotice{color:#c0d3e8;font-size:12px;line-height:1.6;margin:20px 0 0;max-width:470px}
+.corporateHero .corporatePhoto{position:relative;min-height:400px;border-radius:0;margin:16px 16px 16px 0;border-radius:12px;overflow:hidden;isolation:isolate}
+.corporatePhoto img{object-position:50% center}
+.corporatePhoto:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0924485c,transparent 45%);pointer-events:none}
+.photoLabel{position:absolute;z-index:1;left:18px;bottom:18px;background:white;color:#102542;border-radius:9px;padding:12px 17px;box-shadow:0 6px 30px #10254237}
+.photoLabel div{display:flex;align-items:center;gap:7px;font-size:15px}
+.photoDot{width:8px;height:8px;background:#1456cf;border-radius:50%}
+.photoLabel small{display:block;font-size:11px;color:#53657b;margin-top:4px}
+.businessStrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:19px 0 45px;padding:18px 10px;border:1px solid #e0e7f1;border-radius:12px;background:white}
+.businessStrip div{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:0 22px;gap:3px}
+.businessStrip div+div{border-left:1px solid #e0e7f1}
+.businessStrip strong{font-size:23px;letter-spacing:-.8px;line-height:1.35;color:#173b68;overflow-wrap:anywhere}
+.businessStrip span{font-size:12px;color:#53657b;line-height:1.6}
+.flowSection{scroll-margin-top:28px;margin-bottom:26px}
+.sectionHeading,.calculatorHeading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:18px}
+.sectionHeading h2,.calculatorHeading h2{font-size:clamp(22px,2.6vw,30px);color:#102542;font-weight:800;line-height:1.35}
+.sectionHeading p,.calculatorHeading p{font-size:14px;color:#53657b;margin-top:6px;line-height:1.65}
+.textLink{white-space:nowrap;color:var(--blue);font-size:14px;gap:8px}
+.flowSteps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0;padding:0;counter-reset:step}
+.flowSteps li{position:relative;background:white;border:1px solid #dde5ef;border-radius:12px;padding:21px 20px 20px;min-width:0;counter-increment:step}
+.flowSteps li::before{content:counter(step,decimal-leading-zero);position:absolute;right:18px;top:23px;color:#6b819a;font-size:12px;font-weight:700;letter-spacing:1px}
+.flowIcon,.accessIcon{color:#1456cf;background:#eaf2ff;display:inline-grid;place-items:center;width:43px;height:43px;border-radius:9px;flex-shrink:0}
+.flowIcon svg{width:23px;height:23px}
+.flowSteps h3{font-size:17px;line-height:1.5;margin:13px 0 5px;color:#102542;font-weight:800}
+.flowSteps p{font-size:13px;color:#53657b;line-height:1.65}
+.accessGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0 48px}
+.accessGrid #atmEntry,.accessCard{display:flex;align-items:center;justify-content:flex-start;gap:14px;margin:0;padding:19px 20px;border-radius:12px;color:#fff;background:#13395e;text-align:left}
+.accessGrid #atmEntry:hover{background:#154e81}
+.accessGrid #atmEntry .atmLogo{background:#dcefff;color:#174878;border-radius:9px;width:43px;height:43px;padding:0}
+.accessCard{background:#fff;color:#102542;border:1px solid #dce4ef}
+.accessCard:hover{background:#eaf2ff}
+.accessCard b,.accessGrid #atmEntry b{font-size:17px;line-height:1.6;display:block;font-weight:800}
+.accessCard small,.accessGrid #atmEntry small{font-size:12px;display:block;line-height:1.55}
+.accessCard strong,.accessGrid #atmEntry strong{margin-left:auto;color:inherit;font-size:22px}
+.calculatorHeading{align-items:center;margin:0 0 17px}
+.estimateTools{display:flex;gap:8px}
+.estimateTools button{border:1px solid #d9e2ef;background:#fff;padding:9px 12px;border-radius:8px;font-size:13px;min-height:42px;white-space:nowrap}
+.estimateTools button:hover{background:#e9f2ff}
+.grid{gap:18px;grid-template-columns:1.55fr 1fr}
+.settings,aside,.tryDemo{border-radius:12px}
+.receipt{background:#edf4ff}
+.receipt:after{background:radial-gradient(circle at 50% 100%,transparent 7px,#edf4ff 7.5px) repeat-x 50% 0/18px 8px}
+.receipt dl{border-top-color:#b3c6e2}
+#why{color:#4f627e}
+.primary{border-radius:8px}
+.corporateFooter{padding:25px 0 35px;border-top:1px solid #dce4ef;align-items:flex-start;gap:36px}
+.corporateFooter>div:first-child{flex-shrink:0}
+.corporateFooter .logo{justify-content:flex-start;font-size:24px}
+.corporateFooter small{display:block;font-size:12px}
+.corporateFooter>div:last-child{max-width:650px;text-align:right}
+.footerLinks{display:flex;justify-content:flex-end;gap:17px;margin-top:9px;color:#1456cf}
+@media(max-width:1100px){.corporateHeader nav{gap:15px}.navlinks{gap:13px}.navRight{gap:11px}.corporateHero .intro{padding-left:32px}.businessStrip div{padding:0 15px}}
+@media(max-width:900px){.navlinks{display:none}.corporateHeader nav{height:76px}.wrap{width:calc(100% - 44px)}.corporateHero .intro{padding:30px 22px 30px 28px}.hero.corporateHero{min-height:0;grid-template-columns:1fr .85fr}.corporateHero .corporatePhoto{min-height:330px}.corporateHero h1{font-size:clamp(32px,4.5vw,48px)}.flowSteps{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1.5fr 1fr}.businessStrip strong{font-size:20px}}
+@media(max-width:680px){.wrap{width:calc(100% - 32px)}.corporateHeader nav{flex-wrap:wrap;height:auto;padding:14px 0;gap:11px}.corporateHeader .logo{font-size:23px}.corporateHeader .logo img{width:31px;height:31px}.navRight{gap:10px;flex-wrap:wrap}.navRight #shopLink{padding:8px 10px;font-size:12px}.navRight #adminLink{font-size:12px}.navRight #lang{padding:7px 9px;font-size:12px}.hero.corporateHero{grid-template-columns:1fr;margin-top:18px;border-radius:14px}.corporateHero .intro{padding:29px 24px 20px}.corporateHero h1{font-size:clamp(33px,7.6vw,47px);margin:16px 0 12px}.corporateHero .intro>p{font-size:15px}.corporateHero .heroActions{display:flex;margin-top:18px;gap:9px}.corporateHero .heroActions a{padding:10px 12px;font-size:13px}.corporateHero .intro .heroNotice{font-size:11px;margin-top:14px}.corporateHero .corporatePhoto{margin:0 12px 12px;min-height:0;height:clamp(180px,58vw,300px)}.photoLabel{left:12px;bottom:12px;padding:8px 11px}.photoLabel div{font-size:12px}.photoLabel small{font-size:10px}.businessStrip{grid-template-columns:repeat(2,minmax(0,1fr));padding:4px 0;margin:14px 0 31px}.businessStrip div{padding:13px 15px}.businessStrip div:nth-child(3){border-left:0}.businessStrip div:nth-child(n+3){border-top:1px solid #e0e7f1}.businessStrip strong{font-size:19px}.businessStrip span{font-size:11px}.sectionHeading,.calculatorHeading{align-items:flex-start;flex-direction:column;gap:10px}.flowSteps{gap:9px}.flowSteps li{padding:15px 13px}.flowSteps li::before{top:20px;right:12px}.flowSteps h3{font-size:15px}.flowSteps p{font-size:12px}.flowIcon{width:37px;height:37px}.accessGrid{grid-template-columns:1fr;margin:17px 0 34px}.accessGrid #atmEntry,.accessCard{padding:15px;display:flex}.accessGrid #atmEntry strong{margin:0 0 0 auto}.grid{grid-template-columns:1fr}.estimateTools button{font-size:12px}.estimateTools #saved span{position:static;clip-path:none;width:auto;height:auto}.corporateFooter{flex-direction:column;gap:16px;text-align:left}.corporateFooter>div:last-child{text-align:left}.footerLinks{justify-content:flex-start;flex-wrap:wrap}}
+@media(max-width:420px){.corporateHeader nav{justify-content:center}.corporateHeader .logo{margin-right:auto}.navRight{width:100%;justify-content:space-between}.flowSteps h3{font-size:14px}.corporateHero .heroActions{flex-wrap:wrap}}
+@media print{.corporateHeader,.businessStrip,.flowSection,.accessGrid,.calculatorHeading,.corporateFooter,.hero.corporateHero{display:none!important}}
