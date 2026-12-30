@@ -42,10 +42,10 @@ jobs:
               Start-Sleep -Seconds 1
             }
             if (-not $ok) { throw 'Local server health not ready' }
-            $home = Invoke-WebRequest 'http://127.0.0.1:8787/'
+            $homePage = Invoke-WebRequest 'http://127.0.0.1:8787/'
             $admin = Invoke-WebRequest 'http://127.0.0.1:8787/atm/admin'
             $print = Invoke-WebRequest 'http://127.0.0.1:8787/print/sample'
-            if ($home.Content -notmatch 'PayNPrint' -or $admin.Content -notmatch 'dashboard' -or $print.Content -notmatch 'Print kiosk') { throw 'Routes unavailable' }
+            if ($homePage.Content -notmatch 'PayNPrint' -or $admin.Content -notmatch 'dashboard' -or $print.Content -notmatch 'Print kiosk') { throw 'Routes unavailable' }
             Write-Host 'SELFHOST SMOKE PASSED: homepage, admin, customer route and local database'
           } finally { Stop-Process -Id $proc.Id -ErrorAction SilentlyContinue }
       - uses: actions/setup-python@v5
@@ -66,6 +66,7 @@ jobs:
           New-Item -ItemType Directory -Path release,release/runtime,release/corporate,release/public/atm/downloads -Force | Out-Null
           Copy-Item -Path api,only-atm,host,node_modules -Destination release -Recurse -Force
           Copy-Item -Path public/* -Destination release/public -Recurse -Force
+          Get-ChildItem release/public/atm/downloads -File | Remove-Item -Force
           Copy-Item -Path corporate/dist -Destination release/corporate -Recurse -Force
           Copy-Item (Get-Command node.exe).Source release/runtime/node.exe
           Copy-Item 1-CONFIGURE-SERVER.cmd,2-START-SERVER.cmd,3-OPEN-LOCAL-DASHBOARD.cmd,README-SELFHOST-TE.txt,package.json,package-lock.json release
