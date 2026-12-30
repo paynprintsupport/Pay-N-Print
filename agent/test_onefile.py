@@ -8,7 +8,7 @@ class OnefileTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
             folder=root/"Download";folder.mkdir()
-            self.assertEqual(location(folder/"Agent.exe",root/"local"),root/"local"/"PayNPrint"/"ATM")
+            self.assertEqual(location(folder/"Agent.exe",root/"local"),root/"local"/"PayNPrint"/"ATM-SelfHost")
     def test_existing_ledger_preserved(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);folder=root/"Existing";folder.mkdir()

@@ -1,18 +1,12 @@
-import { inspectCredential } from '../only-atm/credential.mjs';
-import { testPaymentConfigured } from '../only-atm/availability.mjs';
-import { backendState } from '../only-atm/firebase-login.mjs';
+import {paymentMode,paymentConfigured} from '../only-atm/payment-mode.mjs';
+import {localDb} from '../host/local-runtime.mjs';
 export default async function handler(req,res){
-  res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','application/json');
-  if(req.method!=='GET'){res.statusCode=405;return res.end('{}');}
-  const e=process.env;
-  if(new URL(req.url??'/api/health','http://localhost').searchParams.has('op')){res.statusCode=404;return res.end('{}');}
-  const restricted=e.ATM_FIREBASE_AUTH_MODE==='restricted-login';
-  const firebaseBackendState=restricted?backendState(e):inspectCredential(e.ATM_FIREBASE_SERVICE_ACCOUNT,e.ATM_FIREBASE_PROJECT_ID,e.ATM_FIREBASE_SERVICE_ACCOUNT_EMAIL).state;
-  return res.end(JSON.stringify({version:'2.3.4-agent-gateway',fileMode:e.ATM_FILE_MODE==='relay'?'relay':'server',
-    firebaseClient:!!(e.ATM_FIREBASE_PROJECT_ID&&e.ATM_FIREBASE_API_KEY&&e.ATM_FIREBASE_AUTH_DOMAIN),
-    firebaseBackend:firebaseBackendState==='configured',firebaseBackendState,backendMode:restricted?'restricted-login':'service-account',
-    superAdminConfigured:!!e.ATM_SUPER_ADMIN_UIDS?.trim(),
-    privateRelay:!!(e.ATM_FILE_MODE==='relay'&&/^[0-9a-f]{64}$/.test(e.ATM_RELAY_KEY??'')),
-    paymentTest:testPaymentConfigured(e),
-    pilot:true}));
+ res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','application/json');
+ if(req.method!=='GET'){res.statusCode=405;return res.end('{}')}
+ if(new URL(req.url,'http://localhost').searchParams.size){res.statusCode=404;return res.end('{}')}
+ const e=process.env;let storage=false;
+ try{await localDb(e).collection('onlyAtmAccounts').doc('paynprint_connection_probe').get();storage=true}catch{}
+ res.end(JSON.stringify({version:'3.0.0-selfhost',selfhost:true,storage,
+  firebaseClient:!!(e.ATM_FIREBASE_PROJECT_ID&&e.ATM_FIREBASE_API_KEY&&e.ATM_FIREBASE_AUTH_DOMAIN),superAdminConfigured:!!e.ATM_SUPER_ADMIN_UIDS?.trim(),
+  privateRelay:e.ATM_FILE_MODE==='relay'&&/^[0-9a-f]{64}$/.test(e.ATM_RELAY_KEY??''),paymentConfigured:paymentConfigured(e),paymentMode:paymentMode(e)}));
 }

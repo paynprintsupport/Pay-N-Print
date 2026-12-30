@@ -8,13 +8,13 @@ import sys
 from pathlib import Path
 
 BASE=Path(__file__).resolve().parent
-ORIGIN="https://pay-n-print-git-only-atm-v2-pay-n-print.vercel.app"
-AGENT_ENDPOINT="https://www.paynprint.shop/api/atm-pilot-agent"
+ORIGIN="https://paynprint.shop"
+AGENT_ENDPOINT="http://127.0.0.1:8787/api/jobs"
 
 def read_pairing(path):
     data=json.loads(Path(path).read_text(encoding="utf-8-sig"))
     if not isinstance(data,dict) or data.get("origin")!=ORIGIN or data.get("agentEndpoint",AGENT_ENDPOINT)!=AGENT_ENDPOINT:
-        raise ValueError("Choose a connection file downloaded from the PayNPrint preview dashboard.")
+        raise ValueError("Choose a connection file downloaded from the PayNPrint local PayNPrint dashboard.")
     if not re.fullmatch(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}",str(data.get("kioskId",""))):
         raise ValueError("Invalid kiosk ID.")
     if not re.fullmatch(r"[A-Za-z0-9_-]{43}",str(data.get("machineSecret",""))):
@@ -132,8 +132,8 @@ def main():
     try:
         from station import send
         if send(config,"probe").get("paired") is not True:raise RuntimeError("Connection not verified.")
-        print("Test gateway: CONNECTED; machine pairing verified.")
-    except Exception:print("Test gateway: NOT VERIFIED. Configuration can be saved for offline diagnostics; no customer print is enabled.")
+        print("Local gateway: CONNECTED; machine pairing verified.")
+    except Exception:print("Local gateway: NOT VERIFIED. Configuration can be saved for offline diagnostics; no customer print is enabled.")
     dest=BASE/"station.json"
     if dest.exists() and source.resolve()!=dest.resolve():
         if input("Replace the local station configuration? [y/N]: ").strip().lower() not in ("y","yes"):

@@ -1,8 +1,8 @@
 const labels = {
-  paymentTestTitle:['Razorpay Test Mode','Razorpay Test Mode'],
+  paymentTestTitle:['Razorpay connection','Razorpay connection'],
   paymentTestHint:['Test credentialsని read-only API ద్వారా తనిఖీ చేయండి. పేమెంట్ సృష్టించబడదు.','Check the test credentials using a read-only API call. No payment is created.'],
   paymentTestCheck:['Razorpay కనెక్షన్ తనిఖీ','Check Razorpay connection'],
-  paymentTestMissing:['Test credentials ఇంకా ఏర్పాటు కాలేదు. నిజమైన పేమెంట్లు నిలిపివేయబడ్డాయి.','Test credentials are not configured. Real payments are disabled.'],
+  paymentTestMissing:['Payment credentials ఇంకా ఏర్పాటు కాలేదు. పేమెంట్లు నిలిపివేయబడ్డాయి.','Payment credentials are not configured. Payments are disabled.'],
   paymentTestVerified:['Test API credentials పనిచేస్తున్నాయి. Webhook delivery మరియు print పరీక్ష ఇంకా అవసరం.','Test API credentials verified. Webhook delivery and printing still need testing.'],
   paymentTestFailed:['Test credentials లేదా Razorpay API కనెక్షన్‌ను నిర్ధారించలేకపోయాము.','Test credentials or Razorpay API connection could not be verified.'],
 
@@ -12,7 +12,8 @@ const labels = {
   readinessReview:['ప్రింటర్‌కు షాప్ సహాయం అవసరం.','Printer requires shop assistance.'],
   readinessConverter:['A4 కన్వర్టర్ ఇంకా సిద్ధంగా లేదు.','A4 converter is not ready yet.'],
   readinessReady:['ప్రింటర్ మరియు A4 కన్వర్టర్ సిద్ధంగా ఉన్నాయి.','Printer and A4 converter are ready.'],
-  readinessPayment:['Razorpay Test సెటప్ ఇంకా పెండింగ్. ఇప్పుడే పేమెంట్ సాధ్యం కాదు.','Razorpay test setup is pending. Payment is not available.'],
+  readinessPayment:['Razorpay సెటప్ ఇంకా పెండింగ్. ఇప్పుడే పేమెంట్ సాధ్యం కాదు.','Razorpay setup is pending. Payment is not available.'],
+  readinessLive:['UPI చెల్లింపు ధృవీకరించిన తరువాత మాత్రమే ప్రింట్.','Printing begins only after verified UPI payment.'],
   readinessTest:['Test payment మాత్రమే; అసలు సొమ్ము చెల్లించవద్దు.','Test payment only; no real money.'],
   readinessUnavailable:['ప్రస్తుత printer స్థితిని నిర్ధారించలేకపోయాము. మళ్లీ తనిఖీ చేయండి.','Could not verify printer status. Check again.'],
   readinessRefresh:['ప్రింటర్ స్థితి మళ్లీ తనిఖీ','Check printer again'],
@@ -25,10 +26,10 @@ const labels = {
   stationPending:['Pending','Pending'],
 
   agentSetup: ["ZIP డౌన్‌లోడ్ చేసి Extract చేయండి. ఏజెంట్ కనెక్షన్ ఫైల్ డౌన్‌లోడ్ చేసి, 1-CONNECT-PRINTER.cmd రన్ చేయండి. తర్వాత 2-START-AGENT.cmd రన్ చేసి ప్రింటర్ స్థితి చూడండి.", "Download and extract the ZIP. Download the pairing file, run 1-CONNECT-PRINTER.cmd, then 2-START-AGENT.cmd and check printer status."],
-  qrNote: ["ఈ రెండు QRలు Preview పరీక్ష కోసం మాత్రమే. WhatsApp QR చాట్‌తో పాటు print link ఉన్న సందేశాన్ని తెరుస్తుంది; auto-reply ఇంకా కనెక్ట్ కాలేదు.", "Both QR codes are for preview testing only. WhatsApp opens a chat with a prefilled print link; automatic reply is not yet connected."],
+  qrNote: ["LIVE షాప్ తయారయ్యే వరకు శాశ్వత QR స్టిక్కర్లు ప్రింట్ చేయవద్దు. WhatsApp QR చాట్‌తో పాటు print link ఉన్న సందేశాన్ని తెరుస్తుంది; auto-reply ఇంకా కనెక్ట్ కాలేదు.", "Use these QR codes for this data environment; do not print permanent stickers before the live shop is provisioned. WhatsApp opens a chat with a prefilled print link; automatic reply is not yet connected."],
   pilotNotice: ["పరీక్షా వెర్షన్ · నిజమైన కస్టమర్ ఫైళ్లు లేదా పేమెంట్లు చేయవద్దు.", "Pilot preview · Do not upload real customer files or make real payments."],
   adminTitle: ['సూపర్ అడ్మిన్ డ్యాష్‌బోర్డ్', 'Super Admin Dashboard'], adminRole: ['సూపర్ అడ్మిన్', 'Super Admin'], ownerRole: ['షాప్ యజమాని', 'Shop Owner'],
-  relayLimit:['పైలట్: ఒక్కో ఫైల్ 10 MB; మొత్తం 25 MB గరిష్ఠం.','Pilot: 10 MB per file; 25 MB per order.'], stationConversion:['షాపు PCలో A4 ఫైల్ సిద్ధమవుతోంది. ఇంకా పేమెంట్ ప్రారంభం కాలేదు.','Preparing A4 files at the shop PC. No payment requested yet.'], conversionFailed:['ఫైల్ కన్వర్షన్ విఫలమైంది లేదా గడువు ముగిసింది. ఎటువంటి పేమెంట్ జరగలేదు.','Conversion failed or timed out. No payment was requested.'],
+  relayLimit:['పైలట్: ఒక్కో ఫైల్ 10 MB; మొత్తం 25 MB గరిష్ఠం.','Limit: 10 MB per file; 25 MB per order.'], stationConversion:['షాపు PCలో A4 ఫైల్ సిద్ధమవుతోంది. ఇంకా పేమెంట్ ప్రారంభం కాలేదు.','Preparing A4 files at the shop PC. No payment requested yet.'], conversionFailed:['ఫైల్ కన్వర్షన్ విఫలమైంది లేదా గడువు ముగిసింది. ఎటువంటి పేమెంట్ జరగలేదు.','Conversion failed or timed out. No payment was requested.'],
   chooseFiles:['ఫైళ్లు ఎంచుకోండి','Choose files'], supported:['PDF, Office, JPG, PNG తదితర ఫార్మాట్లు · ప్రతి ఫైల్ 50 పేజీల వరకు · A4','PDF, Office, JPG, PNG and more · up to 50 pages per file · A4'],
   browse:['ఫైళ్లు ఎంచుకోవడానికి ఇక్కడ నొక్కండి','Tap to browse files'], uploadNow:['అప్‌లోడ్ చేయండి','Upload files'],
   options:['ప్రింట్ సెట్టింగులు','Print options'], copies:['కాపీలు','Copies'], mode:['ప్రింట్ రకం','Print mode'], pages:['పేజీలు','pages'],

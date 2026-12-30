@@ -178,7 +178,7 @@ byId('pairAgent').onclick=()=>run(async()=>{
   if(!selected)return;
   if(!confirm('Pair printer? This replaces the previous machine credential.'))return;
   const config=await jobsApi('pair',{kioskId:selected.kiosk.id},user);
-  const blob=new Blob([JSON.stringify({...config,origin:"https://pay-n-print-git-only-atm-v2-pay-n-print.vercel.app",agentEndpoint:"https://www.paynprint.shop/api/atm-pilot-agent",printer:"",colour:false,libreoffice:"C:\\Program Files\\LibreOffice\\program\\soffice.exe",sumatra:"C:\\Program Files\\SumatraPDF\\SumatraPDF.exe"},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({...config,origin:"https://paynprint.shop",agentEndpoint:"http://127.0.0.1:8787/api/jobs",printer:"",colour:false,libreoffice:"C:\\Program Files\\LibreOffice\\program\\soffice.exe",sumatra:"C:\\Program Files\\SumatraPDF\\SumatraPDF.exe"},null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download='station.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
   return 'Pairing file downloaded. Keep it private.';
 });

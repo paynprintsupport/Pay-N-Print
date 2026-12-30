@@ -1,6 +1,6 @@
 import { runtime } from '../only-atm/runtime.mjs';
 import { KioskError } from '../only-atm/kiosk-service.mjs';
-import { testPaymentConfigured } from '../only-atm/availability.mjs';
+import {paymentMode,paymentConfigured} from '../only-atm/payment-mode.mjs';
 import { razorpay } from '../only-atm/gateway.mjs';
 import { jobRuntime } from '../only-atm/job-runtime.mjs';
 
@@ -24,9 +24,9 @@ export default async function handler(req,res) {
     }
     if(op==='paymentStatus'){
       if(!viewer?.admin)throw new KioskError(403,'Super admin access required.');
-      const e=process.env,configured=testPaymentConfigured(e);
+      const e=process.env,configured=paymentConfigured(e);
       if(!configured)return res.end(JSON.stringify({configured:false,verified:false}));
-      try{await razorpay({keyId:e.ATM_RAZORPAY_KEY_ID,keySecret:e.ATM_RAZORPAY_KEY_SECRET}).checkTestConnection();
+      try{await razorpay({mode:paymentMode(e),keyId:e.ATM_RAZORPAY_KEY_ID,keySecret:e.ATM_RAZORPAY_KEY_SECRET}).checkTestConnection();
         return res.end(JSON.stringify({configured:true,verified:true}));
       }catch{return res.end(JSON.stringify({configured:true,verified:false}));}
     }

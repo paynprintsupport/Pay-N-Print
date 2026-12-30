@@ -1,3 +1,4 @@
+import {paymentMode,paymentConfigured} from './payment-mode.mjs';
 // Preview-only payment configuration; live keys cannot enable this pilot.
 export function testPaymentConfigured(e) {
   return /^rzp_test_[A-Za-z0-9]+$/.test(e.ATM_RAZORPAY_KEY_ID??'')
@@ -18,6 +19,6 @@ export function publicAvailability(station, e, now=Date.now()) {
   let state='offline';
   if(fresh)state=station.hold?'review':!printerReady||!queueAvailable?'busy':!converterReady?'converter':'ready';
   return {state,printerReady:Boolean(printerReady),converterReady:Boolean(converterReady),
-    colourReady:Boolean(printerReady&&station.colour===true),uploadReady,paymentTestConfigured:testPaymentConfigured(e),
+    colourReady:Boolean(printerReady&&station.colour===true),uploadReady,paymentTestConfigured:testPaymentConfigured(e),paymentConfigured:paymentConfigured(e),paymentMode:paymentMode(e),
     fileMode:relay?'relay':'server'};
 }

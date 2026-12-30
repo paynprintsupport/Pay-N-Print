@@ -2,11 +2,11 @@ import { createHmac } from 'node:crypto';
 import { equal } from './tokens.mjs';
 import { KioskError } from './kiosk-service.mjs';
 
-export function razorpay({keyId,keySecret,fetchImpl=fetch}) {
-  // This pilot must never send a request using live or incomplete credentials.
-  const configured=/^rzp_test_[A-Za-z0-9]+$/.test(keyId??'')&&typeof keySecret==='string'&&keySecret.trim().length>0;
+export function razorpay({keyId,keySecret,mode='test',fetchImpl=fetch}) {
+  // The test default rejects live keys. The self-host runtime explicitly selects its gated mode.
+  const configured=['test','live'].includes(mode)&&new RegExp('^rzp_'+mode+'_[A-Za-z0-9]+$').test(keyId??'')&&typeof keySecret==='string'&&keySecret.trim().length>0;
   async function request(path, body) {
-    if (!configured) throw new KioskError(503,'Razorpay test credentials are not configured.');
+    if (!configured) throw new KioskError(503,'Razorpay '+mode+' credentials are not configured.');
     const res = await fetchImpl('https://api.razorpay.com/v1'+path,{
       method:body ? 'POST':'GET',
       headers:{Authorization:'Basic '+Buffer.from(keyId+':'+keySecret).toString('base64'),'Content-Type':'application/json'},
@@ -18,14 +18,14 @@ export function razorpay({keyId,keySecret,fetchImpl=fetch}) {
   return {
     keyId:configured?keyId:undefined,configured,
     async checkTestConnection(){
-      if(!configured)throw new KioskError(503,'Razorpay test credentials are not configured.');
+      if(!configured)throw new KioskError(503,'Razorpay '+mode+' credentials are not configured.');
       // Read-only sandbox request; never create a payment or return orders.
       const result=await request('/orders?count=1');
       if(!Array.isArray(result?.items))throw new KioskError(502,'Unexpected payment gateway response.');
       return {verified:true};
     },
     async create(amount, receipt) {
-      if(!Number.isSafeInteger(amount)||amount<=0||typeof receipt!=='string'||!/^[a-f0-9-]{36}$/.test(receipt))throw new KioskError(400,'Invalid test order.');
+      if(!Number.isSafeInteger(amount)||amount<=0||typeof receipt!=='string'||!/^[a-f0-9-]{36}$/.test(receipt))throw new KioskError(400,'Invalid '+mode+' order.');
       const order = await request('/orders',{amount,currency:'INR',receipt});
       if (!/^order_[A-Za-z0-9]+$/.test(order.id) || order.amount !== amount || order.currency !== 'INR') throw new KioskError(502,'Unexpected gateway order.');
       return order.id;

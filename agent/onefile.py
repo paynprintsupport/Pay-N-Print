@@ -7,7 +7,7 @@ import os
 import sys
 from pathlib import Path
 
-VERSION = "2.3.5"
+VERSION = "3.0.0"
 
 def location(executable, local_app_data):
     """Preserve an old station's ledger if the EXE is put in its directory."""
@@ -15,7 +15,7 @@ def location(executable, local_app_data):
     if any((folder/name).exists() for name in
            ("station.json", "station-ledger.json", "diagnostic-review.json", "station.lock", "spool")):
         return folder
-    return Path(local_app_data) / "PayNPrint" / "ATM"
+    return Path(local_app_data) / "PayNPrint" / "ATM-SelfHost"
 
 def configure_state():
     import station
@@ -61,14 +61,14 @@ def diagnose():
 def start(station):
     if not station.CONFIG.is_file():
         raise RuntimeError("Connect printer first (menu option 1).")
-    print("Automatic TEST pilot. Keep this window open. Ctrl+C stops the agent.")
+    print("Automatic local station. Keep this window open. Ctrl+C stops the agent.")
     station.main()
 
 def menu(station, wizard):
     while True:
         print("\n" + "=" * 54)
         print(f"  PAYNPRINT ATM | WINDOWS AGENT {VERSION}")
-        print("  TEST PAYMENT PILOT — NOT FOR LIVE CUSTOMERS")
+        print("  LOCAL SELF-HOST SERVER")
         print("=" * 54)
         print("  1. Connect / pair printer")
         print("  2. Check printer and optional local test")

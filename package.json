@@ -1,8 +1,17 @@
 {
-  "name": "paynprint-only-atm",
+  "name": "paynprint-selfhost",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test only-atm/test/*.test.mjs" },
-  "engines": { "node": "22.x" },
-  "dependencies": { "firebase-admin": "13.4.0", "pngjs": "7.0.0", "qrcode-terminal": "0.12.0" }
+  "scripts": {
+    "test": "node --test only-atm/test/*.test.mjs host/*.test.mjs",
+    "start": "node host/server.mjs"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "firebase-admin": "13.4.0",
+    "pngjs": "7.0.0",
+    "qrcode-terminal": "0.12.0"
+  }
 }

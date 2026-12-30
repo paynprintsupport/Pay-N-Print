@@ -43,8 +43,8 @@ def main():
         for name,ok in checks.items():print("A4 "+name+": "+("PASS" if ok else "NOT READY"))
         ready=station.printer_ready(config["printer"]);print("Windows queue: "+("READY" if ready else "NOT READY"))
         try:
-            p=station.send(config,"probe");print("Test gateway: "+("CONNECTED" if p.get("paired") is True and p.get("pilot") is True else "NOT VERIFIED"))
-        except Exception:print("Test gateway: NOT VERIFIED (check internet and dashboard pairing).")
+            p=station.send(config,"probe");print("Local gateway: "+("CONNECTED" if p.get("paired") is True else "NOT VERIFIED"))
+        except Exception:print("Local gateway: NOT VERIFIED (check internet and dashboard pairing).")
         if ready and all(checks.values()):optional_print(config)
         else:print("Fix NOT READY items before any local print test.")
         print("No Razorpay transaction or customer print job was created.")

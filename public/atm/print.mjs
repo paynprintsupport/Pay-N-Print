@@ -3,7 +3,7 @@ const kioskId=location.pathname.split('/').filter(Boolean).at(-1);
 const key='atm-customer-'+kioskId;
 let record, failed, selected=[], converted=[], session, order, busy=false, uploading=false, pollTimer, uploadText='', refreshing=false, fileMode='server',checkingAvailability=false,availabilityFailed=false;
 const canUpload=()=>Boolean(record?.availability?.uploadReady&&!availabilityFailed);
-const canPay=()=>Boolean(record?.availability?.paymentTestConfigured&&canUpload());
+const canPay=()=>Boolean(record?.availability?.paymentConfigured&&canUpload());
 const fmt=value=>value==null?t('noColour'):new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(value/100);
 const stages=['stageScan','stageUpload','stagePay','stagePrint','stageDone'];
 function stage(){
@@ -49,9 +49,10 @@ function renderAvailability(){
   if(!record)return;
   const a=record.availability;
   const labels={offline:'readinessOffline',busy:'readinessBusy',review:'readinessReview',converter:'readinessConverter',ready:'readinessReady'};
+  byId('pilotNotice').hidden=a?.paymentMode==='live';
   const el=byId('availability');el.hidden=false;el.classList.toggle('ready',canUpload());
   byId('availabilityTitle').textContent=t(availabilityFailed||!a?'readinessUnavailable':labels[a.state]||'readinessUnavailable');
-  byId('availabilityPayment').textContent=t(a?.paymentTestConfigured?'readinessTest':'readinessPayment');
+  byId('availabilityPayment').textContent=t(a?.paymentConfigured?(a.paymentMode==='live'?'readinessLive':'readinessTest'):'readinessPayment');
   byId('checkAvailability').disabled=checkingAvailability||busy;
 }
 async function refreshAvailability(){

@@ -20,8 +20,8 @@ CONFIG=BASE/"station.json"
 LEDGER=BASE/"station-ledger.json"
 SPOOL=BASE/"spool"
 NO_WINDOW=0x08000000 if os.name=="nt" else 0
-ORIGIN="https://pay-n-print-git-only-atm-v2-pay-n-print.vercel.app"
-AGENT_ENDPOINT="https://www.paynprint.shop/api/atm-pilot-agent"
+ORIGIN="https://paynprint.shop"
+AGENT_ENDPOINT="http://127.0.0.1:8787/api/jobs"
 DIAGNOSTIC_REVIEW=BASE/"diagnostic-review.json"
 OPS={"probe","poll","event","relayRead","relayResult"}
 
@@ -43,7 +43,7 @@ def post_json(url, data):
             if not isinstance(result,dict):raise RuntimeError("Invalid gateway response.")
             return result
     except urllib.error.HTTPError as exc:
-        raise RuntimeError("Test gateway HTTP "+str(exc.code)) from None
+        raise RuntimeError("Local gateway HTTP "+str(exc.code)) from None
 
 def validate_connection(config):
     if not isinstance(config,dict) or config.get("origin")!=ORIGIN or config.get("agentEndpoint",AGENT_ENDPOINT)!=AGENT_ENDPOINT:

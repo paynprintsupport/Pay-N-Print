@@ -1,3 +1,4 @@
+import {localRuntime} from '../host/local-runtime.mjs';
 import { cert, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -21,6 +22,7 @@ export function runtime() {
   const origin = process.env.ATM_PUBLIC_ORIGIN;
   if (!origin || new URL(origin).protocol !== 'https:') throw new KioskError(503, 'Kiosk website address has not been configured.');
   const admins = new Set((process.env.ATM_SUPER_ADMIN_UIDS ?? '').split(',').map(s => s.trim()).filter(Boolean));
+  if(process.env.PNP_SELFHOST==='1'&&!process.env.VERCEL_ENV)return localRuntime({projectId,apiKey,origin,admins});
   if (process.env.ATM_FIREBASE_AUTH_MODE === 'restricted-login') {
     if(process.env.VERCEL_ENV==='production')throw new KioskError(503,'Restricted pilot is not configured for production.');
     restrictedToken ??= backendTokenProvider(process.env);

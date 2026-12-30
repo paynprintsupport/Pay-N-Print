@@ -1,0 +1,85 @@
+name: PayNPrint Windows Self-host release
+on:
+  push:
+    branches: [host/windows-cloudflare]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          architecture: x64
+      - name: Install and test API, SQLite, payments and QR
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+      - name: Build corporate website and local calculator
+        working-directory: corporate
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Local server smoke test
+        shell: pwsh
+        run: |
+          $env:PNP_DATA_DIR = Join-Path $env:RUNNER_TEMP 'pnp-smoke-db'
+          $env:PNP_PAYMENT_MODE = 'test'
+          $proc = Start-Process -FilePath (Get-Command node.exe).Source -ArgumentList 'host/server.mjs' -PassThru
+          try {
+            $ok = $false
+            for ($i=0; $i -lt 30; $i++) {
+              try {
+                $status = Invoke-RestMethod 'http://127.0.0.1:8787/api/health'
+                if ($status.storage -eq $true -and $status.paymentMode -eq 'test' -and $status.paymentConfigured -eq $false) { $ok = $true; break }
+              } catch {}
+              Start-Sleep -Seconds 1
+            }
+            if (-not $ok) { throw 'Local server health not ready' }
+            $home = Invoke-WebRequest 'http://127.0.0.1:8787/'
+            $admin = Invoke-WebRequest 'http://127.0.0.1:8787/atm/admin'
+            $print = Invoke-WebRequest 'http://127.0.0.1:8787/print/sample'
+            if ($home.Content -notmatch 'PayNPrint' -or $admin.Content -notmatch 'dashboard' -or $print.Content -notmatch 'Print kiosk') { throw 'Routes unavailable' }
+            Write-Host 'SELFHOST SMOKE PASSED: homepage, admin, customer route and local database'
+          } finally { Stop-Process -Id $proc.Id -ErrorAction SilentlyContinue }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Build and test the single Windows Agent EXE
+        working-directory: agent
+        run: |
+          python -m pip install PyInstaller==6.16.0 PyMuPDF==1.26.5 Pillow==12.0.0
+          python -m unittest -v test_setup_station test_diagnostics test_onefile
+          python -m PyInstaller --noconfirm --clean --onefile --console --collect-all pymupdf --name PayNPrint-ATM-Agent-3.0.0-Win64 onefile.py
+          .\dist\PayNPrint-ATM-Agent-3.0.0-Win64.exe --self-test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Package Windows server with node runtime and agent
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path release,release/runtime,release/corporate,release/public/atm/downloads -Force | Out-Null
+          Copy-Item -Path api,only-atm,host,node_modules -Destination release -Recurse -Force
+          Copy-Item -Path public/* -Destination release/public -Recurse -Force
+          Copy-Item -Path corporate/dist -Destination release/corporate -Recurse -Force
+          Copy-Item (Get-Command node.exe).Source release/runtime/node.exe
+          Copy-Item 1-CONFIGURE-SERVER.cmd,2-START-SERVER.cmd,3-OPEN-LOCAL-DASHBOARD.cmd,README-SELFHOST-TE.txt,package.json,package-lock.json release
+          Copy-Item agent/dist/PayNPrint-ATM-Agent-3.0.0-Win64.exe release/public/atm/downloads/
+          $hash = (Get-FileHash release/public/atm/downloads/PayNPrint-ATM-Agent-3.0.0-Win64.exe -Algorithm SHA256).Hash
+          "$hash  PayNPrint-ATM-Agent-3.0.0-Win64.exe" | Out-File -Encoding ascii release/AGENT-SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PayNPrint-Windows-SelfHost-3.0.0
+          path: release/
+          compression-level: 6
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PayNPrint-ATM-Agent-3.0.0-Win64
+          path: agent/dist/PayNPrint-ATM-Agent-3.0.0-Win64.exe
+          if-no-files-found: error
