@@ -1,0 +1,42 @@
+name: Windows ATM Agent EXE
+
+on:
+  push:
+    branches:
+      - agent/windows-onefile
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+      - name: Install build dependencies
+        run: python -m pip install PyInstaller==6.16.0 PyMuPDF==1.26.5 Pillow==12.0.0
+      - name: Run tests
+        working-directory: agent
+        run: python -m unittest -v test_setup_station test_diagnostics test_onefile
+      - name: Build a Windows x64 executable
+        working-directory: agent
+        run: python -m PyInstaller --noconfirm --clean --onefile --console --collect-all pymupdf --name PayNPrint-ATM-Agent-2.3.5 onefile.py
+      - name: Test the frozen executable
+        working-directory: agent
+        run: |
+          .\dist\PayNPrint-ATM-Agent-2.3.5.exe --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\dist\PayNPrint-ATM-Agent-2.3.5.exe --self-test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-FileHash .\dist\PayNPrint-ATM-Agent-2.3.5.exe -Algorithm SHA256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PayNPrint-ATM-Agent-2.3.5-Win64
+          path: agent/dist/PayNPrint-ATM-Agent-2.3.5.exe
+          if-no-files-found: error

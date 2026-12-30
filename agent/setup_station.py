@@ -98,7 +98,7 @@ def setup_logging():
     result=subprocess.run(["powershell.exe","-NoProfile","-Command",
         "$p=Start-Process -FilePath 'wevtutil.exe' -ArgumentList 'sl Microsoft-Windows-PrintService/Operational /e:true' -Verb RunAs -Wait -PassThru; exit $p.ExitCode"],timeout=120)
     if result.returncode or ps("if((Get-WinEvent -ListLog 'Microsoft-Windows-PrintService/Operational').IsEnabled){'ENABLED'}")!="ENABLED":
-        raise RuntimeError("Print logging could not be enabled. Use Setup-Windows.cmd as administrator.")
+        raise RuntimeError("Print logging could not be enabled. Enable the PrintService Operational log as administrator.")
 
 def ensure_converter():
     if importlib.util.find_spec("fitz") and importlib.util.find_spec("PIL"):return
@@ -143,7 +143,7 @@ def main():
         tmp.write_text(json.dumps(config,ensure_ascii=False,indent=2),encoding="utf-8")
         os.replace(tmp,dest)
     finally:tmp.unlink(missing_ok=True)
-    print("\nSETUP COMPLETE. Run 3-CHECK-PRINTER.cmd for diagnostics, then 2-START-AGENT.cmd and check Printer Status on the dashboard.")
+    print("\nSETUP COMPLETE. Run diagnostics, then start the automatic agent and check Printer Status on the dashboard.")
     print("Keep this folder and station.json private. Use only harmless sample files and test payment.")
 
 if __name__=="__main__":

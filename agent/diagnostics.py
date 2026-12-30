@@ -37,7 +37,7 @@ def main():
         except OSError:raise SystemExit("Close the running station agent before diagnostics.")
         try:
             config=station.validate_connection(json.loads(station.CONFIG.read_text(encoding="utf-8")))
-        except Exception:raise SystemExit("Run 1-CONNECT-PRINTER.cmd first.")
+        except Exception:raise SystemExit("Connect / pair printer first.")
         print("PayNPrint ATM - local preflight. No customer job or payment.")
         checks=run_converter_checks(config)
         for name,ok in checks.items():print("A4 "+name+": "+("PASS" if ok else "NOT READY"))
