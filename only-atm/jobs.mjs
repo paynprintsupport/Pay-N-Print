@@ -13,7 +13,7 @@ const authorized=(job,token,kioskId)=>{
 const paired=(station,token)=>{
   if(typeof token!=='string'||!station?.secretHash||!equal(digest(token),station.secretHash))bad(401,'Printer is not paired.');
 };
-const online=(s,now)=>s.ready && now-s.heartbeat<45000 && !s.hold;
+const online=(s,now)=>{const age=now-s?.heartbeat;return s?.ready===true&&Number.isFinite(age)&&age>=0&&age<45000&&!s.hold;};
 const view=job=>({id:job.id,status:job.status,files:job.files?.map(({fileId,pages,copies,mode,name})=>({fileId,pages,copies,mode,name})),
   amountPaise:job.amountPaise ?? null,printedSheets:job.printedSheets??0,totalSheets:job.totalSheets??0, message:job.message??null,gatewayId:job.gatewayId??null,converted:job.status==='prepared'?job.converted?.map(({fileId,name,pages})=>({fileId,name,pages})):null});
 const fileLimit=10, maxCopies=20;
@@ -101,10 +101,12 @@ export function createJobs({store,gateway,conversionOrigin,conversionKey,relay,n
       if(gateway.configured===false)bad(503,'Online payment is not configured.');
       const reservation=await store.atomic(kioskId,jobId,({account,station,job})=>{
         authorized(job,accessToken,kioskId);
-        if(job.gatewayId&&job.status==='awaiting_payment')return {value:{job,reuse:true}};
-        if(job.status!=='quoted'||now()>job.quoteUntil)bad(409,'Order not ready for payment.');
+        const reuse=Boolean(job.gatewayId&&job.status==='awaiting_payment'&&now()<=job.checkoutUntil);
+        if(!reuse&&(job.status!=='quoted'||now()>job.quoteUntil))bad(409,'Order not ready for payment.');
+        // Even re-opening an existing checkout must not invite payment when this printer is offline.
         if(!active(account)||!online(station,now())||(job.transport==='relay'&&!station.relayReady))bad(409,'Printer is not ready. Please wait.');
         if(job.files.some(f=>f.mode==='colour')&&!station.colour)bad(409,'Colour printer is unavailable.');
+        if(reuse)return {value:{job,reuse:true}};
         if(station.pending.length>=100)bad(409,'Printer is busy. Please try later.');
         job.status='payment_creating';job.checkoutUntil=now()+30*60000;station.pending.push(jobId);
         return {job,station,value:{job,reuse:false}};

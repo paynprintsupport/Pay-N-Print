@@ -49,7 +49,7 @@ not an already configured/live deployment.
   The initial B&W rate is ₹2; colour is unavailable until an admin sets it.
 * Checkout shows Razorpay's UPI block. Verify the Razorpay account supports
   UPI and configure automatic capture. The backend checks the order,
-  currency, exact total, UPI method and captured payment from Razorpay.
+  currency, exact total, UPI method, capture confirmation and zero refunds directly from Razorpay. The pilot adapter refuses live keys for every API operation. Reopening a checkout rechecks printer readiness.
   A screenshot, client success message or unsigned webhook cannot release a job.
 * The agent claims paid jobs atomically, downloads normalized PDFs with
   signed access and verifies SHA-256. The customer's phone polls real states

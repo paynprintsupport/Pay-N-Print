@@ -3,8 +3,10 @@ import { equal } from './tokens.mjs';
 import { KioskError } from './kiosk-service.mjs';
 
 export function razorpay({keyId,keySecret,fetchImpl=fetch}) {
+  // This pilot must never send a request using live or incomplete credentials.
+  const configured=/^rzp_test_[A-Za-z0-9]+$/.test(keyId??'')&&typeof keySecret==='string'&&keySecret.trim().length>0;
   async function request(path, body) {
-    if (!keyId || !keySecret) throw new KioskError(503,'Online payment is not configured.');
+    if (!configured) throw new KioskError(503,'Razorpay test credentials are not configured.');
     const res = await fetchImpl('https://api.razorpay.com/v1'+path,{
       method:body ? 'POST':'GET',
       headers:{Authorization:'Basic '+Buffer.from(keyId+':'+keySecret).toString('base64'),'Content-Type':'application/json'},
@@ -14,26 +16,29 @@ export function razorpay({keyId,keySecret,fetchImpl=fetch}) {
     return res.json();
   }
   return {
-    keyId,configured:!!keyId&&!!keySecret,
+    keyId:configured?keyId:undefined,configured,
     async checkTestConnection(){
-      if(!/^rzp_test_[A-Za-z0-9]+$/.test(keyId??'')||!keySecret)throw new KioskError(503,'Razorpay test credentials are not configured.');
+      if(!configured)throw new KioskError(503,'Razorpay test credentials are not configured.');
       // Read-only sandbox request; never create a payment or return orders.
       const result=await request('/orders?count=1');
       if(!Array.isArray(result?.items))throw new KioskError(502,'Unexpected payment gateway response.');
       return {verified:true};
     },
     async create(amount, receipt) {
+      if(!Number.isSafeInteger(amount)||amount<=0||typeof receipt!=='string'||!/^[a-f0-9-]{36}$/.test(receipt))throw new KioskError(400,'Invalid test order.');
       const order = await request('/orders',{amount,currency:'INR',receipt});
       if (!/^order_[A-Za-z0-9]+$/.test(order.id) || order.amount !== amount || order.currency !== 'INR') throw new KioskError(502,'Unexpected gateway order.');
       return order.id;
     },
     async captured(order) {
       const response = await request('/orders/'+encodeURIComponent(order.gatewayId)+'/payments');
-      return (response.items ?? []).find(p=>p.status==='captured' && p.order_id===order.gatewayId &&
-        p.amount===order.amountPaise && p.currency==='INR' && p.method==='upi' && /^pay_[A-Za-z0-9]+$/.test(p.id));
+      if(!Array.isArray(response?.items))throw new KioskError(502,'Unexpected payment gateway response.');
+      // A captured status is not enough: the exact UPI payment must still be unrefunded.
+      return response.items.find(p=>p&&p.status==='captured'&&p.captured===true&&p.refund_status===null&&p.amount_refunded===0&&p.order_id===order.gatewayId&&
+        p.amount===order.amountPaise&&p.currency==='INR'&&p.method==='upi'&&typeof p.id==='string'&&/^pay_[A-Za-z0-9]+$/.test(p.id));
     },
     verifyCallback(order, body) {
-      if (!keySecret) return false;
+      if (!configured || !body || typeof body!=='object') return false;
       if (body.razorpay_order_id !== order.gatewayId || !/^pay_[A-Za-z0-9]+$/.test(body.razorpay_payment_id ?? '')) return false;
       return equal(body.razorpay_signature, createHmac('sha256',keySecret).update(order.gatewayId+'|'+body.razorpay_payment_id).digest('hex'));
     }

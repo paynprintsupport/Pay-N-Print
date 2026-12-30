@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID,createHmac} from 'node:crypto';
-import {database} from './fixture.mjs';
+import {database} from './db-fixture.mjs';
 import {jobStore} from '../job-store.mjs';
 import {kioskStore} from '../firestore.mjs';
 import {createJobs} from '../jobs.mjs';
@@ -82,11 +82,11 @@ test('offline and wrong machine block checkout or printing; print-review prevent
   assert.equal((await service.poll({...agent,ready:true,colour:true})).job,undefined);
 });
 test('Razorpay verification rejects wrong amount, method, order, currency, uncaptured payment and forged signature',async()=>{
-  const base={id:'pay_abcd',status:'captured',order_id:'order_abcd',amount:200,currency:'INR',method:'upi'};
+  const base={id:'pay_abcd',status:'captured',captured:true,refund_status:null,amount_refunded:0,order_id:'order_abcd',amount:200,currency:'INR',method:'upi'};
   let items=[];
   const gateway=razorpay({keyId:'rzp_test_x',keySecret:'test-secret',fetchImpl:async()=>({ok:true,json:async()=>({items})})});
   const order={gatewayId:'order_abcd',amountPaise:200};
-  for(const patch of [{amount:199},{status:'authorized'},{order_id:'order_other'},{currency:'USD'},{method:'card'}]){
+  for(const patch of [{amount:199},{status:'authorized'},{order_id:'order_other'},{currency:'USD'},{method:'card'},{captured:false},{refund_status:'partial',amount_refunded:100},{amount_refunded:200},{amount_refunded:undefined},{refund_status:undefined}]){
     items=[{...base,...patch}];assert.equal(await gateway.captured(order),undefined);
   }
   items=[base];assert.equal((await gateway.captured(order)).id,base.id);
@@ -164,4 +164,36 @@ test('encrypted relay chunk is bound to its job, file, and index; tampering reje
   assert.deepEqual(decodeChunk(key,'j','f',0,record),original);
   assert.throws(()=>decodeChunk(key,'j','f',1,record));
   assert.throws(()=>decodeChunk(key,'j','f',0,{...record,tag:Buffer.alloc(16).toString('base64')}));
+});
+
+test('reopening an existing checkout rechecks printer readiness and reuses the same order after recovery',async()=>{
+  const {service,agent,create,advance,calls}=await setup();
+  const {auth,makeProof}=await create();
+  await service.quote({...auth,files:[{proof:makeProof(0),copies:1,mode:'bw'}]});
+  const opened=await service.checkout(auth);advance(50000);
+  await assert.rejects(service.checkout(auth),/not ready/);
+  assert.equal(calls(),1);
+  await service.poll({...agent,ready:true,colour:true});
+  assert.equal((await service.checkout(auth)).gatewayId,opened.gatewayId);
+  assert.equal(calls(),1);
+});
+test('duplicate paid webhook cannot create two print claims or reopen a completed job',async()=>{
+  const {service,agent,create,pay}=await setup();
+  const {auth,makeProof}=await create();
+  await service.quote({...auth,files:[{proof:makeProof(0),copies:1,mode:'bw'}]});
+  const opened=await service.checkout(auth);
+  const event={jobId:auth.jobId,gatewayId:opened.gatewayId};
+  await assert.rejects(service.webhook(event),/not settled/);
+  assert.equal((await service.poll({...agent,ready:true,colour:true})).job,undefined);
+  pay(opened.gatewayId);
+  assert.deepEqual(await Promise.all([service.webhook(event),service.webhook(event)]),[{accepted:true},{accepted:true}]);
+  const claims=await Promise.all([service.poll({...agent,ready:true,colour:true}),service.poll({...agent,ready:true,colour:true})]);
+  assert.equal(claims.filter(x=>x.job).length,1);
+  const claimed=claims.find(x=>x.job).job;
+  await service.event({...agent,jobId:claimed.id,claimId:claimed.claimId,status:'completed',printedSheets:2});
+  assert.deepEqual(await service.webhook(event),{accepted:true});
+  assert.equal((await service.state(auth)).status,'completed');
+  assert.equal((await service.poll({...agent,ready:true,colour:true})).job,undefined);
+  const next=await create();assert.notEqual(next.auth.jobId,auth.jobId);
+  assert.equal((await service.poll({...agent,ready:true,colour:true})).job,undefined);
 });
